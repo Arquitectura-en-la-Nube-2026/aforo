@@ -8,9 +8,11 @@ must be real), orders (+PG, inbox). Outside: gateway (test calls orders), Cloud 
 **Tests go in:** `quality/p2/s5/s5.test.cjs` · **Run:** `npm run test:p2 -- s5` · **Branch:** `quality/p2-david`
 
 ## Gates
-- **Gate 1 — Mon 11-30 12:00:** one CI run: emulator up, topic + push subscription created over REST, one published
+- Both gates are **GitHub Actions runs** of `p2-integration-tests` (job `s5`, branch `quality/p2-david`; Run workflow
+  `unit=s5` re-runs it without pushing); the run URL is the gate's evidence.
+- **Gate 1 — Mon 11-30 12:00:** one Actions run: emulator up, topic + push subscription created over REST, one published
   message reaches a tiny host HTTP listener via `host.docker.internal`. Red → NO-GO.
-- **Gate 2 — Tue 12-01 20:00:** TC-S5-01 green in CI. Red → stop.
+- **Gate 2 — Tue 12-01 20:00:** TC-S5-01 green in the `s5` job of an Actions run. Red → stop.
 
 ## A. Contract of K22 (report §4)
 - Messages: envelope (`contracts/events/envelope.schema.json`) + `reservation-expired.v1.schema.json`; attributes

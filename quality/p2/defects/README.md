@@ -18,11 +18,11 @@ Each owner writes their own patch here; the base ships none.
   object also needs the matching interface change).
 - It may touch `src/` and `migrations/` of `services/*` (and `packages/*`); each touched workspace is rebuilt.
 
-## Running
+## Running (in GitHub Actions)
 
-```bash
-DEF=3 npm run test:p2 -- s1
-```
+Actions → **p2-integration-tests** → **Run workflow**: branch = your branch, `unit` = your unit, `def` = your number.
+The job runs `DEF=<n> npm run test:p2 -- <unit>`; its summary starts with an "Introduced-defect run" banner and lists
+the cases that went red. That run's URL is the DEF evidence (a local `DEF=<n>` run is optional and does not count).
 
 `run.sh` checks that the touched files have no uncommitted changes, runs `git apply --check`, applies the patch,
 rebuilds the touched workspace(s), runs the unit, and **always** reverts the patch and rebuilds again (shell trap, also

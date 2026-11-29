@@ -22,7 +22,7 @@ WireMock journal. `OrderPaid` is checked as the **outbox row** (publishing is di
 Order matters in TC-S4-04: create the payment intent before expiring, or orders answers 409.
 
 ## C, D, E (Thursday)
-- C: command, isolation, CI URL, verdicts.
+- C: command, isolation, evidence = the Actions run URL + the verdict table from its summary.
 - D: flows covered (main, late-approval error); uncovered flows (declined payment, duplicate webhook, expiry by
   timer) and why.
 - E: findings from the flows.

@@ -25,11 +25,11 @@ Important: `maxTicketsPerPerson` must be ≥ the quantity, or you get `409 LIMIT
 
 ## Introduced defect DEF-3 (report §7)
 "Narrow a limit on one side only": `quality/p2/defects/def-3.patch` changes `reservation.quantity` to `smallint` in
-`services/inventory/migrations/001_init.sql`; `run.sh` applies it only for that run and reverts it (each suite migrates a
+`services/inventory/migrations/001_init.sql`; the DEF run (Actions → Run workflow, `unit=s1`, `def=3`) applies it only for that run and reverts it (each suite migrates a
 fresh database, so the narrowed column exists only in the DEF run). Expected: TC-S1-02 (q=40000) detects it. Report which tests went red.
 
 ## C, D, E (Thursday)
-- C: command, isolation (`truncateAll` + fresh ids), CI run URL and your verdict lines.
+- C: command, isolation (`truncateAll` + fresh ids), evidence = the Actions run URL + the verdict table from its summary.
 - D: connectors K1 covered; operations exercised (`POST /internal/v1/reservations`, `/health/ready`); uncovered:
   expiry, confirm, concurrency (say why: out of the minimum).
 - E: TC-S1-02 overflow → 500 (expected 422): parties inventory + PG, connector K1. Contract problem: no maximum

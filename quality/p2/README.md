@@ -31,7 +31,7 @@ David Julián also owns the shared base (this folder's `harness/`, CI skeleton),
 |---|---|---|
 | A | §4 Contracts | Per connector: operations/messages, data formats, error behavior, **time limits**, source of each clause. Code-only → mark **[A]** |
 | B | §5 Test design | Case table: ID, sub-structure, connector, aspect, technique, inputs, expected result |
-| C | §6 Environment & execution | Tools, your command, how test data are isolated, evidence (CI run URL + verdict lines) |
+| C | §6 Environment & execution | Tools, your command, how test data are isolated, evidence = **Actions run URL + the verdict table from its summary** |
 | D | §7 Adequacy | Connectors / interface operations / flows your cases exercise, what stays uncovered; your DEF result (which tests detected it; strengthened test if undetected) |
 | E | §8 Findings | Defects (parties + connector, expected vs observed), contract problems, interactions hard to verify (with reason) |
 
@@ -98,11 +98,6 @@ Base env per service: `harness/env.cjs` exports `baseEnv(service, overrides)` wi
 Note: orders' migration (`dist/db/migrate.js`) loads the full orders config, so it needs the whole orders env, not
 only `DATABASE_URL` (inventory's needs only `DATABASE_URL`). `startService` passes the same env to both.
 
-**Without Docker** (e.g. a Mac with no OrbStack/Colima): `P2_PG_URL=postgres://postgres@localhost:55432/postgres`
-(a throwaway PostgreSQL 17, see `quality/README.md`) makes `startPostgres` create uniquely named databases there
-instead of a container, and `P2_WIREMOCK_URL=<running WireMock 3.9.1>` replaces the WireMock container. CI always
-uses containers.
-
 ## Assumptions (adopted; David Julián verifies them — a wrong one changes one expected value, not the design)
 
 | ID | Assumption | Source |
@@ -118,31 +113,42 @@ uses containers.
 
 (Inventory error propagation through orders is not an assumption: `orders.yaml:18-20`.)
 
-## Workflow
+## Workflow (CI only: nobody needs Docker)
+
+Every valid run (cases, DEF, evidence) is a GitHub Actions run of `.github/workflows/p2-integration-tests.yml`:
+one **independent** job per unit (`fail-fast: false`, a red job never skips another), Testcontainers PostgreSQL 17 +
+WireMock 3.9.1 on the runner. The run page's **summary** shows, per unit, the `TC-ID | Verdict | Note` table and a
+link to the JUnit + verdicts + service/container logs artifact; you do not need to download anything to read it.
 
 1. Branch from the shared branch: `git fetch && git switch -c quality/p2-<name> origin/quality/p2`.
-2. Build once: `npm ci && npm run build:p2` (root; builds common, inventory, orders, gateway — the plain `npm run build`
-   builds only common and gateway). Rebuild after pulling product changes. Docker must be running (OrbStack/Colima
-   on Mac) or use the fallbacks above.
-3. Run your suite: `npm run test:p2 -- <unit>` (= `quality/p2/run.sh <unit>`, units `selftest s1 s2 s3 s4 s5`,
-   all in order without an argument): runs `node --test --test-concurrency=1` over `quality/p2/<unit>/*.test.cjs`,
-   prints one `TC-ID | verdict` line per case (PASS, FAIL, XFAIL, SKIP), writes `quality/reports/p2/<unit>.xml`
-   (JUnit), `<unit>.verdicts.txt` and the service/container logs under `quality/reports/p2/logs/<unit>/`.
-   A unit without tests prints "no tests yet" and exits 0. `npm run test:p2 -- selftest` checks the base itself.
-4. PR into `quality/p2` (not `main`), one reviewer. Conventional commit: `test(quality): add S2 fault cases`.
-5. CI: `.github/workflows/p2-integration-tests.yml`, one **independent** job per unit (a red job never skips another).
-6. Run your DEF: `DEF=<n> npm run test:p2 -- <unit>` applies `quality/p2/defects/def-<n>.patch` with `git apply` **in your
-   working tree**, rebuilds the workspace(s) it touches, runs, and always reverts and rebuilds (trap). Reports get a
-   `.def-<n>` suffix. The patch must still compile (`tsc`) and the files it touches must have no uncommitted changes.
-   Format: `quality/p2/defects/README.md`. Commit the patch file, never the defect itself.
+2. Write your tests in `quality/p2/<unit>/`, commit and push. Pushing to `quality/p2-**` runs the workflow; your
+   unit's job (`s1` … `s5`) holds the verdict per case in the run summary. Conventional commit:
+   `test(quality): add S2 fault cases`.
+3. DEF: **Actions → p2-integration-tests → Run workflow**, branch = your branch, `unit` = your unit, `def` = your
+   defect number. The job applies `quality/p2/defects/def-<n>.patch` (`DEF=<n> npm run test:p2 -- <unit>`), rebuilds,
+   runs and reverts. Its summary starts with an "Introduced-defect run" banner and lists the cases that went red.
+   Commit the patch file, never the defect itself; format in `quality/p2/defects/README.md`.
+   (`Run workflow` with `def = none` re-runs just your unit without pushing.)
+4. PR into `quality/p2` (not `main`), one reviewer; the PR runs every unit again.
+
+What the job runs: `npm ci`, `npm run build:p2` (common, inventory, orders, gateway — the plain `npm run build` builds
+only common and gateway), then `npm run test:p2 -- <unit>` (= `quality/p2/run.sh <unit>`): `node --test
+--test-concurrency=1` over `quality/p2/<unit>/*.test.cjs`, one `TC-ID | verdict` line per case (PASS, FAIL, XFAIL,
+SKIP), `quality/reports/p2/<unit>.xml` (JUnit), `<unit>.verdicts.txt` and logs under `quality/reports/p2/logs/<unit>/`
+(`.def-<n>` suffix in DEF runs). A unit without tests prints "no tests yet" and stays green; `selftest` checks the base.
+
+**Local runs are optional and never count as evidence.** `npm ci && npm run build:p2` locally only if you want to
+typecheck/compile before pushing. Running a suite locally without Docker is possible with
+`P2_PG_URL=postgres://postgres@localhost:55432/postgres` (a throwaway PostgreSQL 17, see `quality/README.md`; the
+harness creates uniquely named databases there) and `P2_WIREMOCK_URL=<running WireMock 3.9.1>`.
 
 ## Schedule (everyone in parallel; the only serial step is pasting on Thursday)
 
 | When | Everyone | Milestone |
 |---|---|---|
 | Sat–Sun | Parts A and B of your ficha in the report (contract + case table) | Sun 23:00 design frozen (commit SHA cited in the report) |
-| Mon–Tue | Implement your cases | Tue 20:00 your `-01` green with your `run.sh` |
-| Wed | Finish cases, your CI job green, run your DEF | Wed 20:00 all cases run in CI |
+| Mon–Tue | Implement your cases | Tue 20:00 your `-01` green **in your unit's CI job** |
+| Wed | Finish cases, your CI job green, your DEF run (Run workflow, `def`) | Wed 20:00 all cases run in CI |
 | Thu | Parts C, D, E | 18:00 ficha complete · 21:00 team review · ~23:00 submission (David Julián) |
 | Fri | Buffer only | 20:00 hard stop |
 

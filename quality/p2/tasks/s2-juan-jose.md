@@ -31,10 +31,10 @@ Env: `CB_FAILURE_THRESHOLD=100` so the breaker never changes results across test
 | TC-S2-05 | K14 | **Fault: dropped connection** | Fault injection (`fault: CONNECTION_RESET_BY_PEER`) | reset, then 201 | retried with the same key → 201; journal 2 requests (A3) |
 
 ## Introduced defect DEF-2 (report §7)
-"Change a format": `def-2.patch` makes orders send `amountCents` as a string (`"15000"`). Expected: TC-S2-02 goes red
+"Change a format": `def-2.patch` makes orders send `amountCents` as a string (`"15000"`). Run it in Actions (Run workflow, `unit=s2`, `def=2`). Expected: TC-S2-02 goes red
 (WireMock does not match the schema and answers 404). Note which other cases also went red.
 
 ## C, D, E (Thursday)
-- C: command, isolation (`truncateAll`, `wiremock.reset()` per test, fresh orders process if needed), CI URL, verdicts.
+- C: command, isolation (`truncateAll`, `wiremock.reset()` per test, fresh orders process if needed), evidence = the Actions run URL + the verdict table from its summary.
 - D: K2, K14 covered; operation `POST /payments`; uncovered: refunds, 4xx mapping (why: out of the minimum).
 - E: anything observed; contract problems: "same key on retry" is not written in a contract (A3).

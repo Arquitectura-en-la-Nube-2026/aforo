@@ -29,11 +29,12 @@ Keep the contract **minimal**: only the fields orders actually uses. Validate th
 against `inventory.yaml` (one ajv check), so the JSON cannot drift from the published interface.
 
 ## Introduced defect DEF-1 (report §7)
-"Rename a field": `def-1.patch` makes inventory answer `total` instead of `totalCents`. Expected: TC-S3-02 and
+"Rename a field": `def-1.patch` makes inventory answer `total` instead of `totalCents`. Run it in Actions (Run workflow,
+`unit=s3`, `def=1`). Expected: TC-S3-02 and
 TC-S3-04 go red; **TC-S3-03 stays green** (the consumer reads the contract, not the provider) — explain it, as in
 Lab 2 E3.1.
 
 ## C, D, E (Thursday)
-- C: command, isolation (`truncateAll` both DBs, fresh ids), CI URL, verdicts.
+- C: command, isolation (`truncateAll` both DBs, fresh ids), evidence = the Actions run URL + the verdict table from its summary.
 - D: K13 covered; operations/response codes exercised (201, 409 ×2, 404); uncovered: 422, `LIMIT_EXCEEDED`, confirm.
 - E: findings; contract problems if any interaction disagrees with `inventory.yaml`.
