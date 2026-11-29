@@ -1,0 +1,62 @@
+name: p2-integration-tests
+
+# Quality P2 (Software Quality course, "Integration-Level Verification"): one independent job per
+# unit (a red job never skips another). Each job builds the services under test, runs
+# `npm run test:p2 -- <unit>` (quality/p2/run.sh: Testcontainers PostgreSQL 17 + WireMock 3.9.1,
+# services as child processes from dist/), writes the verdict table to the job summary and uploads
+# JUnit + service/container logs. A unit without tests yet stays green. See quality/p2/README.md.
+
+on:
+  push:
+    branches: ["quality/p2", "quality/p2-**"]
+  pull_request:
+    branches: ["quality/p2"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: p2-integration-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Pinned Pub/Sub emulator image for S5 (quality/p2/tasks/s5-david.md).
+  PUBSUB_EMULATOR_IMAGE: gcr.io/google.com/cloudsdktool/google-cloud-cli:590.0.1-emulators
+
+jobs:
+  unit:
+    name: ${{ matrix.unit }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        unit: [selftest, s1, s2, s3, s4, s5]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build the services under test
+        run: npm run build:p2
+      - name: Pre-pull container images
+        run: |
+          docker pull -q postgres:17
+          docker pull -q wiremock/wiremock:3.9.1
+      - name: Pre-pull the Pub/Sub emulator
+        if: ${{ matrix.unit == 's5' }}
+        run: docker pull -q "$PUBSUB_EMULATOR_IMAGE"
+      - name: P2 ${{ matrix.unit }}
+        run: npm run test:p2 -- ${{ matrix.unit }}
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: p2-${{ matrix.unit }}
+          path: |
+            quality/reports/p2/${{ matrix.unit }}*.xml
+            quality/reports/p2/${{ matrix.unit }}*.verdicts.txt
+            quality/reports/p2/logs/${{ matrix.unit }}*
+          if-no-files-found: warn
