@@ -16,13 +16,20 @@
     "build:common": "npm run build --workspace=@aforo/common",
     "build:gateway": "npm run build --workspace=@aforo/gateway",
     "build:queue": "npm run build --workspace=@aforo/queue",
+    "build:p2": "npm run build --workspace=@aforo/common && npm run build --workspace=@aforo/inventory && npm run build --workspace=@aforo/orders && npm run build --workspace=@aforo/gateway",
     "lint:contracts": "make lint-contracts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:p1": "bash quality/run-all.sh",
+    "test:p2": "bash quality/p2/run.sh",
     "test:p1:mutation": "npm run test:p1:mutation --workspace=@aforo/queue && npm run test:p1:mutation --workspace=@aforo/orders"
   },
   "devDependencies": {
-    "prettier": "^3.3.0"
+    "@testcontainers/postgresql": "12.2.2",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "pg": "8.23.1",
+    "prettier": "^3.3.0",
+    "testcontainers": "12.2.2"
   }
 }
