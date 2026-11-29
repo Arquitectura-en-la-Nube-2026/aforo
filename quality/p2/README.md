@@ -35,6 +35,8 @@ David Julián also owns the shared base (this folder's `harness/`, CI skeleton),
 | D | §7 Adequacy | Connectors / interface operations / flows your cases exercise, what stays uncovered; your DEF result (which tests detected it; strengthened test if undetected) |
 | E | §8 Findings | Defects (parties + connector, expected vs observed), contract problems, interactions hard to verify (with reason) |
 
+Write it in the Google Doc `team-E-p2` (link in the team chat), following `quality/p2/report-style.md`, which mirrors the team-E-p1 style.
+
 ## Conventions
 
 - **Runner:** `node:test` (CommonJS `.test.cjs`), services as child processes from `dist/`. Tests in `quality/p2/<unit>/`.
