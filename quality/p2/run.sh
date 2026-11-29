@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Quality P2 single command per unit: `npm run test:p2 -- <unit>` (root), unit = s1|s2|s3|s4|s5|selftest.
-# Without a unit it runs every unit in order. Needs `npm run build:p2` first and Docker (or the
-# P2_PG_URL / P2_WIREMOCK_URL fallbacks, see quality/p2/README.md).
+# Without a unit it runs every unit in order. Needs `npm run build:p2` first. Valid runs happen in CI
+# (p2-integration-tests); locally it needs Docker or the P2_PG_URL / P2_WIREMOCK_URL fallbacks (README).
 #   - runs node --test --test-concurrency=1 over quality/p2/<unit>/*.test.cjs
 #   - prints one `TC-ID | verdict` line per case (also in quality/reports/p2/<unit>.verdicts.txt)
 #   - writes JUnit to quality/reports/p2/<unit>.xml, service/container logs to quality/reports/p2/logs/<unit>/

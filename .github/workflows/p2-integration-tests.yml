@@ -5,6 +5,9 @@ name: p2-integration-tests
 # `npm run test:p2 -- <unit>` (quality/p2/run.sh: Testcontainers PostgreSQL 17 + WireMock 3.9.1,
 # services as child processes from dist/), writes the verdict table to the job summary and uploads
 # JUnit + service/container logs. A unit without tests yet stays green. See quality/p2/README.md.
+# CI is the only place where P2 runs count as evidence (nobody runs Docker locally). Manual runs:
+# Actions -> p2-integration-tests -> Run workflow (branch, `unit`, `def`); `def` != none runs the unit
+# with quality/p2/defects/def-<n>.patch applied (DEF=<n>), so red cases are the expected detection.
 
 on:
   push:
@@ -12,12 +15,24 @@ on:
   pull_request:
     branches: ["quality/p2"]
   workflow_dispatch:
+    inputs:
+      unit:
+        description: "Unit to run"
+        type: choice
+        options: [all, selftest, s1, s2, s3, s4, s5]
+        default: all
+      def:
+        description: "Introduced defect to apply (quality/p2/defects/def-<n>.patch)"
+        type: choice
+        options: [none, "1", "2", "3"]
+        default: none
 
 permissions:
   contents: read
 
 concurrency:
-  group: p2-integration-tests-${{ github.ref }}
+  # A manual run (unit/def) never cancels a push run on the same branch, nor a different manual run.
+  group: p2-integration-tests-${{ github.ref }}-${{ github.event_name }}-${{ inputs.unit || 'all' }}-${{ inputs.def || 'none' }}
   cancel-in-progress: true
 
 env:
@@ -32,7 +47,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        unit: [selftest, s1, s2, s3, s4, s5]
+        # Push/PR (no inputs) and unit=all run every unit; a manual run with one unit runs only that job.
+        unit: ${{ fromJSON((inputs.unit == '' || inputs.unit == 'all') && '["selftest","s1","s2","s3","s4","s5"]' || format('["{0}"]', inputs.unit)) }}
+    env:
+      DEF_INPUT: ${{ inputs.def || 'none' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -49,9 +67,37 @@ jobs:
       - name: Pre-pull the Pub/Sub emulator
         if: ${{ matrix.unit == 's5' }}
         run: docker pull -q "$PUBSUB_EMULATOR_IMAGE"
-      - name: P2 ${{ matrix.unit }}
-        run: npm run test:p2 -- ${{ matrix.unit }}
+      - name: Mark the summary as an introduced-defect run
+        if: ${{ env.DEF_INPUT != 'none' }}
+        run: |
+          {
+            echo "## :warning: Introduced-defect run: DEF-${DEF_INPUT} on ${{ matrix.unit }}"
+            echo
+            echo "\`quality/p2/defects/def-${DEF_INPUT}.patch\` is applied for this run only (product code on the branch is"
+            echo "unchanged). Red cases below are the ones that **detected** the defect; this run is not normal evidence."
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: P2 ${{ matrix.unit }}${{ env.DEF_INPUT != 'none' && format(' (DEF-{0})', env.DEF_INPUT) || '' }}
+        run: |
+          if [ "$DEF_INPUT" != none ]; then export DEF="$DEF_INPUT"; fi
+          npm run test:p2 -- ${{ matrix.unit }}
+      - name: List the cases the defect turned red
+        if: ${{ !cancelled() && env.DEF_INPUT != 'none' }}
+        run: |
+          f="quality/reports/p2/${{ matrix.unit }}.def-${DEF_INPUT}.verdicts.txt"
+          {
+            echo "### Detected by DEF-${DEF_INPUT} (verdict FAIL)"
+            echo
+            if [ -f "$f" ]; then
+              red=$(grep -E '^[^ ].* \| FAIL( |$)' "$f" | cut -d'|' -f1 | sed 's/ *$//' || true)
+              if [ -n "$red" ]; then echo "$red" | sed 's/^/- /'; else echo "None: no case went red (the defect was not detected)."; fi
+            else
+              echo "No verdicts file: the defect run did not reach the tests (see the step log)."
+            fi
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
+        id: upload
         if: ${{ !cancelled() }}
         with:
           name: p2-${{ matrix.unit }}
@@ -60,3 +106,18 @@ jobs:
             quality/reports/p2/${{ matrix.unit }}*.verdicts.txt
             quality/reports/p2/logs/${{ matrix.unit }}*
           if-no-files-found: warn
+      - name: Link the JUnit report and logs
+        if: ${{ !cancelled() }}
+        env:
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+        run: |
+          {
+            echo "**Evidence:** [run](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}) ·"
+            if [ -n "$ARTIFACT_URL" ]; then
+              echo "[JUnit + verdicts + service/container logs (artifact p2-${{ matrix.unit }})](${ARTIFACT_URL})"
+            else
+              echo "no artifact uploaded (see the step log)"
+            fi
+            echo " · commit \`${GITHUB_SHA::7}\`"
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
