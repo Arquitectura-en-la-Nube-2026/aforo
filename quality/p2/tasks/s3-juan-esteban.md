@@ -1,5 +1,7 @@
 # S3 — orders ↔ inventory (K13) + contract test · Juan Esteban
 
+Rationale for the decisions behind this unit: `../DECISIONS.md` (#5, #20–#23).
+
 **Boundary.** Real: orders and inventory (child processes) and both Postgres DBs. Outside: the gateway (the test
 calls `POST /api/v1/orders` with `X-User-Id`) and catalog (its projection is seeded with `seed()`).
 This unit holds the **contract test verified on both sides** (consumer-driven, like Lab 2 Experiment 3).

@@ -1,5 +1,7 @@
 # S4a — gateway connectors: public route and payment webhook (K10) · Sergio
 
+Rationale for the decisions behind this unit: `../DECISIONS.md` (#6, #18, #19).
+
 **Boundary (shared with Daniel's S4b, separate files).** Real: gateway, orders, inventory (child processes) and their
 Postgres DBs. Outside: the browser and the PSP / Cloud Tasks — the **test** logs in (`AUTH_MODE=dev`), calls the
 gateway, and sends the signed webhook; the PSP is WireMock (**A0**).

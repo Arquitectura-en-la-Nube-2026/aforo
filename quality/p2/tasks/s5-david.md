@@ -1,5 +1,7 @@
 # S5 — inventory → Pub/Sub → orders (K22 ReservationExpired) · David Julián
 
+Rationale for the decisions behind this unit: `../DECISIONS.md` (#11, #13).
+
 **Beyond the statement minimum and gated.** If a gate fails, S5 is dropped and the reason goes to §8 as "interaction
 hard to verify". S1–S4 never depend on S5.
 **Boundary.** Real: inventory (+PG, outbox), the **Pub/Sub emulator** (the broker is a connector inside S5, so it

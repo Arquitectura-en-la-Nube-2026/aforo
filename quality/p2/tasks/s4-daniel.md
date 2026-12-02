@@ -1,5 +1,7 @@
 # S4b — the two business flows · Daniel
 
+Rationale for the decisions behind this unit: `../DECISIONS.md` (#6, #18, #19).
+
 **Boundary (shared with Sergio's S4a, separate files).** Real: gateway, orders, inventory (child processes) and their
 Postgres DBs — the flows cross **≥3 components** as the statement requires. Outside: browser, PSP (WireMock, **A0**),
 Cloud Tasks (the test calls `/expire` and sends the signed webhook).

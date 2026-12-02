@@ -1,5 +1,7 @@
 # S1 — inventory ↔ Postgres (K1) · Cristian
 
+Rationale for the decisions behind this unit: `../DECISIONS.md` (#3, #29, #30).
+
 **Boundary.** Real: the inventory service (child process) and its Postgres 17. Outside: orders (the test calls
 inventory's internal API as orders would). Statement: this is the **data-store** sub-structure.
 **Tests go in:** `quality/p2/s1/s1.test.cjs` · **Run:** `npm run test:p2 -- s1` · **Branch:** `quality/p2-cristian`

@@ -1,5 +1,7 @@
 # S2 — orders ↔ payment provider (K14) + orders DB (K2) · Juan José
 
+Rationale for the decisions behind this unit: `../DECISIONS.md` (#4, #7, #9, #24).
+
 **Boundary.** Real: the orders service (child process), its HTTP client + retry/circuit breaker, its Postgres.
 Outside: the payment provider (PSP), virtualized with **WireMock** (assumption **A0**); the gateway (the test calls
 orders as the gateway would, with `X-User-Id`); the order row is seeded by SQL (inventory is outside).

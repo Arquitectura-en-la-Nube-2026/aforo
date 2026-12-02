@@ -1,5 +1,7 @@
 # Quality P2 — integration-level verification
 
+Why each decision: see `DECISIONS.md`.
+
 Software Quality course, Project Delivery 2 (deadline **Fri 2026-12-04 23:59**, team target: **Thu 12-03 ~23:00**).
 The test object is the **interaction**: a sub-structure of ≥2 real components and the connector between them.
 Inside a sub-structure everything is real; only parties outside it are substituted (statement §2).
@@ -22,8 +24,31 @@ Version under test: `main` @ `6ed614e` (merge of `b02e6a5`, same tree; cite the 
 S5 is **beyond the statement minimum and gated** (go/no-go Mon 12:00). S1–S4 never depend on it.
 David Julián also owns the shared base (this folder's `harness/`, CI skeleton), report §1–§3 and the strategy in §4.
 
-**Strict minimum.** Do exactly your cases. Anything interesting outside the plan → one line in your Findings
-(part E), no extra test. Each unit's report subsection ≤ 1.5 pages, no introductions or theory.
+**Strict minimum.** Do exactly your cases: each case covers a clause of the statement, which sets minimums and
+assesses the analysis (statement §3.5), not the number of cases. Anything interesting outside the plan → one line in
+your Findings (part E), no extra test. Each unit's report subsection ≤ 1.5 pages, no introductions or theory.
+
+## Strategy: bottom-up with drivers
+
+We use bottom-up integration with drivers (`DECISIONS.md` #14–#16). Aforo's architecture is layered
+(Postgres → inventory → orders → gateway); every component already passed the D1 component verification
+(availability, U3 Concepts §8); and a driver is just an HTTP client, while a stub of inventory or Postgres would have
+to reproduce transactions and seat counting (scaffolding cost, U3 Concepts §7.4). Each step adds 1–2 connectors, so a
+new failure lies in what was just added (localization, U3 Concepts §7). The known cost is that the business flows are
+verified last. We mitigate it by designing and implementing S4 from day 1, in parallel: risk sets the design priority,
+dependency sets the execution and diagnosis order.
+
+| Step | Unit | Adds (connectors) | Driver (the test acts as) | Stub / virtualized |
+|---|---|---|---|---|
+| 1 | S1 | K1 inventory→PG | orders (internal API calls) | — |
+| 2 | S2 | K2 orders→PG, K14 orders→PSP | gateway (`X-User-Id`); the order is seeded by SQL because inventory is outside S2 (using K13 would make a red unable to tell K13 from K14) | PSP (WireMock, A0) |
+| 3 | S3 | K13 orders→inventory | gateway | — (catalog projection seeded) |
+| 4 | S4 | gateway→orders route, K10 webhook; the two flows | browser, PSP webhook sender, Cloud Tasks (`/expire`) | PSP (WireMock, A0) |
+| 5 | S5 (gated) | K22 ReservationExpired via the Pub/Sub emulator (real broker) | gateway, Cloud Tasks (`/expire`), Scheduler (`/housekeeping`) | — |
+
+In CI each unit runs in an independent job so a red unit never leaves the others without a verdict. The bottom-up
+order is kept when diagnosing: **on the same commit, a unit's red is analyzed only when its predecessors are green**
+(`DECISIONS.md` #41).
 
 ## Your deliverable = your unit's "ficha" (written directly in the report's sections)
 
@@ -102,7 +127,7 @@ only `DATABASE_URL` (inventory's needs only `DATABASE_URL`). `startService` pass
 
 | ID | Assumption | Source |
 |---|---|---|
-| A0 | The payment provider (PSP) is **outside** the system; the mock-payment-gateway is a test double of it | CLAUDE.md "Known gaps"; Lab 2 S2 (sq-notify) |
+| A0 | The payment provider (PSP) is **outside** the system; the mock-payment-gateway is a test double of it | CLAUDE.md "Known gaps". In the architecture the PSP is an external provider outside the team's control (U3 Concepts §2.4), so statement §2 allows substituting it (`DECISIONS.md` #7) |
 | A1 | IDs are UUID v4; fixtures use v4. Catalog's v5 ids → contract problem in §8 (no test) | `contracts/conventions.md:100` |
 | A2 | A quantity the DB cannot hold → 422 `VALIDATION_ERROR`, never 500 | [A] `inventory.yaml` sets no maximum |
 | A3 | orders→PSP: ≤3 attempts on 5xx/timeout/transport error, same `Idempotency-Key`; 0.5 s connect / 2 s response | `conventions.md:44,89`; attempts from `infra/envs/dev/services.tf` [A] |
@@ -114,6 +139,9 @@ only `DATABASE_URL` (inventory's needs only `DATABASE_URL`). `startService` pass
 (Inventory error propagation through orders is not an assumption: `orders.yaml:18-20`.)
 
 ## Workflow (CI only: nobody needs Docker)
+
+Everything runs in GitHub Actions: a single environment, with explicit configuration, repeatable from the run link
+(U3 Techniques §9.4, §10). Local Docker is optional and never counts as evidence.
 
 Every valid run (cases, DEF, evidence) is a GitHub Actions run of `.github/workflows/p2-integration-tests.yml`:
 one **independent** job per unit (`fail-fast: false`, a red job never skips another), Testcontainers PostgreSQL 17 +
@@ -128,6 +156,9 @@ link to the JUnit + verdicts + service/container logs artifact; you do not need 
    defect number. The job applies `quality/p2/defects/def-<n>.patch` (`DEF=<n> npm run test:p2 -- <unit>`), rebuilds,
    runs and reverts. Its summary starts with an "Introduced-defect run" banner and lists the cases that went red.
    Commit the patch file, never the defect itself; format in `quality/p2/defects/README.md`.
+   Note on DEF-1: TC-S3-03 does not detect it, because the consumer is verified against the contract, not against
+   the provider. That is why the contract test complements, and does not replace, the test of the real pair
+   (TC-S3-04; U3 Techniques §3.3).
    (`Run workflow` with `def = none` re-runs just your unit without pushing.)
 4. PR into `quality/p2` (not `main`), one reviewer; the PR runs every unit again.
 
