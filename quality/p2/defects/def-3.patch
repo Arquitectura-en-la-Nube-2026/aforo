@@ -1,0 +1,13 @@
+diff --git a/services/inventory/migrations/001_init.sql b/services/inventory/migrations/001_init.sql
+index b5418f3..0abd18e 100644
+--- a/services/inventory/migrations/001_init.sql
++++ b/services/inventory/migrations/001_init.sql
+@@ -32,7 +32,7 @@ CREATE TABLE reservation (
+   event_id         uuid        NOT NULL,
+   sector_id        uuid        NOT NULL,
+   buyer_id         uuid        NOT NULL,
+-  quantity         integer     NOT NULL CHECK (quantity >= 1),
++  quantity         smallint    NOT NULL CHECK (quantity >= 1),
+   unit_price_cents bigint      NOT NULL CHECK (unit_price_cents >= 0),
+   total_cents      bigint      NOT NULL CHECK (total_cents = unit_price_cents * quantity),
+   currency         text        NOT NULL DEFAULT 'COP' CHECK (currency = 'COP'),
