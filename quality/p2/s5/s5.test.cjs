@@ -71,8 +71,11 @@ test.beforeEach(async () => {
 
 // ---- helpers ------------------------------------------------------------------------------------
 
-/** Push deliveries orders answered (from its request log): [{ status, correlationId }]. */
-function pushDeliveries() {
+/**
+ * 2xx push deliveries orders answered for one message (from its request log). The push handler
+ * adopts the envelope's correlationId, so the log line carries it; it is unique per test.
+ */
+function pushAcks(correlationId) {
   return env.orders
     .logs()
     .split('\n')
@@ -84,19 +87,29 @@ function pushDeliveries() {
         return null;
       }
     })
-    .filter((entry) => entry && entry.message === 'http.request' && entry.route === PUSH_ROUTE)
-    .map((entry) => ({ status: entry.status, correlationId: entry.correlationId }));
+    .filter(
+      (entry) =>
+        entry &&
+        entry.message === 'http.request' &&
+        entry.route === PUSH_ROUTE &&
+        entry.correlationId === correlationId &&
+        entry.status >= 200 &&
+        entry.status < 300,
+    ).length;
 }
 
-/** Pulls from the probe until `count` messages arrived (acking them); returns them. */
-async function probeReceive(count) {
+/** Time left until `deadline`: every wait of one delivery shares the same A7 budget. */
+const remaining = (deadline) => Math.max(deadline - Date.now(), 0);
+
+/** Pulls from the probe until `count` messages arrived (acking them) or `deadline`; returns them. */
+async function probeReceive(count, deadline) {
   const received = [];
   await h.waitUntil(async () => {
     const batch = await env.pubsub.pull(PROBE_SUBSCRIPTION);
+    received.push(...batch); // before the ack, so a failed ack never hides a received message
     await env.pubsub.ack(PROBE_SUBSCRIPTION, batch.map((m) => m.ackId));
-    received.push(...batch);
     return received.length >= count;
-  }, DELIVERY_MS, 200);
+  }, remaining(deadline), 200);
   return received;
 }
 
@@ -140,6 +153,8 @@ async function expire(reservationId) {
 const orderStatus = async (orderId) =>
   (await env.pg.query('orders', 'SELECT status FROM "order" WHERE id = $1', orderId))[0]?.status;
 const inboxRows = (messageId) => env.pg.query('orders', 'SELECT message_id FROM inbox WHERE message_id = $1', messageId);
+// The inbox is truncated before each test, so the whole table belongs to this test.
+const inboxCount = async () => Number((await env.pg.query('orders', 'SELECT count(*)::int AS n FROM inbox'))[0].n);
 const outboxRows = (reservationId) =>
   env.pg.query(
     'inventory',
@@ -168,18 +183,19 @@ test('TC-S5-01 expire publishes ReservationExpired through the broker and orders
   const { fixture, buyerId, orderId, reservationId } = await createOrderAndOverdue(2);
 
   const transition = await expire(reservationId);
+  const deadline = Date.now() + DELIVERY_MS; // A7: the whole delivery within 10 s of /expire
   assert.equal(transition.status, 'EXPIRED', `expire answered ${JSON.stringify(transition)}`);
 
   // Producer leg: one outbox row, published (flushed after commit).
   const [row, ...extra] = await h.waitUntil(async () => {
     const rows = await outboxRows(reservationId);
     return rows.length > 0 && rows.every((r) => r.published_at) && rows;
-  }, DELIVERY_MS);
+  }, remaining(deadline));
   assert.equal(extra.length, 0, 'exactly one ReservationExpired outbox row');
 
-  // Broker side: the probe gets exactly one valid K22 message for this reservation.
-  const [message, ...more] = await probeReceive(1);
-  assert.equal(more.length, 0, 'exactly one message on the probe');
+  // Broker side: the probe's first pull batch holds exactly one valid K22 message for this reservation.
+  const [message, ...more] = await probeReceive(1, deadline);
+  assert.equal(more.length, 0, 'exactly one message in the probe batch');
   const envelope = assertK22Message(message);
   assert.equal(envelope.messageId, row.id, 'envelope messageId = outbox row id');
   assert.equal(envelope.data.reservationId, reservationId);
@@ -188,41 +204,44 @@ test('TC-S5-01 expire publishes ReservationExpired through the broker and orders
   assert.equal(envelope.data.sectorId, fixture.sectorId);
   assert.equal(envelope.data.buyerId, buyerId);
 
-  // Consumer side: order EXPIRED and exactly one inbox row with that messageId (A7: within 10 s).
-  await h.waitUntil(async () => (await orderStatus(orderId)) === 'EXPIRED', DELIVERY_MS);
-  assert.equal((await inboxRows(envelope.messageId)).length, 1, 'exactly one inbox row for the messageId');
-  const delivered = pushDeliveries();
-  assert.ok(delivered.some((d) => d.status >= 200 && d.status < 300), `orders acked the push: ${JSON.stringify(delivered)}`);
+  // Consumer side (A7): orders acked the push, the order is EXPIRED, exactly one inbox row.
+  await h.waitUntil(() => pushAcks(envelope.correlationId) >= 1, remaining(deadline));
+  await h.waitUntil(async () => (await orderStatus(orderId)) === 'EXPIRED', remaining(deadline));
+  assert.equal((await inboxRows(envelope.messageId)).length, 1, 'one inbox row for the messageId');
+  assert.equal(await inboxCount(), 1, 'one inbox row in total');
 });
 
 test('TC-S5-02 a duplicated delivery (crash between publish and mark-published) has no second effect', async () => {
-  // Arrange: S5-01's state (order EXPIRED through K22, probe drained).
+  // Arrange: S5-01's state (order EXPIRED through K22, the first copy acked by orders and the probe).
   const { orderId, reservationId } = await createOrderAndOverdue(2);
   await expire(reservationId);
-  const [first] = await probeReceive(1);
-  const { messageId } = first.json;
-  await h.waitUntil(async () => (await orderStatus(orderId)) === 'EXPIRED', DELIVERY_MS);
-  await h.waitUntil(async () => (await inboxRows(messageId)).length === 1, DELIVERY_MS);
+  const arranged = Date.now() + DELIVERY_MS;
+  const [first] = await probeReceive(1, arranged);
+  const { messageId, correlationId } = first.json;
+  await h.waitUntil(() => pushAcks(correlationId) >= 1, remaining(arranged));
+  await h.waitUntil(async () => (await orderStatus(orderId)) === 'EXPIRED', remaining(arranged));
+  assert.equal(pushAcks(correlationId), 1, 'precondition: one push acked so far');
   const [orderBefore] = await env.pg.query('orders', 'SELECT * FROM "order" WHERE id = $1', orderId);
-  const acksBefore = pushDeliveries().filter((d) => d.status >= 200 && d.status < 300).length;
 
   // Fault: the row looks unpublished, as after a crash between publish and markPublished.
   await env.pg.query('inventory', 'UPDATE outbox SET published_at = NULL WHERE id = $1', messageId);
   const housekeeping = await fetch(`${env.inventory.url}/internal/v1/housekeeping`, { method: 'POST' });
+  const deadline = Date.now() + DELIVERY_MS; // A7 from the republish
   assert.equal(housekeeping.status, 204, `housekeeping answered ${housekeeping.status}`);
+  const [republished] = await outboxRows(reservationId);
+  assert.ok(republished?.published_at, 'housekeeping re-marked the outbox row as published');
 
-  // Broker side: a second copy with the same messageId.
-  const [second, ...more] = await probeReceive(1);
-  assert.equal(more.length, 0, 'exactly one more message on the probe');
+  // Broker side: a new publish (not a broker redelivery) carrying the same envelope messageId.
+  const [second, ...more] = await probeReceive(1, deadline);
+  assert.equal(more.length, 0, 'exactly one message in the probe batch');
   const duplicate = assertK22Message(second);
+  assert.notEqual(second.pubsubMessageId, first.pubsubMessageId, 'a new publish, not a broker redelivery');
   assert.equal(duplicate.messageId, messageId, 'the duplicate keeps the same messageId');
 
   // Consumer side: orders received and acked the duplicate, without a second effect.
-  await h.waitUntil(
-    () => pushDeliveries().filter((d) => d.status >= 200 && d.status < 300).length > acksBefore,
-    DELIVERY_MS,
-  );
+  await h.waitUntil(() => pushAcks(correlationId) >= 2, remaining(deadline));
   assert.equal((await inboxRows(messageId)).length, 1, 'inbox still has one row for the messageId');
+  assert.equal(await inboxCount(), 1, 'inbox still has one row in total');
   const [orderAfter] = await env.pg.query('orders', 'SELECT * FROM "order" WHERE id = $1', orderId);
   assert.deepEqual(orderAfter, orderBefore, 'order unchanged by the duplicate');
 });
