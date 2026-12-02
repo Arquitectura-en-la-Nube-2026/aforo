@@ -4,7 +4,8 @@ Rationale for the decisions behind this unit: `../DECISIONS.md` (#5, #20–#23).
 
 **Boundary.** Real: orders and inventory (child processes) and both Postgres DBs. Outside: the gateway (the test
 calls `POST /api/v1/orders` with `X-User-Id`) and catalog (its projection is seeded with `seed()`).
-This unit holds the **contract test verified on both sides** (consumer-driven, like Lab 2 Experiment 3).
+This unit holds the **contract test verified on both sides** (consumer-driven, because K13's provider has one
+known consumer and the team owns both sides (U3 Techniques §3.3; DECISIONS #20)).
 **Tests go in:** `quality/p2/s3/` · **Contract:** `quality/p2/s3/orders-inventory.contract.json` (not in `contracts/`,
 which needs the owner's approval) · **Run:** `npm run test:p2 -- s3` · **Branch:** `quality/p2-juan-esteban`
 
@@ -33,8 +34,9 @@ against `inventory.yaml` (one ajv check), so the JSON cannot drift from the publ
 ## Introduced defect DEF-1 (report §7)
 "Rename a field": `def-1.patch` makes inventory answer `total` instead of `totalCents`. Run it in Actions (Run workflow,
 `unit=s3`, `def=1`). Expected: TC-S3-02 and
-TC-S3-04 go red; **TC-S3-03 stays green** (the consumer reads the contract, not the provider) — explain it, as in
-Lab 2 E3.1.
+TC-S3-04 go red; **TC-S3-03 stays green** (the consumer reads the contract, not the provider) — explain it: the
+contract test complements, and does not replace, the verification of the real pair (TC-S3-04; U3 Techniques §3.3;
+DECISIONS #23).
 
 ## C, D, E (Thursday)
 - C: command, isolation (`truncateAll` both DBs, fresh ids), evidence = the Actions run URL + the verdict table from its summary.

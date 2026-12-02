@@ -29,4 +29,5 @@ Order matters in TC-S4-04: create the payment intent before expiring, or orders 
   timer) and why.
 - E: findings from the flows.
 - **Also yours:** the coverage **matrix** of report §7 — each owner writes their own rows; you only join them on
-  Thursday afternoon into one table (connectors × operations × flows) and add the Lab 2 closing table row per unit.
+  Thursday afternoon into one table (connectors × operations × flows) and add the closing table row per unit (connector, other party,
+  oracle, what breaking it showed, what it cannot show), which records each sub-structure's limits for §7.
