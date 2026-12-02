@@ -1,0 +1,12 @@
+diff --git a/services/orders/src/payments/http-payment-gateway.ts b/services/orders/src/payments/http-payment-gateway.ts
+--- a/services/orders/src/payments/http-payment-gateway.ts
++++ b/services/orders/src/payments/http-payment-gateway.ts
+@@ -16,7 +16,7 @@
+   ) {}
+ 
+   createPayment(request: CreatePaymentRequest, ctx: CallContext): Promise<GatewayPayment> {
+-    return this.call('/payments', request, ctx);
++    return this.call('/payments', { ...request, amountCents: String(request.amountCents) }, ctx);
+   }
+ 
+   refundPayment(paymentId: string, ctx: CallContext): Promise<GatewayPayment> {
