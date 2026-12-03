@@ -1,0 +1,243 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1080" viewBox="0 0 1480 1080" xmlns:c2pa="http://c2pa.org/manifest">
+<defs>
+<marker id="ad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#b5b5b5"/></marker>
+</defs>
+<rect width="1480" height="1080" fill="#ffffff"/>
+<text x="20" y="38" font-family="Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#111">Aforo — componentes, conectores (K1–K24) y sub-estructuras verificadas (S1–S5)</text>
+<text x="20" y="60" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#555">Integración, Project Delivery 2 · versión bajo prueba main @ 6ed614e · fuente: quality/p2/CONNECTORS.md, README.md, DECISIONS.md</text>
+<rect x="525" y="345" width="670" height="475" rx="10" fill="#d0213a" fill-opacity="0.05" stroke="#d0213a" stroke-width="2.2" stroke-dasharray="4 4"/>
+<text x="533" y="813" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#d0213a">S5</text>
+<rect x="545" y="230" width="630" height="445" rx="10" fill="#8e3fbf" fill-opacity="0.05" stroke="#8e3fbf" stroke-width="2.2" stroke-dasharray="14 6"/>
+<text x="553" y="248" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#8e3fbf">S4 (S4a + S4b)</text>
+<rect x="565" y="395" width="590" height="260" rx="10" fill="#1e9e3a" fill-opacity="0.05" stroke="#1e9e3a" stroke-width="2.2" stroke-dasharray="12 5"/>
+<text x="1147" y="413" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e9e3a">S3</text>
+<rect x="585" y="415" width="230" height="225" rx="10" fill="#e07b00" fill-opacity="0.05" stroke="#e07b00" stroke-width="2.2" stroke-dasharray="8 4"/>
+<text x="807" y="633" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#e07b00">S2</text>
+<rect x="905" y="415" width="230" height="225" rx="10" fill="#1f6fd1" fill-opacity="0.05" stroke="#1f6fd1" stroke-width="2.2" stroke-dasharray="8 4"/>
+<text x="913" y="633" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#1f6fd1">S1</text>
+<polyline points="645,128 760,128" fill="none" stroke="#b5b5b5" stroke-width="1.4" marker-end="url(#ag)"/>
+<polyline points="1060,500 1060,557" fill="none" stroke="#1a1a1a" stroke-width="2.4" marker-end="url(#ad)"/>
+<polyline points="665,500 665,557" fill="none" stroke="#1a1a1a" stroke-width="2.4" marker-end="url(#ad)"/>
+<polyline points="140,795 140,845" fill="none" stroke="#b5b5b5" stroke-width="1.4" marker-end="url(#ag)"/>
+<polyline points="1200,135 1270,135" fill="none" stroke="#b5b5b5" stroke-width="1.4" marker-end="url(#ag)"/>
+<polyline points="960,295 1345,295 1345,170" fill="none" stroke="#b5b5b5" stroke-width="1.4" marker-end="url(#ag)"/>
+<polyline points="450,505 450,565" fill="none" stroke="#b5b5b5" stroke-width="1.4" marker-end="url(#ag)"/>
+<polyline points="860,165 860,250" fill="none" stroke="#b5b5b5" stroke-width="1.4" marker-end="url(#ag)"/>
+<polyline points="760,262 140,262 140,735" fill="none" stroke="#b5b5b5" stroke-width="1.4" marker-end="url(#ag)"/>
+<polyline points="960,268 1110,268 1110,165" fill="none" stroke="#b5b5b5" stroke-width="1.4" marker-end="url(#ag)"/>
+<polyline points="780,310 780,430" fill="none" stroke="#1a1a1a" stroke-width="2.4" marker-end="url(#ad)"/>
+<polyline points="940,310 940,430" fill="none" stroke="#b5b5b5" stroke-width="1.4" marker-end="url(#ag)"/>
+<polyline points="760,300 440,300 440,425" fill="none" stroke="#b5b5b5" stroke-width="1.4" marker-end="url(#ag)"/>
+<polyline points="800,465 920,465" fill="none" stroke="#1a1a1a" stroke-width="2.4" marker-end="url(#ad)"/>
+<polyline points="600,465 470,465" fill="none" stroke="#1a1a1a" stroke-width="2.4" marker-end="url(#ad)"/>
+<polyline points="1120,455 1270,455" fill="none" stroke="#1a1a1a" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ad)" marker-start="url(#ad)"/>
+<polyline points="370,425 370,280 760,280" fill="none" stroke="#1a1a1a" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ad)"/>
+<polyline points="1345,375 1345,425" fill="none" stroke="#b5b5b5" stroke-width="1.4" marker-end="url(#ag)"/>
+<polyline points="1270,570 1215,570 1215,488 1120,488" fill="none" stroke="#1a1a1a" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ad)"/>
+<polyline points="950,500 950,735" fill="none" stroke="#1a1a1a" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ad)"/>
+<polyline points="220,750 720,750" fill="none" stroke="#b5b5b5" stroke-width="1.4" marker-end="url(#ag)"/>
+<polyline points="220,780 720,780" fill="none" stroke="#b5b5b5" stroke-width="1.4" marker-end="url(#ag)"/>
+<polyline points="775,735 775,500" fill="none" stroke="#1a1a1a" stroke-width="2.4" marker-end="url(#ad)"/>
+<polyline points="740,500 740,735" fill="none" stroke="#1a1a1a" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ad)"/>
+<polyline points="990,765 1270,765" fill="none" stroke="#b5b5b5" stroke-width="1.4" marker-end="url(#ag)"/>
+<circle cx="630.0" cy="106.1" r="8.100000000000001" fill="#fff" stroke="#333333" stroke-width="1.6"/>
+<path d="M630.0,114.2 L630.0,133.36 M615,117.76 L645,117.76 M630.0,133.36 L615,150 M630.0,133.36 L645,150" stroke="#333333" stroke-width="1.6" fill="none"/>
+<text x="544.3" y="121.3" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="11" font-weight="bold" fill="#1a1a1a">Navegador / usuario</tspan></text>
+<text x="544.3" y="133.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="10" font-weight="normal" fill="#555">(actor externo)</tspan></text>
+<rect x="760" y="105" width="200" height="60" rx="7" fill="#f7f7f7" stroke="#9a9a9a" stroke-width="1.5"/>
+<text x="860.0" y="132.3" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="13" font-weight="bold" fill="#1a1a1a">web</tspan></text>
+<text x="860.0" y="146.1" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="11" font-weight="normal" fill="#1a1a1a">Next.js SSR</tspan></text>
+<rect x="760" y="250" width="200" height="60" rx="7" fill="#dae8fc" stroke="#2b5797" stroke-width="1.5"/>
+<text x="860.0" y="271.3" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="13" font-weight="bold" fill="#1a1a1a">gateway</tspan></text>
+<text x="860.0" y="285.1" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="11" font-weight="normal" fill="#1a1a1a">NestJS</tspan></text>
+<text x="860.0" y="297.4" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="10" font-weight="bold" fill="#8e3fbf">S4</tspan></text>
+<rect x="1040" y="105" width="160" height="60" rx="7" fill="#f7f7f7" stroke="#9a9a9a" stroke-width="1.5"/>
+<text x="1120.0" y="132.3" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="13" font-weight="bold" fill="#1a1a1a">queue</tspan></text>
+<text x="1120.0" y="146.1" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="11" font-weight="normal" fill="#1a1a1a">NestJS</tspan></text>
+<path d="M1270,108 A75.0,8 0 0 1 1420,108 L1420,162 A75.0,8 0 0 1 1270,162 Z" fill="#f7f7f7" stroke="#9a9a9a" stroke-width="1.5"/>
+<path d="M1270,108 A75.0,8 0 0 0 1420,108" fill="none" stroke="#9a9a9a" stroke-width="1.5"/>
+<text x="1345.0" y="136.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="12" font-weight="bold" fill="#1a1a1a">Redis</tspan></text>
+<text x="1345.0" y="149.2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="10" font-weight="normal" fill="#1a1a1a">(Memorystore)</tspan></text>
+<rect x="600" y="430" width="200" height="70" rx="7" fill="#dae8fc" stroke="#2b5797" stroke-width="1.5"/>
+<text x="700.0" y="456.3" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="13" font-weight="bold" fill="#1a1a1a">orders</tspan></text>
+<text x="700.0" y="470.1" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="11" font-weight="normal" fill="#1a1a1a">NestJS</tspan></text>
+<text x="700.0" y="482.4" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="10" font-weight="bold" fill="#e07b00">S2</tspan><tspan font-size="10" font-weight="normal" fill="#666666"> · </tspan><tspan font-size="10" font-weight="bold" fill="#1e9e3a">S3</tspan><tspan font-size="10" font-weight="normal" fill="#666666"> · </tspan><tspan font-size="10" font-weight="bold" fill="#8e3fbf">S4</tspan><tspan font-size="10" font-weight="normal" fill="#666666"> · </tspan><tspan font-size="10" font-weight="bold" fill="#d0213a">S5</tspan></text>
+<rect x="920" y="430" width="200" height="70" rx="7" fill="#dae8fc" stroke="#2b5797" stroke-width="1.5"/>
+<text x="1020.0" y="456.3" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="13" font-weight="bold" fill="#1a1a1a">inventory</tspan></text>
+<text x="1020.0" y="470.1" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="11" font-weight="normal" fill="#1a1a1a">NestJS</tspan></text>
+<text x="1020.0" y="482.4" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="10" font-weight="bold" fill="#1f6fd1">S1</tspan><tspan font-size="10" font-weight="normal" fill="#666666"> · </tspan><tspan font-size="10" font-weight="bold" fill="#1e9e3a">S3</tspan><tspan font-size="10" font-weight="normal" fill="#666666"> · </tspan><tspan font-size="10" font-weight="bold" fill="#8e3fbf">S4</tspan><tspan font-size="10" font-weight="normal" fill="#666666"> · </tspan><tspan font-size="10" font-weight="bold" fill="#d0213a">S5</tspan></text>
+<path d="M600,565 A65.0,8 0 0 1 730,565 L730,621 A65.0,8 0 0 1 600,621 Z" fill="#f8cecc" stroke="#9c3d3a" stroke-width="1.5"/>
+<path d="M600,565 A65.0,8 0 0 0 730,565" fill="none" stroke="#9c3d3a" stroke-width="1.5"/>
+<text x="665.0" y="587.7" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="11" font-weight="bold" fill="#1a1a1a">Postgres</tspan></text>
+<text x="665.0" y="600.9" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="11" font-weight="normal" fill="#1a1a1a">orders</tspan></text>
+<text x="665.0" y="613.2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="10" font-weight="bold" fill="#e07b00">S2</tspan><tspan font-size="10" font-weight="normal" fill="#666666"> · </tspan><tspan font-size="10" font-weight="bold" fill="#1e9e3a">S3</tspan><tspan font-size="10" font-weight="normal" fill="#666666"> · </tspan><tspan font-size="10" font-weight="bold" fill="#8e3fbf">S4</tspan><tspan font-size="10" font-weight="normal" fill="#666666"> · </tspan><tspan font-size="10" font-weight="bold" fill="#d0213a">S5</tspan></text>
+<path d="M990,565 A65.0,8 0 0 1 1120,565 L1120,621 A65.0,8 0 0 1 990,621 Z" fill="#f8cecc" stroke="#9c3d3a" stroke-width="1.5"/>
+<path d="M990,565 A65.0,8 0 0 0 1120,565" fill="none" stroke="#9c3d3a" stroke-width="1.5"/>
+<text x="1055.0" y="587.7" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="11" font-weight="bold" fill="#1a1a1a">Postgres</tspan></text>
+<text x="1055.0" y="600.9" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="11" font-weight="normal" fill="#1a1a1a">inventory</tspan></text>
+<text x="1055.0" y="613.2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="10" font-weight="bold" fill="#1f6fd1">S1</tspan><tspan font-size="10" font-weight="normal" fill="#666666"> · </tspan><tspan font-size="10" font-weight="bold" fill="#1e9e3a">S3</tspan><tspan font-size="10" font-weight="normal" fill="#666666"> · </tspan><tspan font-size="10" font-weight="bold" fill="#8e3fbf">S4</tspan><tspan font-size="10" font-weight="normal" fill="#666666"> · </tspan><tspan font-size="10" font-weight="bold" fill="#d0213a">S5</tspan></text>
+<rect x="720" y="735" width="270" height="60" rx="7" fill="#fff2cc" stroke="#b08900" stroke-width="1.5"/>
+<text x="855.0" y="756.9" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="13" font-weight="bold" fill="#1a1a1a">Pub/Sub (broker)</tspan></text>
+<text x="855.0" y="769.8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="10" font-weight="normal" fill="#1a1a1a">topics + push subscriptions</tspan></text>
+<text x="855.0" y="781.8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="10" font-weight="bold" fill="#d0213a">S5</tspan></text>
+<rect x="280" y="425" width="190" height="80" rx="7" fill="#f5f5f5" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 3"/>
+<text x="375.0" y="456.9" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="13" font-weight="bold" fill="#1a1a1a">PSP (externo)</tspan></text>
+<text x="375.0" y="469.8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="10" font-weight="normal" fill="#1a1a1a">mock-payment-gateway</tspan></text>
+<text x="375.0" y="481.8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="10" font-weight="normal" fill="#555">mock = doble de prueba</tspan></text>
+<path d="M345,573 A60.0,8 0 0 1 465,573 L465,619 A60.0,8 0 0 1 345,619 Z" fill="#f7f7f7" stroke="#9a9a9a" stroke-width="1.5"/>
+<path d="M345,573 A60.0,8 0 0 0 465,573" fill="none" stroke="#9a9a9a" stroke-width="1.5"/>
+<text x="405.0" y="597.3" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="11" font-weight="bold" fill="#1a1a1a">Firestore</tspan></text>
+<text x="405.0" y="609.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="10" font-weight="normal" fill="#1a1a1a">payments</tspan></text>
+<rect x="60" y="735" width="160" height="60" rx="7" fill="#f7f7f7" stroke="#9a9a9a" stroke-width="1.5"/>
+<text x="140.0" y="762.3" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="13" font-weight="bold" fill="#1a1a1a">catalog</tspan></text>
+<text x="140.0" y="776.1" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="11" font-weight="normal" fill="#1a1a1a">NestJS</tspan></text>
+<path d="M75,853 A65.0,8 0 0 1 205,853 L205,899 A65.0,8 0 0 1 75,899 Z" fill="#f7f7f7" stroke="#9a9a9a" stroke-width="1.5"/>
+<path d="M75,853 A65.0,8 0 0 0 205,853" fill="none" stroke="#9a9a9a" stroke-width="1.5"/>
+<text x="140.0" y="877.3" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="11" font-weight="bold" fill="#1a1a1a">Postgres</tspan></text>
+<text x="140.0" y="889.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="10" font-weight="normal" fill="#1a1a1a">catalog</tspan></text>
+<rect x="1270" y="325" width="150" height="50" rx="7" fill="#f7f7f7" stroke="#9a9a9a" stroke-width="1.5"/>
+<text x="1345.0" y="347.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="12" font-weight="bold" fill="#1a1a1a">prewarmer</tspan></text>
+<text x="1345.0" y="360.2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="10" font-weight="normal" fill="#1a1a1a">función (Cloud Run)</tspan></text>
+<rect x="1270" y="425" width="150" height="60" rx="7" fill="#fff2cc" stroke="#b08900" stroke-width="1.5"/>
+<text x="1345.0" y="447.8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="12" font-weight="bold" fill="#1a1a1a">Cloud Tasks</tspan></text>
+<text x="1345.0" y="459.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#1a1a1a">reservation-expiry ·</tspan></text>
+<text x="1345.0" y="470.3" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#1a1a1a">payment-webhooks</tspan></text>
+<rect x="1270" y="545" width="150" height="50" rx="7" fill="#fff2cc" stroke="#b08900" stroke-width="1.5"/>
+<text x="1345.0" y="567.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="12" font-weight="bold" fill="#1a1a1a">Cloud Scheduler</tspan></text>
+<text x="1345.0" y="580.2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="10" font-weight="normal" fill="#1a1a1a">cada minuto</tspan></text>
+<rect x="1270" y="735" width="150" height="60" rx="7" fill="#f7f7f7" stroke="#9a9a9a" stroke-width="1.5"/>
+<text x="1345.0" y="762.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="12" font-weight="bold" fill="#1a1a1a">dlq-monitor</tspan></text>
+<text x="1345.0" y="775.2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="10" font-weight="normal" fill="#1a1a1a">función (Cloud Run)</tspan></text>
+<rect x="1061.1" y="514.9" width="49.7" height="27.2" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1086.0" y="526.7" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="12" font-weight="bold" fill="#000">K1</tspan><tspan font-size="10" font-weight="bold" fill="#1f6fd1">  S1</tspan></text>
+<text x="1086.0" y="538.4" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#333">datos SQL</tspan></text>
+<rect x="610.1" y="514.9" width="49.7" height="27.2" fill="#ffffff" fill-opacity="0.92"/>
+<text x="635.0" y="526.7" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="12" font-weight="bold" fill="#000">K2</tspan><tspan font-size="10" font-weight="bold" fill="#e07b00">  S2</tspan></text>
+<text x="635.0" y="538.4" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#333">datos SQL</tspan></text>
+<rect x="147.1" y="806.4" width="49.7" height="27.2" fill="#ffffff" fill-opacity="0.92"/>
+<text x="172.0" y="818.2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="12" font-weight="bold" fill="#777">K3</tspan></text>
+<text x="172.0" y="829.9" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#888">datos SQL</tspan></text>
+<rect x="1205.3" y="107.4" width="59.5" height="27.2" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1235.0" y="119.2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="12" font-weight="bold" fill="#777">K4</tspan></text>
+<text x="1235.0" y="130.9" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#888">Redis + Lua</tspan></text>
+<rect x="1101.5" y="293.4" width="74.0" height="27.2" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1138.5" y="305.2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="12" font-weight="bold" fill="#777">K5</tspan></text>
+<text x="1138.5" y="316.9" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#888">Redis (cuotas)</tspan></text>
+<rect x="455.1" y="521.4" width="49.7" height="27.2" fill="#ffffff" fill-opacity="0.92"/>
+<text x="480.0" y="533.2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="12" font-weight="bold" fill="#777">K6</tspan></text>
+<text x="480.0" y="544.9" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#888">Firestore</tspan></text>
+<rect x="832.7" y="193.9" width="54.6" height="27.2" fill="#ffffff" fill-opacity="0.92"/>
+<text x="860.0" y="205.7" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="12" font-weight="bold" fill="#777">K7</tspan></text>
+<text x="860.0" y="217.4" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#888">HTTP + SSE</tspan></text>
+<rect x="127.3" y="415.4" width="25.4" height="27.2" fill="#ffffff" fill-opacity="0.92"/>
+<text x="140.0" y="427.2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="12" font-weight="bold" fill="#777">K8</tspan></text>
+<text x="140.0" y="438.9" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#888">HTTP</tspan></text>
+<rect x="1082.7" y="247.5" width="54.6" height="27.2" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1110.0" y="259.3" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="12" font-weight="bold" fill="#777">K9</tspan></text>
+<text x="1110.0" y="271.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#888">HTTP + SSE</tspan></text>
+<rect x="676.1" y="330.6" width="83.8" height="38.0" fill="#ffffff" fill-opacity="0.92"/>
+<text x="718.0" y="342.4" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="12" font-weight="bold" fill="#000">K10</tspan><tspan font-size="10" font-weight="bold" fill="#8e3fbf">  S4</tspan></text>
+<text x="718.0" y="354.1" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#333">HTTP</tspan></text>
+<text x="718.0" y="364.9" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#333">(ruta + webhook)</tspan></text>
+<rect x="961.0" y="330.6" width="74.0" height="38.0" fill="#ffffff" fill-opacity="0.92"/>
+<text x="998.0" y="342.4" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="12" font-weight="bold" fill="#777">K11</tspan></text>
+<text x="998.0" y="354.1" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#888">HTTP</tspan></text>
+<text x="998.0" y="364.9" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#888">disponibilidad</tspan></text>
+<rect x="405.4" y="344.6" width="69.2" height="27.2" fill="#ffffff" fill-opacity="0.92"/>
+<text x="440.0" y="356.4" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="12" font-weight="bold" fill="#777">K12</tspan></text>
+<text x="440.0" y="368.1" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#888">HTTP checkout</tspan></text>
+<rect x="827.8" y="451.4" width="64.3" height="27.2" fill="#ffffff" fill-opacity="0.92"/>
+<text x="860.0" y="463.2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="12" font-weight="bold" fill="#000">K13</tspan><tspan font-size="10" font-weight="bold" fill="#1e9e3a">  S3</tspan></text>
+<text x="860.0" y="474.9" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#333">HTTP interno</tspan></text>
+<rect x="495.6" y="451.4" width="78.9" height="27.2" fill="#ffffff" fill-opacity="0.92"/>
+<text x="535.0" y="463.2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="12" font-weight="bold" fill="#000">K14</tspan><tspan font-size="10" font-weight="bold" fill="#e07b00">  S2</tspan></text>
+<text x="535.0" y="474.9" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#333">HTTP + retry/CB</tspan></text>
+<rect x="1130.2" y="427.4" width="129.6" height="27.2" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1195.0" y="439.2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="12" font-weight="bold" fill="#000">K15</tspan><tspan font-size="10" font-weight="bold" fill="#444">  parcial S4b, S5</tspan></text>
+<text x="1195.0" y="450.9" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#333">/expire</tspan></text>
+<rect x="506.9" y="261.0" width="99.6" height="38.0" fill="#ffffff" fill-opacity="0.92"/>
+<text x="556.7" y="272.8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="12" font-weight="bold" fill="#000">K16</tspan><tspan font-size="10" font-weight="bold" fill="#444">  parcial S4</tspan></text>
+<text x="556.7" y="284.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#333">webhook firmado</tspan></text>
+<text x="556.7" y="295.3" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#333">(vía Cloud Tasks)</tspan></text>
+<rect x="1310.4" y="381.0" width="69.2" height="38.0" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1345.0" y="392.8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="12" font-weight="bold" fill="#777">K17</tspan></text>
+<text x="1345.0" y="404.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#888">Cloud Tasks +</tspan></text>
+<text x="1345.0" y="415.3" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#888">Admin API</tspan></text>
+<rect x="1144.0" y="490.0" width="142.1" height="38.0" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1215.0" y="501.8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="12" font-weight="bold" fill="#000">K18</tspan><tspan font-size="10" font-weight="bold" fill="#444">  parcial S5</tspan></text>
+<text x="1215.0" y="513.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#333">/housekeeping</tspan></text>
+<text x="1215.0" y="524.3" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#333">(catalog, inventory, orders)</tspan></text>
+<rect x="900.2" y="650.9" width="99.6" height="27.2" fill="#ffffff" fill-opacity="0.92"/>
+<text x="950.0" y="662.7" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="12" font-weight="bold" fill="#000">K19</tspan><tspan font-size="10" font-weight="bold" fill="#444">  parcial S5</tspan></text>
+<text x="950.0" y="674.4" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#333">outbox → broker</tspan></text>
+<rect x="371.5" y="707.0" width="146.9" height="38.0" fill="#ffffff" fill-opacity="0.92"/>
+<text x="445.0" y="718.8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="12" font-weight="bold" fill="#777">K20</tspan></text>
+<text x="445.0" y="730.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#888">EventPublished</tspan></text>
+<text x="445.0" y="741.3" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#888">→ inventory, queue, prewarmer</tspan></text>
+<rect x="393.4" y="785.0" width="103.2" height="38.0" fill="#ffffff" fill-opacity="0.92"/>
+<text x="445.0" y="796.8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="12" font-weight="bold" fill="#777">K21</tspan></text>
+<text x="445.0" y="808.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#888">SalesRulesConfigured</tspan></text>
+<text x="445.0" y="819.3" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#888">→ inventory, queue</tspan></text>
+<rect x="792.3" y="539.8" width="93.5" height="38.0" fill="#ffffff" fill-opacity="0.92"/>
+<text x="839.0" y="551.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="12" font-weight="bold" fill="#000">K22</tspan><tspan font-size="10" font-weight="bold" fill="#d0213a">  S5</tspan></text>
+<text x="839.0" y="563.2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#333">ReservationExpired</tspan></text>
+<text x="839.0" y="574.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#333">inventory → orders</tspan></text>
+<rect x="625.2" y="669.0" width="105.6" height="38.0" fill="#ffffff" fill-opacity="0.92"/>
+<text x="678.0" y="680.8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="12" font-weight="bold" fill="#000">K23</tspan><tspan font-size="10" font-weight="bold" fill="#444">  parcial S4b</tspan></text>
+<text x="678.0" y="692.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#333">OrderPaid</tspan></text>
+<text x="678.0" y="703.3" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#333">sin consumidor</tspan></text>
+<rect x="1083.3" y="751.4" width="93.5" height="27.2" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1130.0" y="763.2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="12" font-weight="bold" fill="#777">K24</tspan></text>
+<text x="1130.0" y="774.9" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#888">6 × DLQ → Eventarc</tspan></text>
+<rect x="290" y="497" width="140" height="18" rx="9" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.2"/>
+<text x="360.0" y="509.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#333">WireMock (A0) en S2 y S4</text>
+<rect x="575" y="172" width="110" height="18" rx="9" fill="#e6f0ff" stroke="#4a73b5" stroke-width="1.2"/>
+<text x="630.0" y="184.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#333">driver = prueba</text>
+<rect x="1290" y="478" width="110" height="18" rx="9" fill="#e6f0ff" stroke="#4a73b5" stroke-width="1.2"/>
+<text x="1345.0" y="490.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#333">driver = prueba</text>
+<rect x="1290" y="588" width="110" height="18" rx="9" fill="#e6f0ff" stroke="#4a73b5" stroke-width="1.2"/>
+<text x="1345.0" y="600.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#333">driver = prueba</text>
+<rect x="885" y="786" width="120" height="18" rx="9" fill="#d5e8d4" stroke="#4f8a3c" stroke-width="1.2"/>
+<text x="945.0" y="798.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#333">emulador real (S5)</text>
+<rect x="240" y="865" width="1180" height="200" rx="6" fill="#fcfcfc" stroke="#999" stroke-width="1"/>
+<text x="252" y="885" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#222">Leyenda</text>
+<text x="252" y="907" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#333">Conectores (Kn)</text>
+<line x1="252" y1="925" x2="302" y2="925" stroke="#1a1a1a" stroke-width="2.4" marker-end="url(#ad)"/>
+<text x="312" y="929" font-family="Helvetica, Arial, sans-serif" font-size="10.5" fill="#222">cubierto (S1–S5): conector ejercitado por los casos de la unidad</text>
+<line x1="252" y1="951" x2="302" y2="951" stroke="#1a1a1a" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ad)"/>
+<text x="312" y="955" font-family="Helvetica, Arial, sans-serif" font-size="10.5" fill="#222">parcial: un tramo real, el otro lo conduce la prueba (driver)</text>
+<line x1="252" y1="977" x2="302" y2="977" stroke="#b5b5b5" stroke-width="1.4" marker-end="url(#ag)"/>
+<text x="312" y="981" font-family="Helvetica, Arial, sans-serif" font-size="10.5" fill="#222">residual: no seleccionado, riesgo residual (DECISIONS #12)</text>
+<text x="660" y="907" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#333">Sub-estructuras (componentes reales)</text>
+<rect x="660" y="916" width="34" height="14" rx="3" fill="#1f6fd1" fill-opacity="0.08" stroke="#1f6fd1" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="677" y="927" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#1f6fd1">S1</text>
+<text x="702" y="927" font-family="Helvetica, Arial, sans-serif" font-size="10.5" fill="#222">inventory + Postgres inventory (K1)</text>
+<rect x="660" y="937" width="34" height="14" rx="3" fill="#e07b00" fill-opacity="0.08" stroke="#e07b00" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="677" y="948" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#e07b00">S2</text>
+<text x="702" y="948" font-family="Helvetica, Arial, sans-serif" font-size="10.5" fill="#222">orders + Postgres orders (K2, K14; PSP = WireMock)</text>
+<rect x="660" y="958" width="34" height="14" rx="3" fill="#1e9e3a" fill-opacity="0.08" stroke="#1e9e3a" stroke-width="2" stroke-dasharray="12 5"/>
+<text x="677" y="969" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#1e9e3a">S3</text>
+<text x="702" y="969" font-family="Helvetica, Arial, sans-serif" font-size="10.5" fill="#222">orders + inventory + Postgres (K13)</text>
+<rect x="660" y="979" width="34" height="14" rx="3" fill="#8e3fbf" fill-opacity="0.08" stroke="#8e3fbf" stroke-width="2" stroke-dasharray="14 6"/>
+<text x="677" y="990" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#8e3fbf">S4</text>
+<text x="702" y="990" font-family="Helvetica, Arial, sans-serif" font-size="10.5" fill="#222">S4a+S4b: gateway + orders + inventory + Postgres (K10, flujos)</text>
+<rect x="660" y="1000" width="34" height="14" rx="3" fill="#d0213a" fill-opacity="0.08" stroke="#d0213a" stroke-width="2" stroke-dasharray="4 4"/>
+<text x="677" y="1011" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#d0213a">S5</text>
+<text x="702" y="1011" font-family="Helvetica, Arial, sans-serif" font-size="10.5" fill="#222">inventory + Pub/Sub emulador + orders + Postgres (K22)</text>
+<text x="1070" y="907" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#333">Sustituciones</text>
+<rect x="1070" y="919" width="100" height="18" rx="9" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.2"/>
+<text x="1120" y="931.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#333">WireMock (A0)</text>
+<text x="1178" y="927" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#222">PSP fuera del sistema,</text>
+<text x="1178" y="940" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#222">virtualizado (DECISIONS #7)</text>
+<rect x="1070" y="953" width="100" height="18" rx="9" fill="#e6f0ff" stroke="#4a73b5" stroke-width="1.2"/>
+<text x="1120" y="965.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#333">driver = prueba</text>
+<text x="1178" y="961" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#222">la prueba actúa como navegador,</text>
+<text x="1178" y="974" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#222">Cloud Tasks, Scheduler (#10)</text>
+<rect x="1070" y="987" width="100" height="18" rx="9" fill="#d5e8d4" stroke="#4f8a3c" stroke-width="1.2"/>
+<text x="1120" y="999.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#333">emulador real</text>
+<text x="1178" y="995" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#222">Pub/Sub real (emulador) dentro</text>
+<text x="1178" y="1008" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#222">de S5 (#11)</text>
+<text x="252" y="1039" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#555">Fondo gris = componente fuera de toda sub-estructura. K16: PSP → Cloud Tasks → PSP → gateway → orders (un conector, varios tramos).</text>
+<text x="252" y="1054" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#555">K19–K21: publicación vía outbox; los consumidores se indican en la etiqueta. K18 llega a catalog, inventory y orders.</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo2OGExM2M5Mi1jOWQ3LTQ4NzItYTFlZS02MzJmOWNhNTVmZTEAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaImxD7kgAjGreE9mXR9aj0IAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo5MTViZTQzMi1lMDdhLTQyYjEtYjE2Ni0zYmRlNjFhOGIwNzVscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoz7mJ72NXXtEkuM7m+WQo+AAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggH2Za0uO2rM7mEILToXGW483x47KZTLJyqYKZO0k17bukZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaCeS3uXcK8adT6+wKHX9nz0AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIJnOrpl6s2npMdSA1hybm0xZV1LOcLESUuZ1fbBjC3XTZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GZiMZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjY4YTEzYzkyLWM5ZDctNDg3Mi1hMWVlLTYzMmY5Y2E1NWZlMS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjliZjc1MjExLWYxMGEtNDgwNy1iOTBjLTMzYjU2ZjBlY2RiM3JjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAfZlrS47aszuYQgtOhcZbjzfHjsplMsnKpgpk7STXtu6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgghfTiN6ekm88T3xBXoh9lFFbMZzt/muQ3LZuGhBwVAwaiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggbNcFYt/TdDQK2WSuzs3fRzA5/kajxshS2GRKxMGWw310Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQNK5KEUM/qa9KDTKs0diWuVKfuCVSRX1PAXavz6QEkg+CwJ0LkC09fTf2Yw3wphjuwuk3IapAiEi/rwWZNI3vd8=</c2pa:manifest></metadata></svg>

@@ -1,5 +1,7 @@
 # Aforo connector inventory (K1–K24)
 
+C&C diagram with K1–K24 and the S1–S5 boundaries: `diagram/aforo-cc-p2.png` (source `diagram/aforo-cc-p2.drawio`).
+
 Input for report §3 (system description, components and connectors). Every `K#` used in this folder refers to this
 table. Paths and line numbers were verified against the version under test, `main @ 6ed614e` (product code is
 identical on `quality/p2`). `file:N` = line N; service paths are relative to `services/<service>/src/` unless they
