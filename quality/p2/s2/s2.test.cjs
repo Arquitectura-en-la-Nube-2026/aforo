@@ -128,10 +128,24 @@ test('TC-S2-01 orders connects to PostgreSQL and the PSP', async () => {
   assert.equal((await ready.json()).status, 'ok');
 
   const order = await seedOrder();
-  await env.wm.stub({ request: paymentRequest, response: paymentCreated(order) });
+  const created = paymentCreated(order);
+  await env.wm.stub({ request: paymentRequest, response: created });
   const response = await createIntent(order);
   await assertAttempts(order, 1);
   assert.equal(response.status, 201, await response.text());
+  // Other side of K2: orders persisted the PSP's payment in its own database.
+  const rows = await env.pg.query(
+    'orders',
+    'SELECT id, order_id, amount_cents::int AS amount_cents, currency, status FROM payment WHERE order_id = $1',
+    order.orderId,
+  );
+  assert.deepEqual(rows, [{
+    id: created.jsonBody.paymentId,
+    order_id: order.orderId,
+    amount_cents: 15000,
+    currency: 'COP',
+    status: 'CREATED',
+  }]);
 });
 
 test('TC-S2-02 PSP receives the agreed JSON types and propagated headers', async () => {
@@ -188,19 +202,23 @@ test('TC-S2-04 PSP response times out on all three attempts', async () => {
   // The delayed response may still be completing when orders returns its timeout.
   await h.waitUntil(async () => (await env.wm.journal()).length >= 3);
   await assertAttempts(order, 3);
-  const approved = await env.pg.query(
-    'orders',
-    "SELECT id FROM payment WHERE order_id = $1 AND status = 'APPROVED'",
-    order.orderId,
-  );
-  assert.deepEqual(approved, []);
+  // [A] orders.yaml (503 PAYMENT_UNAVAILABLE) does not say whether a payment row is stored before the PSP
+  // answers; expected: no row, since the PSP never returned a paymentId.
+  const payments = await env.pg.query('orders', 'SELECT id, status FROM payment WHERE order_id = $1', order.orderId);
+  assert.deepEqual(payments, []);
+  // state-machines.md: an order leaves PENDING_PAYMENT only by webhook or ReservationExpired; the buyer may retry.
+  const orders = await env.pg.query('orders', 'SELECT status FROM "order" WHERE id = $1', order.orderId);
+  assert.deepEqual(orders, [{ status: 'PENDING_PAYMENT' }]);
 });
 
 test('TC-S2-05 PSP resets the first connection, second attempt succeeds', async () => {
   const order = await seedOrder();
-  await stubSequence([{ fault: 'CONNECTION_RESET_BY_PEER' }, paymentCreated(order)]);
+  const created = paymentCreated(order);
+  await stubSequence([{ fault: 'CONNECTION_RESET_BY_PEER' }, created]);
 
   const response = await createIntent(order);
   assert.equal(response.status, 201, await response.text());
   await assertAttempts(order, 2);
+  const rows = await env.pg.query('orders', 'SELECT id, status FROM payment WHERE order_id = $1', order.orderId);
+  assert.deepEqual(rows, [{ id: created.jsonBody.paymentId, status: 'CREATED' }]);
 });
