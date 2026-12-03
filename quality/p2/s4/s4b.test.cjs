@@ -14,6 +14,8 @@ const addFormats = require('ajv-formats');
 const h = require('../harness/index.cjs');
 
 const QUANTITY = 2;
+// OrderPaid's topic (contracts/events/README.md, topic table; orders reads it from TOPIC_ORDER_PAID).
+const ORDER_PAID_TOPIC = 'aforo.orders.order-paid';
 const PRICE_CENTS = 5000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -101,7 +103,10 @@ function expectEqual(tag, actual, expected) {
   );
 }
 
-/** One fresh X-Correlation-Id per request of the flow, so each id names exactly one request. */
+/**
+ * One fresh X-Correlation-Id per request of the flow. `seenAt` checks that the id reached a hop
+ * (at least one 2xx request line carries it), not that it appears only once.
+ */
 const correlationIds = () => ({ order: h.ids.v4(), intent: h.ids.v4(), webhook: h.ids.v4() });
 
 /** Seeds the event, logs a buyer in and creates the order through the gateway's public route. */
@@ -254,6 +259,7 @@ test('TC-S4-03 main flow: order, payment intent and APPROVED webhook end PAID wi
   const rows = await orderPaidRows();
   assert.equal(rows.length, 1, `[orders] OrderPaid outbox rows: ${rows.length}`);
   const [row] = rows;
+  assert.equal(row.topic, ORDER_PAID_TOPIC, '[orders] OrderPaid outbox topic');
   const envelope = row.payload;
   assert.ok(validateEnvelope(envelope), `envelope: ${ajv.errorsText(validateEnvelope.errors)}`);
   assert.equal(envelope.type, 'OrderPaid');
@@ -351,14 +357,14 @@ test('TC-S4-04 error flow: APPROVED after the reservation EXPIRED ends REFUND_PE
   await postApprovedWebhook(intent, order, cid.webhook);
 
   // A6: reservation stays EXPIRED (never reactivated), order REFUND_PENDING, payment REFUNDED.
+  // Checked right after the 200, without waiting: the webhook is processed synchronously, refund
+  // included (orders.yaml webhook, ADR-0002), so a late REFUNDED would be a regression.
   expectEqual('[inventory] reservation', await reservationRows(), [
     { id: order.reservationId, status: 'EXPIRED' },
   ]);
   expectEqual('[orders] order', await orderRows(), [
     { id: order.orderId, status: 'REFUND_PENDING' },
   ]);
-  const refunded = async () => (await paymentRows())[0]?.status === 'REFUNDED';
-  await h.waitUntil(refunded).catch(() => undefined);
   expectEqual('[orders] payment', await paymentRows(), [
     { id: intent.paymentId, status: 'REFUNDED' },
   ]);
