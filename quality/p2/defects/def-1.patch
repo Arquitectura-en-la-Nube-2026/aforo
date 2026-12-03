@@ -1,0 +1,22 @@
+diff --git a/services/inventory/src/reservations/reservations.service.ts b/services/inventory/src/reservations/reservations.service.ts
+index e253e06..0bb2e28 100644
+--- a/services/inventory/src/reservations/reservations.service.ts
++++ b/services/inventory/src/reservations/reservations.service.ts
+@@ -28,7 +28,7 @@ export interface Reservation {
+   status: ReservationStatus;
+   expiresAt: string;
+   unitPriceCents: number;
+-  totalCents: number;
++  total: number;
+   currency: "COP";
+ }
+ 
+@@ -133,7 +133,7 @@ export class ReservationsService {
+         status: "ACTIVE" as const,
+         expiresAt: inserted.rows[0].expires_at.toISOString(),
+         unitPriceCents,
+-        totalCents: unitPriceCents * input.quantity,
++        total: unitPriceCents * input.quantity,
+         currency: "COP" as const,
+       };
+     });
