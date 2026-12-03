@@ -134,7 +134,7 @@ test('TC-S1-02 q=40001 (= capacity + 1) is rejected: 409 SOLD_OUT and no row', a
   assert.equal(db.available, CAPACITY);
 });
 
-test('TC-S1-02 q=2147483648 (int4 max + 1) is rejected: 422 and no row (A2)', async (t) => {
+test('TC-S1-02 q=2147483648 (int4 max + 1) is rejected: 409 SOLD_OUT and no row', async (t) => {
   const fixture = await h.seed(env.pg, { capacity: CAPACITY, maxTicketsPerPerson: CAPACITY });
   const { status, body } = await reserve(fixture, INT4_MAX_PLUS_1);
 
@@ -143,11 +143,13 @@ test('TC-S1-02 q=2147483648 (int4 max + 1) is rejected: 422 and no row (A2)', as
   assert.equal(db.reservations.length, 0);
   assert.equal(db.available, CAPACITY);
 
+  // Expected from the contract alone: quantity has no maximum (inventory.yaml, CreateReservationRequest),
+  // so this is step 1 again, more than the seats left: 409 SOLD_OUT, as with 40001.
   // Known deviation (D-17): the value overflows the integer parameter and the answer is 500. The
-  // expected-fail stands only for that answer: any other one that is not A2's 422 turns the test red.
-  assert.ok(status === 422 || status === 500, `unexpected ${status}: ${JSON.stringify(body)}`);
+  // expected-fail stands only for that answer: any other one that is not the 409 turns the test red.
+  assert.ok(status === 409 || status === 500, `unexpected ${status}: ${JSON.stringify(body)}`);
   await h.xfail('TC-S1-02', 'D-17 int4 overflow → 500', async () => {
-    assert.equal(status, 422, JSON.stringify(body));
-    assert.equal(body.code, 'VALIDATION_ERROR');
+    assert.equal(status, 409, JSON.stringify(body));
+    assert.equal(body.code, 'SOLD_OUT');
   })(t);
 });

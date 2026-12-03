@@ -129,7 +129,7 @@ only `DATABASE_URL` (inventory's needs only `DATABASE_URL`). `startService` pass
 |---|---|---|
 | A0 | The payment provider (PSP) is **outside** the system; the mock-payment-gateway is a test double of it | CLAUDE.md "Known gaps". In the architecture the PSP is an external provider outside the team's control (U3 Concepts §2.4), so statement §2 allows substituting it (`DECISIONS.md` #7) |
 | A1 | IDs are UUID v4; fixtures use v4. User ids (`sub` = `userId`/`buyerId`) are UUID v5 by a documented exception (`conventions.md:19`), accepted by orders/inventory: not a finding. Catalog generates v5 **event and sector** ids while orders requires v4 `eventId` (`@IsUUID('4')`), so a catalog-created event would get 422 → contract problem in §8 (no test) | `contracts/conventions.md:19`, `contracts/conventions.md:100` |
-| A2 | A quantity the DB cannot hold → 422 `VALIDATION_ERROR`, never 500 | [A] `inventory.yaml` sets no maximum |
+| A2 | Withdrawn (it expected 422 for a quantity the DB cannot hold). No assumption is needed: the schema accepts the value (no maximum), so step 1 of `createReservation` answers 409 `SOLD_OUT`, never 500 | `inventory.yaml:36,196` |
 | A3 | orders→PSP: ≤3 attempts on 5xx/timeout/transport error, same `Idempotency-Key`; 0.5 s connect / 2 s response | `conventions.md:44,89`; attempts from `infra/envs/dev/services.tf` [A] |
 | A5 | Webhook answers 200 also for duplicates; effect at most once per `notificationId` | `orders.yaml:110-123` |
 | A6 | APPROVED after the reservation EXPIRED → order REFUND_PENDING, payment REFUNDED, one refund request | `docs/architecture/state-machines.md` |
