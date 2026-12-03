@@ -31,4 +31,6 @@ Why pretty-printed: the real mock sends compact JSON; if the gateway re-serializ
 - C: command, isolation (`truncateAll` all DBs, `wiremock.reset()`, fresh ids), evidence = the Actions run URL + the verdict table from its summary.
 - D: connectors exercised in S4 (give Daniel nothing: write your own coverage rows).
 - E: findings; contract problem: K10 has no time limit.
-- **Also yours:** the connector table in report §3 (K1…K24 from `.handoff/d2/connectors.md`, David Julián reviews).
+- **Also yours:** the connector table in report §3 (David Julián reviews). The table in the Google Doc already has
+  K1…K24 preloaded; fill its columns "Componentes que une | Tipo | Interfaz" from `../CONNECTORS.md`
+  (columns From → To, Kind, Interface / contract).
