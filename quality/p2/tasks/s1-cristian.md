@@ -12,7 +12,8 @@ State each clause with its source; code-only → [A].
   (`contracts/openapi/inventory.yaml`, `services/inventory/migrations/001_init.sql`).
 - Data formats: `quantity` integer ≥ 1 (`inventory.yaml`), money integer cents + `COP`, `expiresAt` ISO-8601 UTC
   (`contracts/conventions.md`); DB types `integer` / `bigint` / `timestamptz` (`001_init.sql`).
-- Errors: `409 SOLD_OUT` when not enough seats; a value the DB cannot hold → `422` (**A2**).
+- Errors: `409 SOLD_OUT` when not enough seats, whatever the quantity: the schema sets no maximum
+  (`inventory.yaml:196`), so a value the DB cannot hold is also `409 SOLD_OUT` (`inventory.yaml:36`), never 500.
 - Time limits: pool connection timeout 5000 ms [A] (`services/inventory/src/db/db.service.ts:24-25`).
 
 ## B. Cases (report §5)
@@ -21,7 +22,7 @@ Oracle: the harness `query('inventory', …)` connection — the other side of K
 | ID | Connector | Aspect | Technique | Inputs | Expected (source) |
 |---|---|---|---|---|---|
 | TC-S1-01 | K1 | Connectivity + data | Smoke + round trip | `seed()`; 1 reservation q=3 | `/health/ready` ok; the row exists and its `expires_at`, `unit_price_cents`, `total_cents` equal the response's `expiresAt`, `unitPriceCents`, `totalCents` (inventory.yaml) |
-| TC-S1-02 | K1 | Data | BVA across the connector | `seed({ capacity: 40000, maxTicketsPerPerson: 40000 })`: q=40000; then q=40001 on a fresh sector; then q=2147483648 | 201 and available 0; 409 `SOLD_OUT` and no row; 422 and no row (**A2**). Today the last one answers 500 → wrap that input in `xfail('TC-S1-02', 'D-17 int4 overflow → 500', …)` |
+| TC-S1-02 | K1 | Data | BVA across the connector | `seed({ capacity: 40000, maxTicketsPerPerson: 40000 })`: q=40000; then q=40001 on a fresh sector; then q=2147483648 | 201 and available 0; 409 `SOLD_OUT` and no row; 409 `SOLD_OUT` and no row again (the contract sets no maximum). Today the last one answers 500 → wrap that input in `xfail('TC-S1-02', 'D-17 int4 overflow → 500', …)` |
 
 Important: `maxTicketsPerPerson` must be ≥ the quantity, or you get `409 LIMIT_EXCEEDED` instead of 201.
 
@@ -34,5 +35,5 @@ fresh database, so the narrowed column exists only in the DEF run). Expected: TC
 - C: command, isolation (`truncateAll` + fresh ids), evidence = the Actions run URL + the verdict table from its summary.
 - D: connectors K1 covered; operations exercised (`POST /internal/v1/reservations`, `/health/ready`); uncovered:
   expiry, confirm, concurrency (say why: out of the minimum).
-- E: TC-S1-02 overflow → 500 (expected 422): parties inventory + PG, connector K1. Contract problem: no maximum
+- E: TC-S1-02 overflow → 500 (expected 409 `SOLD_OUT`): parties inventory + PG, connector K1. Contract problem: no maximum
   quantity in `inventory.yaml`.
