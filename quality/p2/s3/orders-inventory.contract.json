@@ -1,0 +1,144 @@
+{
+  "consumer": "orders",
+  "provider": "inventory",
+  "connector": "K13",
+  "description": "Consumer-driven contract of POST /internal/v1/reservations (DECISIONS #20, #22). Minimal: only what orders reads (services/orders/src/orders/orders.service.ts createOrder and the shared JSON HTTP client, which parses a body only when Content-Type is application/json or application/problem+json). Matching is by type + rules: the provider may send more fields, never fewer. Every response body is also checked against contracts/openapi/inventory.yaml (TC-S3-02). Placeholders {{name}} are filled from the provider state.",
+  "sources": {
+    "operation": "contracts/openapi/inventory.yaml (createReservation)",
+    "errors": "contracts/openapi/inventory.yaml (404, 409) and contracts/conventions.md (Errors)",
+    "propagation": "contracts/openapi/orders.yaml:18-20",
+    "formats": "contracts/conventions.md (Formats)"
+  },
+  "rules": {
+    "equals": "the actual value equals the example",
+    "uuid": "a string with a UUID (format uuid, as in common.yaml Uuid)",
+    "utc-timestamp": "an ISO-8601 date-time ending in Z (common.yaml Timestamp, conventions.md Formats)",
+    "media-type": "the header's media type (before ';') equals the example"
+  },
+  "interactions": [
+    {
+      "id": "I1",
+      "description": "reserve seats in a published sector with enough availability",
+      "providerState": "event {{eventId}} published with rules; sector {{sectorId}} with 10 available at 5000 cents; maxTicketsPerPerson 4; buyer {{buyerId}} has no ACTIVE reservation",
+      "request": {
+        "method": "POST",
+        "path": "/internal/v1/reservations",
+        "headers": {
+          "Idempotency-Key": "{{idempotencyKey}}",
+          "X-Correlation-Id": "{{correlationId}}"
+        },
+        "body": {
+          "eventId": "{{eventId}}",
+          "sectorId": "{{sectorId}}",
+          "quantity": 2,
+          "buyerId": "{{buyerId}}"
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": { "Content-Type": "application/json" },
+        "body": {
+          "reservationId": "9d109d10-0000-4000-8000-000000000001",
+          "expiresAt": "2026-10-01T15:08:00Z",
+          "unitPriceCents": 5000,
+          "totalCents": 10000
+        },
+        "schema": "Reservation",
+        "rules": {
+          "header.Content-Type": "media-type",
+          "body.reservationId": "uuid",
+          "body.expiresAt": "utc-timestamp",
+          "body.unitPriceCents": "equals",
+          "body.totalCents": "equals"
+        }
+      }
+    },
+    {
+      "id": "I2",
+      "description": "reserve more seats than the sector has left",
+      "providerState": "event {{eventId}} published with rules; sector {{sectorId}} with 0 available; buyer {{buyerId}} has no ACTIVE reservation",
+      "request": {
+        "method": "POST",
+        "path": "/internal/v1/reservations",
+        "headers": {
+          "Idempotency-Key": "{{idempotencyKey}}",
+          "X-Correlation-Id": "{{correlationId}}"
+        },
+        "body": {
+          "eventId": "{{eventId}}",
+          "sectorId": "{{sectorId}}",
+          "quantity": 2,
+          "buyerId": "{{buyerId}}"
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": { "Content-Type": "application/problem+json" },
+        "body": { "code": "SOLD_OUT" },
+        "schema": "Problem",
+        "rules": {
+          "header.Content-Type": "media-type",
+          "body.code": "equals"
+        }
+      }
+    },
+    {
+      "id": "I3",
+      "description": "reserve while the buyer already holds an ACTIVE reservation for the event",
+      "providerState": "event {{eventId}} published with rules; sector {{sectorId}} with 10 available; buyer {{buyerId}} holds an ACTIVE reservation for {{eventId}}",
+      "request": {
+        "method": "POST",
+        "path": "/internal/v1/reservations",
+        "headers": {
+          "Idempotency-Key": "{{idempotencyKey}}",
+          "X-Correlation-Id": "{{correlationId}}"
+        },
+        "body": {
+          "eventId": "{{eventId}}",
+          "sectorId": "{{sectorId}}",
+          "quantity": 2,
+          "buyerId": "{{buyerId}}"
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": { "Content-Type": "application/problem+json" },
+        "body": { "code": "ACTIVE_RESERVATION_EXISTS" },
+        "schema": "Problem",
+        "rules": {
+          "header.Content-Type": "media-type",
+          "body.code": "equals"
+        }
+      }
+    },
+    {
+      "id": "I4",
+      "description": "reserve in an event inventory has not projected",
+      "providerState": "no event {{eventId}} in the projection",
+      "request": {
+        "method": "POST",
+        "path": "/internal/v1/reservations",
+        "headers": {
+          "Idempotency-Key": "{{idempotencyKey}}",
+          "X-Correlation-Id": "{{correlationId}}"
+        },
+        "body": {
+          "eventId": "{{eventId}}",
+          "sectorId": "{{sectorId}}",
+          "quantity": 2,
+          "buyerId": "{{buyerId}}"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": { "Content-Type": "application/problem+json" },
+        "body": { "code": "NOT_FOUND" },
+        "schema": "Problem",
+        "rules": {
+          "header.Content-Type": "media-type",
+          "body.code": "equals"
+        }
+      }
+    }
+  ]
+}
