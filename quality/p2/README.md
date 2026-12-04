@@ -2,6 +2,8 @@
 
 C&C diagram with K1–K24 and the S1–S5 boundaries: `diagram/aforo-cc-p2.png` (source `diagram/aforo-cc-p2.drawio`).
 
+Defense slides: `presentation/index.html`.
+
 Why each decision: see `DECISIONS.md`.
 
 Software Quality course, Project Delivery 2 (deadline **Fri 2026-12-04 23:59**, team target: **Thu 12-03 ~23:00**).
