@@ -115,8 +115,8 @@ a{color:inherit}
 <div class="dia" data-dia="map"></div>
 <div class="side">
 <div class="legend">
-<svg viewBox="0 0 62 16"><line x1="2" y1="8" x2="52" y2="8" stroke="#1a1a1a" stroke-width="2.6"/><path d="M50,3 L60,8 L50,13z" fill="#1a1a1a"/></svg><span>cubierto (6)</span>
-<svg viewBox="0 0 62 16"><line x1="2" y1="8" x2="52" y2="8" stroke="#1a1a1a" stroke-width="2.2" stroke-dasharray="7 4"/><path d="M50,3 L60,8 L50,13z" fill="#1a1a1a"/></svg><span>parcial (5): un tramo es driver</span>
+<svg viewBox="0 0 62 16"><line x1="2" y1="8" x2="52" y2="8" stroke="#1a1a1a" stroke-width="2.6"/><path d="M50,3 L60,8 L50,13z" fill="#1a1a1a"/></svg><span>total (6)</span>
+<svg viewBox="0 0 62 16"><line x1="2" y1="8" x2="52" y2="8" stroke="#1a1a1a" stroke-width="2.2" stroke-dasharray="7 4"/><path d="M50,3 L60,8 L50,13z" fill="#1a1a1a"/></svg><span>parcial (5): solo algunos tramos</span>
 <svg viewBox="0 0 62 16"><line x1="2" y1="8" x2="52" y2="8" stroke="#b5b5b5" stroke-width="1.8"/><path d="M50,3 L60,8 L50,13z" fill="#b5b5b5"/></svg><span>residual (13), declarado</span>
 </div>
 <ol class="steps" id="steps">
@@ -131,7 +131,7 @@ a{color:inherit}
 <p><b>Costo:</b> los flujos llegan al final; por eso S4 se diseñó desde el día 1.</p>
 </div>
 </div>
-<aside class="note">Este es el mapa de componentes y conectores: 24 conectores, de K1 a K24. Las cajas de colores son las cinco sub-estructuras. Elegimos una por tipo de conector: almacén de datos, llamada con reintentos a una parte externa, llamada interna, proxy con firma y mensaje asíncrono; dentro de cada tipo, el conector con más evidencia de riesgo. La estrategia es ascendente: primero inventory con su base, luego orders con el PSP, luego el par orders–inventory, luego el gateway con los flujos, y al final S5, el único conector asíncrono. ¿Por qué bottom-up? Porque la arquitectura es por capas, los componentes ya estaban verificados en D1 y un driver es un cliente HTTP, mientras que un stub de inventory tendría que reproducir transacciones y conteo de asientos. Cada paso agrega uno o dos conectores, así que una falla nueva queda localizada. El costo es que los flujos se verifican al final; lo mitigamos diseñando S4 desde el primer día.</aside>
+<aside class="note">Este es el mapa de componentes y conectores: 24 conectores, de K1 a K24. Las cajas de colores son las cinco sub-estructuras. Elegimos una por tipo de conector: almacén de datos, llamada con reintentos a una parte externa, llamada interna, proxy con firma y mensaje asíncrono; dentro de cada tipo, el conector con más evidencia de riesgo. La estrategia es bottom-up: primero inventory con su base, luego orders con el PSP, luego el par orders–inventory, luego el gateway con los flujos, y al final S5, el único conector asíncrono. ¿Por qué bottom-up? Porque la arquitectura es por capas, inventory y orders ya estaban verificados en D1, gateway tiene su propia suite en CI y un driver es un cliente HTTP, mientras que un stub de inventory tendría que reproducir transacciones y conteo de asientos. Cada paso agrega uno o dos conectores, así que una falla nueva queda localizada. El costo es que los flujos se verifican al final; lo mitigamos diseñando S4 desde el primer día.</aside>
 </section>
 
 <!-- 3..7 sub-structures -->
@@ -168,7 +168,7 @@ a{color:inherit}
 <dt>Resultado</dt><dd><span class="pill ok">5 PASS</span><br>Cada reintento lleva la misma Idempotency-Key.</dd>
 </dl>
 </div>
-<aside class="note">S2, orders con la pasarela de pago. Es la única parte externa, con reintentos, timeout y circuit breaker, y tiene evidencia: en dev, un cold start de 2,8 segundos contra un timeout de 2 abrió el breaker. El PSP queda fuera de la frontera y lo sustituimos con WireMock, construido desde el contrato publicado. Aquí van las tres fallas: dos 503 y luego 201; una demora de 5 segundos; y un reset de la conexión. No miramos solo lo que responde orders: miramos el journal de WireMock, cuántos intentos llegaron y con qué clave, y la fila en la tabla payment. Cinco de cinco en verde: tres intentos, siempre con la misma Idempotency-Key, y cero filas cuando se agota el tiempo.</aside>
+<aside class="note">S2, orders con la pasarela de pago. Es la única parte externa, con reintentos, timeout y circuit breaker, y tiene evidencia: en dev, el breaker estaba half-open y la llamada de prueba cayó en un cold start de 2,8 segundos contra un timeout de 2: el breaker volvió a abrirse. El PSP queda fuera de la frontera y lo sustituimos con WireMock, construido desde el contrato publicado. Aquí van las tres fallas: dos 503 y luego 201; una demora de 5 segundos; y un reset de la conexión. No miramos solo lo que responde orders: miramos el journal de WireMock, cuántos intentos llegaron y con qué clave, y la fila en la tabla payment. Cinco de cinco en verde: tres intentos, siempre con la misma Idempotency-Key, y cero filas cuando se agota el tiempo.</aside>
 </section>
 
 <section class="slide sx-slide" id="s3" data-t="30" data-focus="S3" style="--a:var(--s3);--at:var(--t3)">
@@ -186,7 +186,7 @@ a{color:inherit}
 <dt>Resultado</dt><dd><span class="pill ok">4 PASS</span><br>total y vencimiento iguales en las dos BD.</dd>
 </dl>
 </div>
-<aside class="note">S3, orders con inventory: el par interno por donde cruzan dinero y fechas. En D1 probamos cada uno con respuestas del otro que nunca se confrontaron. Aquí está la prueba de contrato en los dos lados: un contrato consumer-driven con cuatro interacciones; del lado proveedor lo reproducimos contra el inventory real, y del lado consumidor corremos orders contra un stub servido desde el mismo archivo. Además dejamos el par real, porque, como veremos con el defecto 1, el contrato no basta. Cuatro de cuatro: total en centavos y vencimiento coinciden en las dos bases.</aside>
+<aside class="note">S3, orders con inventory: el par interno por donde cruzan dinero y fechas. En D1 probamos orders con respuestas de inventory escritas por nosotros, que nunca se confrontaron con el inventory real. Aquí está la prueba de contrato en los dos lados: un contrato consumer-driven con cuatro interacciones; del lado proveedor lo reproducimos contra el inventory real, y del lado consumidor corremos orders contra un stub servido desde el mismo archivo. Además dejamos el par real, porque, como veremos con el defecto 1, el contrato no basta. Cuatro de cuatro: total en centavos y vencimiento coinciden en las dos bases.</aside>
 </section>
 
 <section class="slide sx-slide" id="s4" data-t="30" data-focus="S4" style="--a:var(--s4);--at:var(--t4)">
@@ -204,7 +204,7 @@ a{color:inherit}
 <dt>Resultado</dt><dd><span class="pill ok">4 PASS</span><br>Otra firma da 401 y el inbox no cambia.</dd>
 </dl>
 </div>
-<aside class="note">S4 es el conector de mayor riesgo según la evidencia: el webhook de pago se firma con HMAC sobre los bytes exactos, se reintenta y cruza varios saltos. En la primera corrida en dev, un bug del gateway convirtió el 200 de orders en un 500; Cloud Tasks reintentó y el mismo webhook de pago llegó cinco veces. Se corrigió en el PR 39. S4a verifica cada conector del gateway: smoke test por conector y una mutación, el mismo JSON con otro formato pasa y una firma con otro secreto da 401 sin tocar el inbox. S4b aloja los dos flujos de negocio que cruzan gateway, orders, inventory y el PSP sustituido. Cuatro de cuatro en verde; el flujo de error lo vamos a ver en código.</aside>
+<aside class="note">S4 es la sub-estructura de mayor riesgo según la evidencia: el webhook de pago se firma con HMAC sobre los bytes exactos, se reintenta y cruza varios saltos. En la primera corrida en dev, un bug del gateway convirtió el 200 de orders en un 500; Cloud Tasks reintentó y el mismo webhook de pago llegó cinco veces. Se corrigió en el PR 39. S4a verifica cada conector del gateway: smoke test por conector y una mutación, el mismo JSON con otro formato pasa y una firma con otro secreto da 401 sin tocar el inbox. S4b aloja los dos flujos de negocio que cruzan gateway, orders, inventory y el PSP sustituido. Cuatro de cuatro en verde; el flujo de error lo vamos a ver en código.</aside>
 </section>
 
 <section class="slide sx-slide" id="s5" data-t="20" data-focus="S5" style="--a:var(--s5);--at:var(--t5)">
@@ -214,15 +214,15 @@ a{color:inherit}
 <div class="panel">
 <p class="tag">S5 · paso 5</p>
 <h2>inventory → Pub/Sub → orders</h2>
-<div class="chips"><span>único conector asíncrono</span><span>al menos una vez</span></div>
+<div class="chips"><span>único conector asíncrono</span><span>at-least-once</span></div>
 <dl>
 <dt>Qué</dt><dd>inventory, emulador oficial de Pub/Sub y orders, conector <b>K22</b> más el outbox.</dd>
-<dt>Por qué</dt><dd>Es el único conector asíncrono. Pub/Sub entrega al menos una vez: un mensaje puede llegar duplicado o tarde, y orders debe aplicarlo una sola vez.</dd>
+<dt>Por qué</dt><dd>Es el único conector asíncrono. Pub/Sub entrega at-least-once: un mensaje puede llegar duplicado o tarde, y orders debe aplicarlo una sola vez.</dd>
 <dt>Cómo</dt><dd>Emulador oficial de Pub/Sub, no un sustituto: el broker es el conector. Falla inyectada: publicar dos veces el mismo <span class="mono">messageId</span>.</dd>
 <dt>Resultado</dt><dd><span class="pill ok">2 PASS</span><br>El duplicado no tiene segundo efecto.</dd>
 </dl>
 </div>
-<aside class="note">S5 es adicional al mínimo y ninguna otra unidad depende de ella. Es el único tipo de conector que faltaba, el asíncrono. Usamos el emulador oficial de Pub/Sub porque el broker es el conector: si la prueba hiciera de broker, estaríamos sustituyendo algo de adentro. La cuarta falla es de otra clase: re-publicamos el mismo mensaje desde el outbox y orders responde 2xx sin un segundo efecto.</aside>
+<aside class="note">S5 verifica el único conector asíncrono y ninguna otra unidad depende de ella. Usamos el emulador oficial de Pub/Sub porque el broker es el conector: si la prueba hiciera de broker, estaríamos sustituyendo algo de adentro. La cuarta falla es de otra clase: re-publicamos el mismo mensaje desde el outbox y orders responde 2xx sin un segundo efecto.</aside>
 </section>
 
 <!-- 8 code -->
@@ -307,7 +307,7 @@ a{color:inherit}
 <div class="defs" id="defs"></div>
 <div class="key"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#15171c"/></svg>detectó (FAIL)</span><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#fff" stroke="#15171c" stroke-width="2.5"/><path d="M12 3a9 9 0 0 1 0 18z" fill="#15171c"/></svg>detectó, con la falla inyectada enmascarada</span><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#fff" stroke="#9aa0ab" stroke-width="2.5"/></svg>siguió igual</span></div>
 </div>
-<aside class="note">El run de la versión bajo prueba, be52370: 19 pruebas, 18 PASS, un XFAIL y cero FAIL. El XFAIL es estricto: conserva el esperado del contrato y, si el defecto se corrige, el run se pone rojo. Luego introdujimos tres defectos, uno por cada ejemplo del enunciado, cada uno en un conector y un lado distinto. Defecto 1, renombrar totalCents: lo detectan el par real y el replay del proveedor, pero no la prueba del lado consumidor: el contrato complementa, no reemplaza, el par real. Defecto 2, monto como cadena: lo detectan los cinco casos de S2, pero en tres el 404 de WireMock enmascara la falla inyectada; solo los dos primeros localizan el formato. Defecto 3, columna smallint solo en la base: solo lo ve el valor límite 40000.</aside>
+<aside class="note">El run de la versión bajo prueba, be52370: 19 pruebas, 18 PASS, un XFAIL y cero FAIL. El XFAIL es estricto: conserva el esperado del contrato y, si el defecto se corrige, el run se pone rojo. Luego introdujimos tres defectos, tres clases de defecto, cada uno en un conector y un lado distinto. Defecto 1, renombrar totalCents: lo detectan el par real y el replay del proveedor, pero no la prueba del lado consumidor: el contrato complementa, no reemplaza, el par real. Defecto 2, monto como cadena: lo detectan los cinco casos de S2, pero en tres el 404 de WireMock enmascara la falla inyectada; solo los dos primeros localizan el formato. Defecto 3, columna smallint solo en la base: solo lo ve el valor límite 40000.</aside>
 </section>
 
 <!-- 10 findings -->
@@ -342,7 +342,7 @@ a{color:inherit}
 <dl class="ev"><dt>Esperado</dt><dd>409 SOLD_OUT y sin fila, como con 40001.</dd><dt>Observado</dt><dd>500 INTERNAL: <span class="mono">"2147483648" is out of range for type integer</span>.</dd></dl></div>
 <div class="card" style="--c:var(--t3)"><div class="hd"><b>S3 · K13 orders → inventory</b><span class="stamp">deducido</span></div>
 <h3>Reserva huérfana con DEF-1</h3>
-<dl class="ev"><dt>Esperado [A]</dt><dd>orders valida la respuesta de K13 y no deja cupos retenidos.</dd><dt>Observado</dt><dd>orders usa totalCents sin validar: 500; la reserva queda ACTIVE hasta su TTL.</dd></dl></div>
+<dl class="ev"><dt>Esperado (supuesto)</dt><dd>orders valida la respuesta de K13 y no deja cupos retenidos.</dd><dt>Observado</dt><dd>orders usa totalCents sin validar: 500; la reserva queda ACTIVE hasta su TTL.</dd></dl></div>
 <div class="card" style="--c:var(--t2)"><div class="hd"><b>S2 · K14 orders → PSP</b><span class="stamp">contrato</span></div>
 <h3>Un 404 del PSP sale como 404 NOT_FOUND</h3>
 <dl class="ev"><dt>Esperado</dt><dd>El contrato no dice cómo traducir un 4xx del PSP.</dd><dt>Observado</dt><dd>El cliente no lo distingue de una orden inexistente (corrida con DEF-2).</dd></dl></div>
@@ -353,7 +353,7 @@ a{color:inherit}
 <div class="cov">
 <p><b>11 de 24 conectores</b> ejercitados (6 completos, 5 en parte), elegidos por riesgo; los 13 residuales quedan declarados.</p>
 <div class="strip" id="strip"></div>
-<div class="k"><span><i style="background:#15171c"></i>completo (6)</span><span><i style="border:3px dashed #15171c"></i>en parte (5)</span><span><i style="background:#e6e8ec"></i>residual (13)</span></div>
+<div class="k"><span><i style="background:#15171c"></i>total (6)</span><span><i style="border:3px dashed #15171c"></i>parcial (5)</span><span><i style="background:#e6e8ec"></i>residual (13)</span></div>
 </div>
 </div>
 <aside class="note">Hallazgos, con partes, conector, esperado y observado. Uno, el XFAIL: con 2 a la 31, PostgreSQL rechaza el valor y inventory responde 500 en vez de 409. Dos, con el defecto 1, orders usa totalCents sin validarlo y responde 500, pero la reserva ya quedó activa y retiene cupos hasta su TTL; esto lo deducimos de la corrida, no consultamos la base. Tres, un problema de contrato: orders convierte un 404 del PSP en su propio 404 NOT_FOUND, que el cliente no distingue de una orden inexistente. Cuatro, K10 y K22 no tienen límite de tiempo en el contrato. Cubrimos 11 de 24 conectores, elegidos por riesgo, y los 13 restantes quedan declarados como riesgo residual. Gracias; quedamos atentos a sus preguntas.</aside>
@@ -377,7 +377,7 @@ a{color:inherit}
 <h2>Fronteras y sustituciones</h2>
 <div class="qgrid">
 <div class="q"><h3>¿Por qué WireMock si el mock de pago es nuestro?</h3><p>El PSP es un proveedor externo; mock-payment-gateway es su doble de prueba. Queda fuera de la frontera y §2 permite sustituirlo. K14 es conector de frontera: los stubs salen de mock-payment-gateway.yaml.</p><small>Informe §3; DECISIONS #7, #21</small></div>
-<div class="q"><h3>¿Por qué el emulador real en S5?</h3><p>El broker es el conector de K22: si la prueba hiciera de broker sustituiría algo de adentro y se perderían push, ack y reentrega. No emula la política de reintentos y DLQ, ni IAM ni OIDC: queda como residual.</p><small>DECISIONS #11; informe §6, §7</small></div>
+<div class="q"><h3>¿Por qué el emulador oficial en S5?</h3><p>El broker es el conector de K22: si la prueba hiciera de broker sustituiría algo de adentro y se perderían push, ack y reentrega. No emula la política de reintentos y DLQ, ni IAM ni OIDC: queda como residual.</p><small>DECISIONS #11; informe §6, §7</small></div>
 <div class="q"><h3>¿Por qué truncar y no hacer rollback?</h3><p>Los servicios corren en otros procesos con su propio pool y confirman sus transacciones; una transacción de la prueba no las contiene. truncateAll antes de cada test, IDs v4 nuevos y wiremock.reset().</p><small>DECISIONS #37; inventory db.service.ts:22-26</small></div>
 <div class="q"><h3>¿Por qué child processes y no imágenes?</h3><p>Dos apps Nest en un proceso comparten process.env y chocan. El child process corre el mismo dist y la misma migración que Cloud Run. Las imágenes serían más fieles, pero costarían un build por job sin agregar interacción.</p><small>DECISIONS #34; harness/service.cjs:9-10</small></div>
 </div>
@@ -512,11 +512,11 @@ a{color:inherit}
 <g class="kl" id="kl-K22" data-k="K22"><rect class="lbg" x="792.3" y="539.8" width="93.5" height="38.0" fill="#ffffff" fill-opacity="0.92"/><text x="839.0" y="551.5" text-anchor="middle" xml:space="preserve"><tspan font-size="12" font-weight="bold" fill="#000">K22</tspan><tspan font-size="10" font-weight="bold" fill="#d0213a">  S5</tspan></text><text x="839.0" y="563.2" text-anchor="middle" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#333">ReservationExpired</tspan></text><text x="839.0" y="574.0" text-anchor="middle" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#333">inventory → orders</tspan></text></g>
 <g class="kl" id="kl-K23" data-k="K23"><rect class="lbg" x="625.2" y="669.0" width="105.6" height="38.0" fill="#ffffff" fill-opacity="0.92"/><text x="678.0" y="680.8" text-anchor="middle" xml:space="preserve"><tspan font-size="12" font-weight="bold" fill="#000">K23</tspan><tspan font-size="10" font-weight="bold" fill="#444">  parcial S4b</tspan></text><text x="678.0" y="692.5" text-anchor="middle" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#333">OrderPaid</tspan></text><text x="678.0" y="703.3" text-anchor="middle" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#333">sin consumidor</tspan></text></g>
 <g class="kl" id="kl-K24" data-k="K24"><rect class="lbg" x="1083.3" y="751.4" width="93.5" height="27.2" fill="#ffffff" fill-opacity="0.92"/><text x="1130.0" y="763.2" text-anchor="middle" xml:space="preserve"><tspan font-size="12" font-weight="bold" fill="#777">K24</tspan></text><text x="1130.0" y="774.9" text-anchor="middle" xml:space="preserve"><tspan font-size="9" font-weight="normal" fill="#888">6 × DLQ → Eventarc</tspan></text></g>
-<g class="b" id="b_psp"><rect x="290" y="497" width="140" height="18" rx="9" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.2"/><text x="360.0" y="509.5" text-anchor="middle" font-size="10" font-weight="bold" fill="#333">WireMock (A0) en S2 y S4</text></g>
+<g class="b" id="b_psp"><rect x="290" y="497" width="140" height="18" rx="9" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.2"/><text x="360.0" y="509.5" text-anchor="middle" font-size="10" font-weight="bold" fill="#333">WireMock en S2 y S4</text></g>
 <g class="b" id="b_actor"><rect x="575" y="172" width="110" height="18" rx="9" fill="#e6f0ff" stroke="#4a73b5" stroke-width="1.2"/><text x="630.0" y="184.5" text-anchor="middle" font-size="10" font-weight="bold" fill="#333">driver = prueba</text></g>
 <g class="b" id="b_tasks"><rect x="1290" y="478" width="110" height="18" rx="9" fill="#e6f0ff" stroke="#4a73b5" stroke-width="1.2"/><text x="1345.0" y="490.5" text-anchor="middle" font-size="10" font-weight="bold" fill="#333">driver = prueba</text></g>
 <g class="b" id="b_sched"><rect x="1290" y="588" width="110" height="18" rx="9" fill="#e6f0ff" stroke="#4a73b5" stroke-width="1.2"/><text x="1345.0" y="600.5" text-anchor="middle" font-size="10" font-weight="bold" fill="#333">driver = prueba</text></g>
-<g class="b" id="b_pubsub"><rect x="885" y="786" width="120" height="18" rx="9" fill="#d5e8d4" stroke="#4f8a3c" stroke-width="1.2"/><text x="945.0" y="798.5" text-anchor="middle" font-size="10" font-weight="bold" fill="#333">emulador real (S5)</text></g>
+<g class="b" id="b_pubsub"><rect x="885" y="786" width="120" height="18" rx="9" fill="#d5e8d4" stroke="#4f8a3c" stroke-width="1.2"/><text x="945.0" y="798.5" text-anchor="middle" font-size="10" font-weight="bold" fill="#333">emulador oficial (S5)</text></g>
 </svg></template>
 
 <script>

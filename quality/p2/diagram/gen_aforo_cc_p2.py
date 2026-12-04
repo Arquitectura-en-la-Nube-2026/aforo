@@ -91,11 +91,11 @@ def badge(i, x, y, w, h, text, fill, stroke):
 WM_F, WM_S = "#ffe6cc", "#d79b00"
 DR_F, DR_S = "#e6f0ff", "#4a73b5"
 EM_F, EM_S = "#d5e8d4", "#4f8a3c"
-badge("b_psp", 290, 497, 140, 18, "WireMock (A0) en S2 y S4", WM_F, WM_S)
+badge("b_psp", 290, 497, 140, 18, "WireMock en S2 y S4", WM_F, WM_S)
 badge("b_actor", 575, 172, 110, 18, "driver = prueba", DR_F, DR_S)
 badge("b_tasks", 1290, 478, 110, 18, "driver = prueba", DR_F, DR_S)
 badge("b_sched", 1290, 588, 110, 18, "driver = prueba", DR_F, DR_S)
-badge("b_pubsub", 885, 786, 120, 18, "emulador real (S5)", EM_F, EM_S)
+badge("b_pubsub", 885, 786, 120, 18, "emulador oficial (S5)", EM_F, EM_S)
 
 # edges: id, src, tgt, points(abs, incl. ends), K, kind, coverage, label t, label offset, extra
 edges = []
@@ -190,7 +190,7 @@ def block_size(lines):
 
 # ---------------- legend & title ----------------
 TITLE = "Aforo — componentes, conectores (K1–K24) y sub-estructuras verificadas (S1–S5)"
-SUB = "Integración, Project Delivery 2 · versión bajo prueba main @ 6ed614e · fuente: quality/p2/CONNECTORS.md, README.md, DECISIONS.md"
+SUB = "Integración, Project Delivery 2 · versión bajo prueba quality/p2 @ be52370 (producto main @ 6ed614e) · fuente: quality/p2/CONNECTORS.md, README.md, DECISIONS.md"
 LX, LY, LW, LH = 240, 865, 1180, 200
 
 legend_items = []  # (kind, ...)
@@ -275,17 +275,17 @@ def svg():
     o.append("</svg>")
     return "\n".join(o)
 
-LEG_LINES = [("cov", "cubierto (S1–S5): conector ejercitado por los casos de la unidad"),
-             ("par", "parcial: un tramo real, el otro lo conduce la prueba (driver)"),
+LEG_LINES = [("cov", "total (S1–S5): conector ejercitado en todos sus tramos"),
+             ("par", "parcial: solo se ejercitan algunos tramos (detalle en §7)"),
              ("res", "residual: no seleccionado, riesgo residual (DECISIONS #12)")]
 LEG_S = [("S1", "inventory + Postgres inventory (K1)"),
          ("S2", "orders + Postgres orders (K2, K14; PSP = WireMock)"),
          ("S3", "orders + inventory + Postgres (K13)"),
          ("S4", "S4a+S4b: gateway + orders + inventory + Postgres (K10, flujos)"),
          ("S5", "inventory + Pub/Sub emulador + orders + Postgres (K22)")]
-LEG_B = [(WM_F, WM_S, "WireMock (A0)", "PSP fuera del sistema, virtualizado (DECISIONS #7)"),
+LEG_B = [(WM_F, WM_S, "WireMock", "PSP fuera del sistema, virtualizado (DECISIONS #7)"),
          (DR_F, DR_S, "driver = prueba", "la prueba actúa como navegador, Cloud Tasks, Scheduler (#10)"),
-         (EM_F, EM_S, "emulador real", "Pub/Sub real (emulador) dentro de S5 (#11)")]
+         (EM_F, EM_S, "emulador oficial", "Pub/Sub dentro de S5; el broker no se sustituye (#11)")]
 LEG_NOTE = ["Fondo gris = componente fuera de toda sub-estructura. K16: PSP → Cloud Tasks → PSP → gateway → orders (un conector, varios tramos).",
             "K19–K21: publicación vía outbox; los consumidores se indican en la etiqueta. K18 llega a catalog, inventory y orders."]
 
