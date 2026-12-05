@@ -359,46 +359,7 @@ a{color:inherit}
 <aside class="note">Hallazgos, con partes, conector, esperado y observado. Uno, el XFAIL: con 2 a la 31, PostgreSQL rechaza el valor y inventory responde 500 en vez de 409. Dos, con el defecto 1, orders usa totalCents sin validarlo y responde 500, pero la reserva ya quedó activa y retiene cupos hasta su TTL; esto lo deducimos de la corrida, no consultamos la base. Tres, un problema de contrato: orders convierte un 404 del PSP en su propio 404 NOT_FOUND, que el cliente no distingue de una orden inexistente. Cuatro, K10 y K22 no tienen límite de tiempo en el contrato. Cubrimos 11 de 24 conectores, elegidos por riesgo, y los 13 restantes quedan declarados como riesgo residual. Gracias; quedamos atentos a sus preguntas.</aside>
 </section>
 
-<!-- backup -->
-<section class="slide qa" id="preguntas" data-backup="1">
-<div class="stage">
-<style>
-.qa .stage{display:flex;flex-direction:column;gap:26px}
-.qa h2{font-size:46px}
-.qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 52px;flex:1;min-height:0}
-.q{border-top:2px solid var(--ink);padding-top:14px;display:flex;flex-direction:column;gap:10px}
-.q h3{font-size:33px;line-height:1.15;letter-spacing:-.01em}
-.q p{font-size:28px;line-height:1.38}
-.q small{font-size:21px;color:var(--mute);margin-top:auto}
-.qa .lbl{font-size:24px;color:var(--mute)}
-</style>
-<div class="band"><i></i><i></i><i></i><i></i><i></i></div>
-<p class="lbl">Respaldo para preguntas, 1 de 2</p>
-<h2>Fronteras y sustituciones</h2>
-<div class="qgrid">
-<div class="q"><h3>¿Por qué WireMock si el mock de pago es nuestro?</h3><p>El PSP es un proveedor externo; mock-payment-gateway es su doble de prueba. Queda fuera de la frontera y §2 permite sustituirlo. K14 es conector de frontera: los stubs salen de mock-payment-gateway.yaml.</p><small>Informe §3; DECISIONS #7, #21</small></div>
-<div class="q"><h3>¿Por qué el emulador oficial en S5?</h3><p>El broker es el conector de K22: si la prueba hiciera de broker sustituiría algo de adentro y se perderían push, ack y reentrega. No emula la política de reintentos y DLQ, ni IAM ni OIDC: queda como residual.</p><small>DECISIONS #11; informe §6, §7</small></div>
-<div class="q"><h3>¿Por qué truncar y no hacer rollback?</h3><p>Los servicios corren en otros procesos con su propio pool y confirman sus transacciones; una transacción de la prueba no las contiene. truncateAll antes de cada test, IDs v4 nuevos y wiremock.reset().</p><small>DECISIONS #37; inventory db.service.ts:22-26</small></div>
-<div class="q"><h3>¿Por qué child processes y no imágenes?</h3><p>Dos apps Nest en un proceso comparten process.env y chocan. El child process corre el mismo dist y la misma migración que Cloud Run. Las imágenes serían más fieles, pero costarían un build por job sin agregar interacción.</p><small>DECISIONS #34; harness/service.cjs:9-10</small></div>
-</div>
-</div>
-<aside class="note">Respaldo, no cronometrado. Leer la pregunta en voz alta, responder con la tarjeta y citar la fuente de abajo. Para volver al cierre, flecha izquierda.</aside>
-</section>
 
-<section class="slide qa" id="preguntas-2" data-backup="1">
-<div class="stage">
-<div class="band"><i></i><i></i><i></i><i></i><i></i></div>
-<p class="lbl">Respaldo para preguntas, 2 de 2</p>
-<h2>Diseño, contrato y lo que no se cubre</h2>
-<div class="qgrid">
-<div class="q"><h3>¿Y el circuit breaker?</h3><p>En S2 el umbral es 100 (en dev, 5) para que las fallas de un caso no se sumen al siguiente: los casos no dependen del orden. Se ejercen reintentos, timeouts y misma clave; la apertura del breaker solo se verificó como componente en D1 (C5).</p><small>Informe §6, §7; s2.test.cjs:34</small></div>
-<div class="q"><h3>¿Se diseñó antes de implementar?</h3><p>Sí: las tablas de casos quedaron en quality/p2/tasks en el commit 46dd51d (28 de noviembre); los tests entraron el 2 y 3 de diciembre (PR #59 a #65). Solo cambió un esperado: <span style="white-space:nowrap">TC-S1-02</span> con q&nbsp;=&nbsp;2³¹, de 422 a 409.</p><small>Informe §5; DECISIONS #45</small></div>
-<div class="q"><h3>¿Por qué consumer-driven en K13, y en JSON a mano?</h3><p>inventory tiene un solo consumidor y el equipo es dueño de los dos lados. En K14 el proveedor real es externo. Pact exige binarios nativos por plataforma; U3 trata el framework como automatización, no como requisito.</p><small>DECISIONS #20, #21, #22</small></div>
-<div class="q"><h3>¿Qué no cubre?</h3><p>13 conectores residuales (catalog, queue y Redis, web, funciones, código del mock, K11); los tramos de Cloud Tasks, Scheduler y la publicación en Pub/Sub; OIDC; la concurrencia sobre el contador; el timeout de conexión de 0,5&nbsp;s; DECLINED.</p><small>Informe §3, §7, §8</small></div>
-</div>
-</div>
-<aside class="note">Respaldo, no cronometrado. Leer la pregunta en voz alta, responder con la tarjeta y citar la fuente de abajo. Para volver al cierre, flecha izquierda.</aside>
-</section>
 
 </div>
 
@@ -431,7 +392,6 @@ a{color:inherit}
 <span id="count">1 / 12</span>
 <button id="next" aria-label="Siguiente">›</button>
 <button id="notesBtn" aria-label="Notas del orador (N)">Notas</button>
-<a href="#preguntas" id="qaLink">Preguntas (?)</a>
 </nav>
 <div id="notes" role="region" aria-label="Notas del orador"><h4 id="notesHd"></h4><p id="notesTx"></p></div>
 
@@ -680,13 +640,12 @@ addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;const k=
  else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();prev()}
  else if(k==='Home'){e.preventDefault();go(0)}else if(k==='End'){e.preventDefault();go(slides.length-1)}
  else if(k==='n'||k==='N'){toggleNotes()}
- else if(k==='?'){e.preventDefault();go(slides.findIndex(s=>s.dataset.backup))}
  else if(k==='Escape'){notes.classList.remove('open')}});
 deck.addEventListener('click',e=>{if(e.target.closest('a,button,#steps'))return;if(getSelection().toString())return;next()});
 document.getElementById('next').onclick=next;
 document.getElementById('prev').onclick=prev;
 document.getElementById('notesBtn').onclick=toggleNotes;
-document.getElementById('qaLink').onclick=e=>{e.preventDefault();go(slides.findIndex(s=>s.dataset.backup))};
+
 const fromHash=()=>{const i=slides.findIndex(s=>'#'+s.id===location.hash);return i<0?0:i};
 addEventListener('hashchange',()=>go(fromHash()));
 requestAnimationFrame(()=>{const i=fromHash();deck.scrollTo({left:i*deck.clientWidth});activate(i)});
