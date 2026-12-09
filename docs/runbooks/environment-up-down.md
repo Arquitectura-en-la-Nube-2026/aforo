@@ -2,7 +2,7 @@
 
 > Owner: Platform (Julián). Status: **in use** — every command below has been run against `dev`.
 
-Project `aforo-dev-teamf`, region `southamerica-east1`. Everything below is a Terraform apply of
+Project `aforo-teamf`, region `southamerica-east1`. Everything below is a Terraform apply of
 the runtime switches (ADR-0004). Never change these resources with `gcloud` or the console, and
 never run `terraform apply` by hand: it would reset every switch to its default.
 
@@ -13,11 +13,11 @@ brew install --cask gcloud-cli                 # gcloud
 # Terraform ≥ 1.9 on PATH (hashicorp/tap, or the release binary in ~/.local/bin)
 gcloud auth login
 gcloud auth application-default login           # credentials Terraform uses
-gcloud config set project aforo-dev-teamf
+gcloud config set project aforo-teamf
 gh auth login                                    # only for make deploy
 ```
 
-Terraform state lives in `gs://aforo-dev-teamf-tfstate` (versioned). Two applies can't run at
+Terraform state lives in `gs://aforo-teamf-tfstate` (versioned). Two applies can't run at
 the same time: the second waits for the state lock.
 
 ## The three states

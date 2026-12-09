@@ -2,7 +2,7 @@
 # versioned so a corrupted state can be restored.
 terraform {
   backend "gcs" {
-    bucket = "aforo-dev-teamf-tfstate"
+    bucket = "aforo-teamf-tfstate"
     prefix = "envs/dev"
   }
 }

@@ -1,7 +1,7 @@
 // "Fails well" checks of the acceptance script on dev, through the public gateway.
 //   node fails-well.cjs   -> prints each request/answer; appends to ./run.log
 const fs = require("fs");
-const GW = "https://aforo-gateway-68220265740.southamerica-east1.run.app";
+const GW = "https://aforo-gateway-131072608617.southamerica-east1.run.app";
 const FEST = "8f1b2c3d-0000-4000-8000-000000000001";
 const LOG = `${__dirname}/run.log`;
 const out = (l) => { const s = `${new Date().toISOString()} ${l}`; console.log(s); fs.appendFileSync(LOG, s + "\n"); };

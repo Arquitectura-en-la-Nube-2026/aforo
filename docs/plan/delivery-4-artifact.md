@@ -30,7 +30,7 @@ Companions:
 3. **Language.** The PDF is in English, like the repo. The Entregas were in Spanish, so translate
    their IDs' titles and keep the IDs as they are.
 4. **Numbers.** Quote measured values exactly, with date and environment (`dev`,
-   `aforo-dev-teamf`, `southamerica-east1`, Oct 8–9 2026). §9 lists everything that must not
+   `aforo-teamf`, `southamerica-east1`, Oct 8–9 2026). §9 lists everything that must not
    be overclaimed.
 5. **Theory hooks.** Each section has a "Course hook" line. It names the concept from Labs 4–5 or
    the Unit 5 readings that the graders will look for. Use that vocabulary.
@@ -209,7 +209,7 @@ Mention this only in Lessons Learned (§6.5), if at all.
 - **To do:** a slice deployment figure. Show `dev` with the on-demand pieces drawn dashed: Memorystore,
   and Cloud SQL on/off.
 
-**Built slice** (from `infra/envs/dev/*.tf`). GCP project `aforo-dev-teamf`, region
+**Built slice** (from `infra/envs/dev/*.tf`). GCP project `aforo-teamf`, region
 **southamerica-east1** (São Paulo). It was chosen in Entrega 3 §5.9 over AWS, Azure and Oracle,
 which has single-AZ regions.
 
@@ -641,7 +641,7 @@ Cloud Task rather than a sleep, and `FAULT_MODE` none/error/timeout. Its cold st
 **Tool.**
 - Terraform ≥ 1.9 with provider `hashicorp/google ~> 7.0` (locked 7.46.1), plus `archive` and
   `random`.
-- State lives in GCS `aforo-dev-teamf-tfstate`, versioned and locked.
+- State lives in GCS `aforo-teamf-tfstate`, versioned and locked.
 - Default labels: app, env, owner.
 
 **Organization.**
@@ -699,10 +699,10 @@ env vars, with no hard-coded endpoints:
 
 **Artifact (immutable).**
 - One container image per unit, tagged with the **full git SHA**:
-  `southamerica-east1-docker.pkg.dev/aforo-dev-teamf/aforo/<unit>:<sha>`.
+  `southamerica-east1-docker.pkg.dev/aforo-teamf/aforo/<unit>:<sha>`.
 - Artifact Registry tags are immutable.
 - Every deploy references the **`@sha256` digest**, and a re-run reuses the existing digest.
-- Functions ship as `gs://aforo-dev-teamf-functions/<fn>/<sha>.zip` in a versioned bucket, uploaded
+- Functions ship as `gs://aforo-teamf-functions/<fn>/<sha>.zip` in a versioned bucket, uploaded
   with `--no-clobber`.
 
 **Pipeline** (GitHub Actions, reusable `_service.yml` and `_function.yml`, one workflow per unit

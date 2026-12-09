@@ -109,7 +109,7 @@ test("PubSubRestTransport posts base64 data and attributes to the topic (emulato
   await new Promise((resolve) => emulator.listen(0, "127.0.0.1", resolve));
   try {
     const transport = new PubSubRestTransport({
-      projectId: "aforo-dev-teamf",
+      projectId: "aforo-teamf",
       emulatorHost: `127.0.0.1:${emulator.address().port}`,
     });
     await transport.publish("aforo.orders.order-paid", Buffer.from('{"a":1}'), {
@@ -117,7 +117,7 @@ test("PubSubRestTransport posts base64 data and attributes to the topic (emulato
       correlationId: "c",
     });
     const [sent] = requests;
-    assert.equal(sent.url, "/v1/projects/aforo-dev-teamf/topics/aforo.orders.order-paid:publish");
+    assert.equal(sent.url, "/v1/projects/aforo-teamf/topics/aforo.orders.order-paid:publish");
     assert.equal(sent.headers.authorization, undefined);
     assert.equal(Buffer.from(sent.body.messages[0].data, "base64").toString(), '{"a":1}');
     assert.deepEqual(sent.body.messages[0].attributes, { type: "OrderPaid", correlationId: "c" });

@@ -149,7 +149,7 @@ notes = [
 ]
 
 data = {
-    "meta": ["GCP aforo-dev-teamf · southamerica-east1", f"{len(clist)} components", f"{len(dec['decisions'])} decisions", "State as of Oct 9, 2026 · main b19409a · dev off"],
+    "meta": ["GCP aforo-teamf · southamerica-east1", f"{len(clist)} components", f"{len(dec['decisions'])} decisions", "State as of Oct 9, 2026 · main b19409a · dev off"],
     "lanes": LANES, "components": clist, "decisions": dec["decisions"], "flow": flow_steps,
     "flowCard": flow, "scenarios": scen,
     "lineage": {"deliveries": dlv.get("deliveries", []), "targetComponents": dlv.get("targetComponents", []), "requirements": dlv.get("requirements", [])},

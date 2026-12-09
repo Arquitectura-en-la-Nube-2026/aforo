@@ -656,7 +656,7 @@
       ],
       "observed": "Driven by Playwright on Oct 9 01:04Z through all 10 acceptance steps; PAID shown 4.7 s after Pay (docs/evidence/happy-path/README.md, screenshots 01-09).",
       "gotchas": [
-        "Must be opened at https://aforo-web-68220265740.southamerica-east1.run.app (CORS via FRONTEND_ORIGIN).",
+        "Must be opened at https://aforo-web-131072608617.southamerica-east1.run.app (CORS via FRONTEND_ORIGIN).",
         "Order screens call Catalog per event for names (Order has only ids).",
         "sessionStorage is per tab: a pass earned in one tab is not seen in another.",
         "README status 'not yet run against dev' is stale."
