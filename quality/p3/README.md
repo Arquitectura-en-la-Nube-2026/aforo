@@ -1,0 +1,87 @@
+# Quality P3 — system-level functional verification (Delivery 3)
+
+Black-box functional tests of the **deployed** Aforo system on GCP `dev` (`aforo-dev-teamf`):
+stimuli at the public entry points (web UI, `/api/v1`, the mock checkout page), results observed
+at the boundary only. Version under test: **`main@6ed614e`**. Plan: `.handoff/d3/plan-v3.md`.
+Environment operations (owner) are in [RUNBOOK.md](RUNBOOK.md).
+
+## Folder map
+
+| Path | What |
+|---|---|
+| `system-tests/playwright.config.ts` | 1 worker, no retries, projects `main` (all but `@slow`) and `slow` (`@slow`, 15 min) |
+| `system-tests/fixtures.ts` | `systemAvailable` (entry criterion, auto), `qa`, `api`, `buyer`, `twoBuyers` — import `test`/`expect` from here |
+| `system-tests/requirements.ts` | FR-01..FR-24 (text, source, feature, [A]), `FEATURES`, `ALLOWED_TAGS` |
+| `system-tests/reporters/traceability.ts` | FR → tests → verdicts matrix + tag linter |
+| `system-tests/pages/` | Page Objects (`LoginPage`, `CatalogPage` real; the rest typed stubs, owner Juan Esteban) |
+| `system-tests/helpers/` | `payOrder()` (API only), `signWebhook()` / `requireWebhookSecret()` |
+| `system-tests/support/` | `env.ts` (variables), `limits.ts` (wait bounds), `waits.ts` (`expectStays`), `types.ts` |
+| `system-tests/tests/` | `f<n>-<topic>.<api\|ui>.spec.ts`, `sc<n>-<topic>.ui.spec.ts`, `smoke.spec.ts` |
+| `shared/qa-ids.mjs` | namespace → deterministic v4-shaped ids (used by the seed **and** the `qa` fixture) |
+| `seed/qa-seed.mjs` | QA seed generator (catalog seed job override); `--dry-run`, `--print-ids` |
+| `tools/p3-check.mjs` | entry check + warm-up (viewer-safe) · `tools/no-sleep-guard.sh` CI guard |
+
+## Environment contract (`system-tests/support/env.ts`)
+
+| Variable | Default | Use |
+|---|---|---|
+| `BASE_URL` | public dev web | `use.baseURL` |
+| `API_BASE_URL` | public dev gateway | fixture `api` |
+| `P3_NS` | *(none)* | QA namespace. Unset → every test that uses `qa` is **NOT RUN (precondition): P3_NS not set** |
+| `P3_RUN_ID` | `Date.now().toString(36)` | part of unique buyer emails (CI: the run id) |
+| `P3_FAULT` | `none` | fault mode **declared** for the run |
+| `P3_FAULT_OBSERVED` | *(empty)* | fault mode **observed** (written by `p3-check` / the workflow with gcloud); wins when present |
+| `P3_WEBHOOK_SECRET` | *(empty)* | FR-20b/c only. Unset → **NOT RUN (precondition)**. Never commit it |
+| `TZ` | forced to `America/Bogota` | determinism |
+
+For the workflow (`run.json` is Juan Esteban's): `ns` → `P3_NS`, `grep` → `--grep`/`--grep-invert`,
+`fault` → `P3_FAULT`, `slow: true` → a parallel job with `--project=slow`. Each job writes a blob to
+`quality/reports/p3/blob`; give them distinct names (`PLAYWRIGHT_BLOB_OUTPUT_NAME=report-<project>.zip`)
+and merge with `npx playwright merge-reports --reporter=html,./quality/p3/system-tests/reporters/traceability.ts <dir>`
+(verified locally with the traceability reporter).
+
+## Namespaces and data
+
+One namespace = one clean run: `official`, `official-spare`, `rehearsal`, `dev-<member>`, each with
+slots MAIN (OPEN; General 200, B1..B3 cap 3), TTL30 (OPEN, TTL 30 s; Palco 6, Mesa 10), SCHED and
+CLOSED. Ids are computed from the namespace, never searched. Oracles are **relative** (read
+availability before acting); every test gets a unique buyer (`tc-<tc-id>-<run>-<rand>@qa.aforo`).
+Namespace **`base`** is a fallback for rehearsals: MAIN = Concierto (`General` → Platea), CLOSED =
+Festival; TTL30, SCHED and B1..B3 are INCONCLUSIVE there. **Never pay orders in `base`**: a
+confirmed reservation consumes the product seed's capacity for good.
+
+## Conventions (the reporter enforces the first four)
+
+- Title starts with the TC-ID: `TC-F2-07 …`, `TC-SC1-01 …` (`TC-SMOKE-NN` only with `@smoke`).
+- Tags in `test(title, { tag: [...] }, fn)`: exactly one feature tag (`@F1..@F5` matching the TC-ID,
+  or `@SC`), `@api` or `@ui`, at least one `@FR-xx`; optional `@psp`, `@slow`, `@smoke`, `@F3-fault`
+  (every test that needs fault ≠ none), `@F3-timeout|@F3-error|@F3-recover`. Unknown tag = failed run.
+- TC-IDs are unique.
+- Every assertion has a comment `// Oracle: FR-xx — <what, and where the expected value comes from>`.
+- No fixed waits: only `expect.poll`, `expect(...).toPass`, `waitForResponse`, `waitForURL` and
+  web-first assertions, bounded by `support/limits.ts`. `waitForTimeout`, `setTimeout`, `sleep(` and
+  `page.clock` are rejected by `tools/no-sleep-guard.sh` (`page.clock` would desync UI and server, FR-05).
+- Tests never hold selectors: UI text comes from `apps/web/src/lib/i18n/es.ts` through the Page Objects.
+  A missing PO method throws "not implemented yet"; add it and tell Juan Esteban.
+- `test.fail()` only for a confirmed defect, with a `// Known defect: …` comment (verdict XFAIL; if it
+  passes the reporter counts a FAIL).
+- **INCONCLUSIVE** = the system was not available (entry criterion: API, namespace slot, queue, web,
+  fault mode). **NOT RUN (precondition)** = an input of the harness is missing (`P3_NS`, webhook
+  secret, an unimplemented Page Object). Neither is a FAIL.
+
+## How to run (members, against dev)
+
+```bash
+npm install && npx playwright install chromium       # once
+P3_NS=dev-<you> npm run test:p3 -- --grep @F2         # or: cd quality/p3/system-tests && P3_NS=dev-<you> npx playwright test --grep @F2
+npm run test:p3:list                                  # list tests
+npm run lint:p3                                       # no-sleep guard + tag/title linter (exit ≠ 0 on a violation)
+npm run typecheck:p3
+node quality/p3/tools/p3-check.mjs --ns dev-<you>     # is my namespace there? (viewer-safe)
+```
+
+Reports: `quality/reports/p3/traceability.md|json` (matrix, also in the job summary),
+`quality/reports/p3/html` (traces and screenshots of failures), `results.json`, `blob/`.
+
+Branches: `quality/p3-<name>` from `quality/p3`; PR to `quality/p3` with one reviewer (harness
+changes: Juan Esteban). Definition of done: plan-v3 §5.
