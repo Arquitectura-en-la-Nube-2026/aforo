@@ -124,3 +124,53 @@ poison: ## Publish an invalid message to demo DLQ + dlq-monitor alert (E-05): ma
 	gcloud pubsub topics publish "$(TOPIC)" --project "$(PROJECT)" --message 'not-an-envelope' \
 	  --attribute "type=Poison,correlationId=$$CID" >/dev/null && \
 	echo "Published poison message, correlationId=$$CID. It dead-letters after 5 attempts (~2-3 min); then search Cloud Logging for jsonPayload.correlationId=\"$$CID\"."
+
+## ---- Quality P3 (test-only targets; see quality/p3/RUNBOOK.md) ----------
+# Test-only: these targets build nothing and change no product code. p3-up turns on the already
+# deployed dev environment and seeds QA namespaces (owner only: the team has roles/viewer);
+# p3-seed / p3-check / p3-down are its steps. Guards run before any terraform or gcloud call.
+
+comma := ,
+P3_RUN_LIST = $(subst $(comma), ,$(RUN))
+P3_NS_RE := ^(official|official-spare|rehearsal|dev-[a-z-]+)$$
+
+# Make-level guard: aborts while expanding, so even `make -n` stops here without RUN.
+p3_need_run = $(if $(strip $(RUN)),,$(error p3: RUN is required, e.g. make p3-up RUN=rehearsal or RUN=dev-<member>[,<ns>...] (official, official-spare, rehearsal, dev-<member>)))
+
+.PHONY: p3-guard
+p3-guard:
+	$(p3_need_run)
+	@for ns in $(P3_RUN_LIST); do [[ "$$ns" =~ $(P3_NS_RE) ]] || { echo "p3: invalid namespace '$$ns'"; exit 1; }; done
+	@git fetch -q origin main && git diff --quiet origin/main -- infra/ || { echo "p3-up: apply must come from main's infra/ (git diff origin/main -- infra/ is not empty)"; exit 1; }
+
+.PHONY: p3-up
+p3-up: p3-guard tf-state ## Owner: dev on + Redis + product seed + QA seed + p3-check: make p3-up RUN=<ns>[,<ns>...]
+	@CUR=$$($(TF) output -raw switch_mock_fault_mode 2>/dev/null || echo none); \
+	  [ "$$CUR" = none ] || { echo "p3-up: mock_fault_mode=$$CUR; run make fault MODE=none first"; exit 1; }
+	$(call tf_apply,true,true,none)
+	$(MAKE) seed
+	$(MAKE) p3-seed RUN=$(RUN)
+	$(MAKE) p3-check RUN=$(firstword $(P3_RUN_LIST))
+
+.PHONY: p3-seed
+p3-seed: ## Owner: seed QA namespaces via the catalog seed job: make p3-seed RUN=a,b,c [FORCE=1]
+	$(p3_need_run)
+	node quality/p3/seed/qa-seed.mjs --ns $(RUN)$(if $(FORCE), --force)
+
+.PHONY: p3-check
+p3-check: ## Anyone (viewer-safe): entry check + warm-up of a namespace: make p3-check RUN=<ns>
+	$(p3_need_run)
+	node quality/p3/tools/p3-check.mjs --ns $(firstword $(P3_RUN_LIST))
+
+.PHONY: p3-down
+p3-down: ## Owner: turn dev off after P3 (make down). Announce it first: make p3-down CONFIRM=yes
+	$(if $(filter yes,$(CONFIRM)),,$(error p3-down turns dev off for everyone: announce it first, then run make p3-down CONFIRM=yes))
+	@echo "p3-down: announce it first (it affects everyone). Turning dev off with make down."
+	$(MAKE) down
+
+# `make help` lists only [a-zA-Z_-] target names; this hook (kept inside the P3 block, the existing
+# help target untouched) lists the p3-* targets too.
+.PHONY: p3-help
+help: p3-help
+p3-help:
+	@grep -hE '^p3-[a-z]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
