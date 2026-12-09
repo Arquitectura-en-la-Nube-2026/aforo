@@ -19,5 +19,5 @@ The checklist of what is still to collect is [../status/2026-10-08-missing.md](.
 | [faas-cold-start/](faas-cold-start/) | Cold start and execution time per function | ✅ Oct 9 |
 | [e07-cost/](e07-cost/) | Cost follows use | ⚠️ billing screenshots pending |
 
-Conventions: screenshots as `NN-what.png`; times in UTC; project `aforo-dev-teamf`. Log queries
+Conventions: screenshots as `NN-what.png`; times in UTC; project `aforo-teamf`. Log queries
 are written so they can be pasted into Cloud Logging as they are.

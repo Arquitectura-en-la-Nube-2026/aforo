@@ -3,7 +3,7 @@
 //   make fault MODE=none     ->  node e06.cjs recover   (same order; retries until 201)
 // Output is appended to ./run.log; the order in use is kept in ./.state.json.
 const fs = require("fs");
-const GW = "https://aforo-gateway-68220265740.southamerica-east1.run.app";
+const GW = "https://aforo-gateway-131072608617.southamerica-east1.run.app";
 const EVENT = "8f1b2c3d-0000-4000-8000-000000000001";
 const GENERAL = "a1a1a1a1-0000-4000-8000-000000000001";
 const STATE = `${__dirname}/.state.json`;

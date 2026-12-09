@@ -1,13 +1,8 @@
-project_id = "aforo-dev-teamf"
+project_id = "aforo-teamf"
 
 # Teammates' Google accounts (read-only). Julián owns the project and is not listed.
-team_members = [
-  "sergioruiz456@gmail.com",
-  "cmontanez@unal.edu.co",
-  "danisora375@gmail.com",
-  "jmedinagu@unal.edu.co",
-  "luleonr@unal.edu.co",
-]
+# Empty since the Dec 2026 rebuild: the course is over.
+team_members = []
 
 # Notified when a message dead-letters (E-05).
 alert_emails = ["djguzmanc@gmail.com"]

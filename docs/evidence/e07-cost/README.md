@@ -47,7 +47,7 @@ aforo-gateway / aforo-queue    minScale empty (0)
 
 ## Billing report — pending
 
-To capture (Billing → Reports, project `aforo-dev-teamf`, group by **Service**, daily, last 10
+To capture (Billing → Reports, project `aforo-teamf`, group by **Service**, daily, last 10
 days): save as `01-billing-by-day.png`, and one filtered to a single off day vs Oct 9 as
 `02-off-vs-demo.png`. Fill in:
 

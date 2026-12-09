@@ -6,15 +6,46 @@ Everything in GCP is declared here (RT-04). Nothing is created by hand in the co
 `gcloud` command changes a resource Terraform owns. That is also what makes turning the
 environment off and on possible.
 
-## Prerequisites (done by Julián before Mon Sept 28, the only manual step)
+## Prerequisites (the only manual step)
 
-Project `aforo-dev-teamf` (`aforo-dev` was taken globally) with billing, six accounts with editor role, APIs enabled (Cloud Run,
-Cloud SQL, Pub/Sub, Cloud Tasks, Cloud Scheduler, Secret Manager, Artifact Registry,
-IAM Credentials, Cloud Functions, Cloud Build, Eventarc, Memorystore for Redis, Compute Engine
-(VPC), Monitoring), a GCS bucket for Terraform state, and Workload Identity Federation for
-GitHub Actions with its service account `github-ci`. These bootstrap pieces are the only things
-outside Terraform. `github-ci` holds `roles/owner` on the project so CI can deploy any unit; a
-real environment would narrow it to Cloud Run, Artifact Registry and job-run roles.
+Project `aforo-teamf` (number `131072608617`) with billing, APIs enabled (Cloud Run, Cloud SQL,
+Pub/Sub, Cloud Tasks, Cloud Scheduler, Secret Manager, Artifact Registry, IAM Credentials, Cloud
+Functions, Cloud Build, Eventarc, Memorystore for Redis, Compute Engine (VPC), Monitoring), a GCS
+bucket for Terraform state, and Workload Identity Federation for GitHub Actions with its service
+account `github-ci`. These bootstrap pieces are the only things outside Terraform. `github-ci`
+holds `roles/owner` on the project so CI can deploy any unit; a real environment would narrow it
+to Cloud Run, Artifact Registry and job-run roles.
+
+The course ran on `aforo-dev-teamf` (`aforo-dev` was taken globally). That project was deleted
+after the course and, since a project ID is never reused, rebuilt in Dec 2026 as `aforo-teamf`
+with these commands:
+
+```bash
+P=aforo-teamf; REPO=Arquitectura-en-la-Nube-2026/aforo
+gcloud projects create $P && gcloud billing projects link $P --billing-account=<ACCOUNT_ID>
+N=$(gcloud projects describe $P --format='value(projectNumber)')
+gcloud services enable run sqladmin pubsub cloudtasks cloudscheduler secretmanager artifactregistry \
+  iamcredentials cloudfunctions cloudbuild eventarc --project $P      # .googleapis.com each; max 20 per call
+gcloud services enable redis compute monitoring logging storage iam sts cloudresourcemanager \
+  servicenetworking firestore --project $P
+gcloud storage buckets create gs://$P-tfstate --project $P --location southamerica-east1 \
+  --uniform-bucket-level-access && gcloud storage buckets update gs://$P-tfstate --versioning
+gcloud iam service-accounts create github-ci --project $P
+gcloud projects add-iam-policy-binding $P --role roles/owner \
+  --member serviceAccount:github-ci@$P.iam.gserviceaccount.com
+gcloud iam workload-identity-pools create github --project $P --location global
+gcloud iam workload-identity-pools providers create-oidc aforo-repo --project $P --location global \
+  --workload-identity-pool github --issuer-uri https://token.actions.githubusercontent.com \
+  --attribute-mapping 'google.subject=assertion.sub,attribute.repository=assertion.repository,attribute.ref=assertion.ref' \
+  --attribute-condition "assertion.repository == '$REPO'"
+gcloud iam service-accounts add-iam-policy-binding github-ci@$P.iam.gserviceaccount.com --project $P \
+  --role roles/iam.workloadIdentityUser \
+  --member "principalSet://iam.googleapis.com/projects/$N/locations/global/workloadIdentityPools/github/attribute.repository/$REPO"
+```
+
+A new project ID or number also has to be changed in `Makefile` (`PROJECT`), `backend.tf`,
+`terraform.tfvars` and the `env:` blocks of `.github/workflows/{_service,_function,infra}.yml`.
+Terraform derives every URL from the project number by itself.
 
 ## Layout
 
@@ -98,7 +129,7 @@ user per service. Each service gets its `DATABASE_URL` from Secret Manager
 (`aforo-<service>-database-url`) and reaches the instance through the Cloud SQL connector socket
 mounted at `/cloudsql`; there are no authorized networks. To connect from a laptop, use the
 [Cloud SQL Auth Proxy](https://cloud.google.com/sql/docs/postgres/sql-proxy) with
-`aforo-dev-teamf:southamerica-east1:aforo-pg` and `DB_POOL_MAX=1`.
+`aforo-teamf:southamerica-east1:aforo-pg` and `DB_POOL_MAX=1`.
 
 Databases and users can only be created while the instance runs, so the first apply that adds
 them is `make up`, not `make apply`.

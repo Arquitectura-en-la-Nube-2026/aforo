@@ -19,9 +19,9 @@ on:
 
 env:
   REGION: southamerica-east1
-  BUCKET: aforo-dev-teamf-functions
-  WIF_PROVIDER: projects/68220265740/locations/global/workloadIdentityPools/github/providers/aforo-repo
-  WIF_SERVICE_ACCOUNT: github-ci@aforo-dev-teamf.iam.gserviceaccount.com
+  BUCKET: aforo-teamf-functions
+  WIF_PROVIDER: projects/131072608617/locations/global/workloadIdentityPools/github/providers/aforo-repo
+  WIF_SERVICE_ACCOUNT: github-ci@aforo-teamf.iam.gserviceaccount.com
   FOLDER: functions/${{ inputs.function }}
 
 jobs:
@@ -94,7 +94,7 @@ jobs:
       id-token: write
     env:
       NAME: aforo-${{ inputs.function }}
-      OBJECT: gs://aforo-dev-teamf-functions/${{ inputs.function }}/${{ github.sha }}.zip
+      OBJECT: gs://aforo-teamf-functions/${{ inputs.function }}/${{ github.sha }}.zip
     steps:
       - uses: actions/download-artifact@v8
         with:
@@ -114,8 +114,8 @@ jobs:
           gcloud functions deploy "$NAME" --gen2 --region "$REGION" \
             --source "$OBJECT" --runtime nodejs24 --entry-point "${{ inputs.entry_point }}" \
             --trigger-http --no-allow-unauthenticated \
-            --service-account "$NAME-run@aforo-dev-teamf.iam.gserviceaccount.com" \
-            --build-service-account "projects/aforo-dev-teamf/serviceAccounts/aforo-functions-build@aforo-dev-teamf.iam.gserviceaccount.com" \
+            --service-account "$NAME-run@aforo-teamf.iam.gserviceaccount.com" \
+            --build-service-account "projects/aforo-teamf/serviceAccounts/aforo-functions-build@aforo-teamf.iam.gserviceaccount.com" \
             --quiet
           REV=$(gcloud run services describe "$NAME" --region "$REGION" --format='value(status.latestReadyRevisionName)')
           {

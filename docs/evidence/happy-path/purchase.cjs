@@ -1,7 +1,7 @@
 // Acceptance steps 1-9 on dev through the real web, as a buyer would. Screenshots in ./shots.
 const { chromium } = require("playwright");
-const WEB = "https://aforo-web-68220265740.southamerica-east1.run.app";
-const GW = "https://aforo-gateway-68220265740.southamerica-east1.run.app";
+const WEB = "https://aforo-web-131072608617.southamerica-east1.run.app";
+const GW = "https://aforo-gateway-131072608617.southamerica-east1.run.app";
 const EVENT = "8f1b2c3d-0000-4000-8000-000000000001";
 const GENERAL = "a1a1a1a1-0000-4000-8000-000000000001";
 const shots = `${__dirname}/shots`;

@@ -1,7 +1,7 @@
 # Platform bible — shared spec for research agents
 
 Repo: this repository (Aforo ticketing platform, Delivery 4 prototype on GCP
-project `aforo-dev-teamf`, region `southamerica-east1`). Read CLAUDE.md first.
+project `aforo-teamf`, region `southamerica-east1`). Read CLAUDE.md first.
 
 Goal: a cross-linked map of every component, the decision behind it, where it is declared, how it
 runs on GCP, its dependencies, and what was observed on dev. Your output is JSON, consumed by a
@@ -11,7 +11,7 @@ program; be factual, cite files, never invent. If something is unknown, say "unk
 - READ-ONLY. Do not edit, commit, deploy, or change anything. No `make up/down/fault/poison/deploy`,
   no terraform apply, no gcloud create/update/delete/execute, no minting tokens
   (`print-identity-token`, `print-access-token`, impersonation). Allowed gcloud: `list` and
-  `describe` with `--project aforo-dev-teamf`. Dev is currently OFF (Cloud SQL stopped, no
+  `describe` with `--project aforo-teamf`. Dev is currently OFF (Cloud SQL stopped, no
   Memorystore); that is expected — report the configured state.
 - English only. Keep each text field short (1–3 sentences), plain words, no marketing.
 - Cite paths relative to the repo root (e.g. `infra/envs/dev/services.tf`), with `#Lnn` when useful.

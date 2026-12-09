@@ -2,7 +2,7 @@
 # Targets marked TODO are placeholders owned by the Platform front (see docs/runbooks/).
 
 SHELL := /bin/bash
-PROJECT ?= aforo-dev-teamf
+PROJECT ?= aforo-teamf
 REGION  ?= southamerica-east1
 SERVICES := gateway catalog queue orders inventory
 CONTRACTS := $(SERVICES) mock-payment-gateway prewarmer

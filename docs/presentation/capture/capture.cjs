@@ -6,9 +6,9 @@ const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const WEB = "https://aforo-web-68220265740.southamerica-east1.run.app";
-const GW = "https://aforo-gateway-68220265740.southamerica-east1.run.app";
-const PROJECT = "aforo-dev-teamf";
+const WEB = "https://aforo-web-131072608617.southamerica-east1.run.app";
+const GW = "https://aforo-gateway-131072608617.southamerica-east1.run.app";
+const PROJECT = "aforo-teamf";
 const EVENT = "8f1b2c3d-0000-4000-8000-000000000001";
 const GENERAL = "a1a1a1a1-0000-4000-8000-000000000001";
 const OUT = path.join(__dirname, "..", "shots");

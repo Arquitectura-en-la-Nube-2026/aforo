@@ -30,7 +30,7 @@
    "contracts": [],
    "gcp": {
     "type": "Cloud SQL for PostgreSQL",
-    "name": "aforo-pg (aforo-dev-teamf:southamerica-east1:aforo-pg)",
+    "name": "aforo-pg (aforo-teamf:southamerica-east1:aforo-pg)",
     "config": "POSTGRES_17, db-f1-micro, ENTERPRISE edition, ZONAL, 10 GB PD_HDD no autoresize, no backups, max_connections=25, public IPv4 with ssl_mode ENCRYPTED_ONLY and no authorized networks; services connect via the Cloud SQL connector socket mounted at /cloudsql (roles/cloudsql.client on catalog/orders/inventory runtime SAs). DATABASE_URL per service from Secret Manager aforo-<svc>-database-url.",
     "state": "describe (Oct 9): state STOPPED, activationPolicy NEVER, zone southamerica-east1-c, tier db-f1-micro, ENTERPRISE, PD_HDD 10 GB, backups disabled. databases/users list fails while stopped (Terraform declares catalog, orders, inventory)."
    },
@@ -172,7 +172,7 @@
    "name": "Artifact Registry and functions source bucket",
    "kind": "platform",
    "layer": "delivery",
-   "what": "Docker repository 'aforo' with immutable tags for service and web images, plus a versioned GCS bucket aforo-dev-teamf-functions for function source archives <fn>/<sha>.zip.",
+   "what": "Docker repository 'aforo' with immutable tags for service and web images, plus a versioned GCS bucket aforo-teamf-functions for function source archives <fn>/<sha>.zip.",
    "serves": "Stores the immutable artifacts CI deploys by digest (images) or by SHA archive (functions).",
    "why": [
     {
@@ -192,9 +192,9 @@
    "contracts": [],
    "gcp": {
     "type": "Artifact Registry (DOCKER) + Cloud Storage",
-    "name": "southamerica-east1-docker.pkg.dev/aforo-dev-teamf/aforo; gs://aforo-dev-teamf-functions",
+    "name": "southamerica-east1-docker.pkg.dev/aforo-teamf/aforo; gs://aforo-teamf-functions",
     "config": "DOCKER format, immutable tags; bucket uniform access, public access prevention enforced, versioning on.",
-    "state": "repositories: aforo (287 MB) and gcf-artifacts (115 MB, created by Cloud Functions builds, not by our Terraform). Images: gateway 7, orders 3, web 2, catalog 1, inventory 1, queue 1 digests. Buckets: aforo-dev-teamf-functions, aforo-dev-teamf-tfstate, gcf-v2-sources-68220265740-southamerica-east1."
+    "state": "repositories: aforo (287 MB) and gcf-artifacts (115 MB, created by Cloud Functions builds, not by our Terraform). Images: gateway 7, orders 3, web 2, catalog 1, inventory 1, queue 1 digests. Buckets: aforo-teamf-functions, aforo-teamf-tfstate, gcf-v2-sources-131072608617-southamerica-east1."
    },
    "dependsOn": [
     {
@@ -334,7 +334,7 @@
    "name": "Terraform (infra/envs/dev)",
    "kind": "platform",
    "layer": "platform",
-   "what": "Single environment root infra/envs/dev with modules cloud-run-service, cloud-function, cloud-sql, memorystore, pubsub-topic. State in GCS bucket aforo-dev-teamf-tfstate (prefix envs/dev, versioned). Terraform >= 1.9, google provider ~> 7.0.",
+   "what": "Single environment root infra/envs/dev with modules cloud-run-service, cloud-function, cloud-sql, memorystore, pubsub-topic. State in GCS bucket aforo-teamf-tfstate (prefix envs/dev, versioned). Terraform >= 1.9, google provider ~> 7.0.",
    "serves": "Declares every GCP resource and all configuration (env, secrets, scaling, probes, IAM, network, switches); CI owns only image/source and traffic.",
    "why": [
     {
@@ -363,9 +363,9 @@
    ],
    "gcp": {
     "type": "Terraform with GCS backend",
-    "name": "gs://aforo-dev-teamf-tfstate (envs/dev)",
+    "name": "gs://aforo-teamf-tfstate (envs/dev)",
     "config": "Files: backend.tf, versions.tf, variables.tf, terraform.tfvars, main.tf (team access, Artifact Registry, functions bucket), network.tf, database.tf, services.tf, functions.tf, messaging.tf, tasks.tf, scheduler.tf, secrets.tf, monitoring.tf, outputs.tf. Services created with placeholder image us-docker.pkg.dev/cloudrun/container/hello; probes on /health/live; custom_audiences aforo-<name>. Default labels app=aforo, env=dev, owner=platform.",
-    "state": "State bucket aforo-dev-teamf-tfstate exists in SOUTHAMERICA-EAST1. Applies are manual (make apply / switch targets); infra.yml only plans on PRs."
+    "state": "State bucket aforo-teamf-tfstate exists in SOUTHAMERICA-EAST1. Applies are manual (make apply / switch targets); infra.yml only plans on PRs."
    },
    "dependsOn": [
     {
@@ -493,8 +493,8 @@
    "contracts": [],
    "gcp": {
     "type": "GitHub Actions + Cloud Run revisions",
-    "name": "github-ci@aforo-dev-teamf.iam.gserviceaccount.com",
-    "config": "_service.yml: check (npm ci, build @aforo/common, lint, test, docker build) -> deploy only on workflow_dispatch or push to main with DEPLOY_ON_MERGE=='true': build+push <unit>:<full sha> (or reuse existing digest) -> update aforo-<svc>-* jobs to the digest and execute aforo-<svc>-migrate --wait -> gcloud run deploy --no-traffic --tag sha-<short> -> ID token (audience aforo-<svc>) smoke on tag URL /health/ready (queue: /health/live), 5 tries -> update-traffic --to-latest. Functions: upload gs://aforo-dev-teamf-functions/<fn>/<sha>.zip (no-clobber), gcloud functions deploy --source, all-at-once. infra.yml: fmt, validate, make plan on PRs; no apply.",
+    "name": "github-ci@aforo-teamf.iam.gserviceaccount.com",
+    "config": "_service.yml: check (npm ci, build @aforo/common, lint, test, docker build) -> deploy only on workflow_dispatch or push to main with DEPLOY_ON_MERGE=='true': build+push <unit>:<full sha> (or reuse existing digest) -> update aforo-<svc>-* jobs to the digest and execute aforo-<svc>-migrate --wait -> gcloud run deploy --no-traffic --tag sha-<short> -> ID token (audience aforo-<svc>) smoke on tag URL /health/ready (queue: /health/live), 5 tries -> update-traffic --to-latest. Functions: upload gs://aforo-teamf-functions/<fn>/<sha>.zip (no-clobber), gcloud functions deploy --source, all-at-once. infra.yml: fmt, validate, make plan on PRs; no apply.",
     "state": "gh variable list shows no repo variables, so DEPLOY_ON_MERGE is unset and deploys happen only by hand (make deploy)."
    },
    "dependsOn": [

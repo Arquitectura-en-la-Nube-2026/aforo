@@ -1,7 +1,7 @@
 # Happy path on `dev` (acceptance steps 1–10)
 
 **When:** Thu Oct 8, 2026, 20:04 (Bogotá) · 2026-10-09 01:04 UTC.
-**How:** the real web at `https://aforo-web-68220265740.southamerica-east1.run.app`, driven by
+**How:** the real web at `https://aforo-web-131072608617.southamerica-east1.run.app`, driven by
 Playwright ([purchase.cjs](purchase.cjs)) as user `claude-test@aforo.dev`, with `make up` and
 `make redis-up` on. Screenshots in this folder.
 

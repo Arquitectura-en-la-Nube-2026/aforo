@@ -66,7 +66,7 @@
         },
         {
           "id": "ci-pipeline",
-          "how": "_function.yml uploads gs://aforo-dev-teamf-functions/prewarmer/<sha>.zip and runs gcloud functions deploy."
+          "how": "_function.yml uploads gs://aforo-teamf-functions/prewarmer/<sha>.zip and runs gcloud functions deploy."
         }
       ],
       "patterns": [
@@ -297,7 +297,7 @@
         "type": "Firestore (Native mode)",
         "name": "(default)",
         "config": "location southamerica-east1, FIRESTORE_NATIVE; only aforo-mock-payment-gateway-run has roles/datastore.user.",
-        "state": "Exists: projects/aforo-dev-teamf/databases/(default), southamerica-east1, FIRESTORE_NATIVE (gcloud firestore databases list). Not switched off by make down."
+        "state": "Exists: projects/aforo-teamf/databases/(default), southamerica-east1, FIRESTORE_NATIVE (gcloud firestore databases list). Not switched off by make down."
       },
       "dependsOn": [],
       "patterns": [
