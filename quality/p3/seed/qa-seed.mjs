@@ -11,11 +11,11 @@ import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { SLOT_DEFS, SLOT_NAMES, isSeedableNamespace, slotIds } from '../shared/qa-ids.mjs';
 
-const PROJECT = process.env.PROJECT || 'aforo-dev-teamf';
+const PROJECT = process.env.PROJECT || 'aforo-teamf';
 const REGION = process.env.REGION || 'southamerica-east1';
 const JOB = 'aforo-catalog-seed';
 const API_BASE_URL = (
-  process.env.API_BASE_URL || 'https://aforo-gateway-68220265740.southamerica-east1.run.app'
+  process.env.API_BASE_URL || 'https://aforo-gateway-131072608617.southamerica-east1.run.app'
 ).replace(/\/+$/, '');
 const DAY = 24 * 3_600_000;
 

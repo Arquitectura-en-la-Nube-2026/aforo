@@ -1,6 +1,6 @@
 # Quality P3 — system-level functional verification (Delivery 3)
 
-Black-box functional tests of the **deployed** Aforo system on GCP `dev` (`aforo-dev-teamf`):
+Black-box functional tests of the **deployed** Aforo system on GCP `dev` (`aforo-teamf`):
 stimuli at the public entry points (web UI, `/api/v1`, the mock checkout page), results observed
 at the boundary only. Version under test: **`main@6ed614e`**. Plan: `.handoff/d3/plan-v3.md`.
 Environment operations (owner) are in [RUNBOOK.md](RUNBOOK.md).

@@ -17,10 +17,10 @@ import { SLOT_NAMES, slotIds } from '../shared/qa-ids.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '../../..');
-const PROJECT = process.env.PROJECT || 'aforo-dev-teamf';
+const PROJECT = process.env.PROJECT || 'aforo-teamf';
 const REGION = process.env.REGION || 'southamerica-east1';
 const API = (
-  process.env.API_BASE_URL || 'https://aforo-gateway-68220265740.southamerica-east1.run.app'
+  process.env.API_BASE_URL || 'https://aforo-gateway-131072608617.southamerica-east1.run.app'
 ).replace(/\/+$/, '');
 const TARGET_SHA = process.env.P3_TARGET_SHA || '6ed614e';
 const PRODUCT_PATHS = ['services/*/src', 'apps/web/src', 'functions/*/src', 'packages/common/src'];

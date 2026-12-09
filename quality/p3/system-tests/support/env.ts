@@ -2,8 +2,8 @@
 // run.json {ns, grep, fault, slow} onto these variables; locally, members export them by hand.
 export type FaultMode = 'none' | 'error' | 'timeout';
 
-const DEFAULT_BASE_URL = 'https://aforo-web-68220265740.southamerica-east1.run.app';
-const DEFAULT_API_BASE_URL = 'https://aforo-gateway-68220265740.southamerica-east1.run.app';
+const DEFAULT_BASE_URL = 'https://aforo-web-131072608617.southamerica-east1.run.app';
+const DEFAULT_API_BASE_URL = 'https://aforo-gateway-131072608617.southamerica-east1.run.app';
 
 const trimSlash = (url: string) => url.replace(/\/+$/, '');
 const fault = (value: string | undefined): FaultMode | undefined => {
