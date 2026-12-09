@@ -37,3 +37,6 @@ test-results/
 # Quality P1 (component-level verification) reports and Stryker sandboxes
 quality/reports/
 .stryker-tmp*/
+
+# Quality P3 local hand-off files (p3-check writes the observed fault mode here)
+quality/p3/.run/

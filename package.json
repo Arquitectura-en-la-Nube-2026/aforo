@@ -20,9 +20,14 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:p1": "bash quality/run-all.sh",
-    "test:p1:mutation": "npm run test:p1:mutation --workspace=@aforo/queue && npm run test:p1:mutation --workspace=@aforo/orders"
+    "test:p1:mutation": "npm run test:p1:mutation --workspace=@aforo/queue && npm run test:p1:mutation --workspace=@aforo/orders",
+    "test:p3": "playwright test -c quality/p3/system-tests/playwright.config.ts",
+    "test:p3:list": "playwright test -c quality/p3/system-tests/playwright.config.ts --list",
+    "typecheck:p3": "tsc -p quality/p3/system-tests/tsconfig.json --noEmit",
+    "lint:p3": "bash quality/p3/tools/no-sleep-guard.sh && playwright test -c quality/p3/system-tests/playwright.config.ts --list --reporter=./quality/p3/system-tests/reporters/traceability.ts"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
     "prettier": "^3.3.0"
   }
 }
