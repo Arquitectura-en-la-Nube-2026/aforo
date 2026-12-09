@@ -72,16 +72,16 @@ out until its reservations expire.
 
 | Event | Sale | Sectors (capacity) | Why |
 | ----- | ---- | ------------------ | --- |
-| Festival Estéreo 2026 (`…0001`, the contract example) | `OPEN` until Nov 14 | General (200), VIP (40), Palco (6) | The purchase; Palco makes `SOLD_OUT` easy to show |
-| Concierto Sinfónico de Fin de Año (`…0002`) | `SCHEDULED` (opens Dec 1) | Platea (120), Balcón (60) | A sale that is not open yet |
-| Noche de Jazz (`…0003`) | `OPEN` until Dec 15 | Mesa (10) | E-02 against `dev` (exactly 10 seats; they come back when the test's reservations expire) |
+| Festival Estéreo 2026 (`…0001`, the contract example) | `OPEN` until Nov 13, 2027 | General (200), VIP (40), Palco (6) | The purchase; Palco makes `SOLD_OUT` easy to show |
+| Concierto Sinfónico de Fin de Año (`…0002`) | `SCHEDULED` (opens Dec 1, 2027) | Platea (120), Balcón (60) | A sale that is not open yet |
+| Noche de Jazz (`…0003`) | `OPEN` until Nov 20, 2027 | Mesa (10) | E-02 against `dev` (exactly 10 seats; they come back when the test's reservations expire) |
 
 Dates are fixed, not relative to the run, so every run converges to the same rows, and the
 prewarmer skips all three (window over, or more than 30 days ahead): the seed never raises
-min instances. This holds only until **Nov 1, 2026**: from then on the Concierto opens within 30
-days and a seed run schedules its warm-up, and from Nov 14 the Festival is `CLOSED` (the seed DB
-test asserts the sale states, so it fails too). Move the dates forward if the demo outlives
-Delivery 4. E-01 publishes its own event through the API.
+min instances. The dates were moved a year forward in Dec 2026 so the demo outlives the course. This holds
+only until **Nov 1, 2027**: from then on the Concierto opens within 30 days and a seed run
+schedules its warm-up, and from Nov 13, 2027 the Festival is `CLOSED` (the seed DB test asserts
+the sale states, so it fails too). Move the dates forward again if the demo outlives that. E-01 publishes its own event through the API.
 
 It writes everything and the six facts in one transaction, then flushes. If Pub/Sub fails the run
 still succeeds with `event=seed_publish_deferred`, and housekeeping publishes within a minute. All
