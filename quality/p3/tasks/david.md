@@ -48,8 +48,8 @@ Stubs de POs: agregas los métodos que pidan (firma + `notImplemented(...)`) y a
 - **Ventana congelada vie 13:30–15:00**: nadie corre `@psp` contra `dev`. Anúncialo en el canal.
 
 ### Checklist de hoy (mié)
-- [ ] Billing activo, créditos y gasto (estimado ≈ US$5–9). Dev hoy responde 404 de Google en web y gateway: confirmar
-      si es billing o servicios borrados; `make up` no basta si los servicios no existen.
+- [ ] Billing activo, créditos y gasto (estimado ≈ US$5–9).
+- [ ] Dev arriba antes de G0: ver `quality/p3/RUNBOOK.md` → «When `p3-check` fails», fila `2 data` API 404/5xx.
 - [ ] `make p3-check RUN=<ns>`: versión de las 6 unidades y del mock = `6ed614e` (fila `1 version` OK con gcloud).
 - [ ] Condición de WIF para `quality/**` (habilita `P3_FAULT_OBSERVED` en el workflow).
 - [ ] (Opcional) lectura de Firestore con viewer ("un pago por intento" en SC-1).

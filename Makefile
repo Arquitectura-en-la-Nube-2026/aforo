@@ -12,7 +12,7 @@ PRISM_PORT ?= 4010
 
 .PHONY: help
 help: ## List targets
-	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
+	@grep -hE '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
 
 ## ---- Contracts ----------------------------------------------------------
 
@@ -167,10 +167,3 @@ p3-down: ## Owner: turn dev off after P3 (make down). Announce it first: make p3
 	$(if $(filter yes,$(CONFIRM)),,$(error p3-down turns dev off for everyone: announce it first, then run make p3-down CONFIRM=yes))
 	@echo "p3-down: announce it first (it affects everyone). Turning dev off with make down."
 	$(MAKE) down
-
-# `make help` lists only [a-zA-Z_-] target names; this hook (kept inside the P3 block, the existing
-# help target untouched) lists the p3-* targets too.
-.PHONY: p3-help
-help: p3-help
-p3-help:
-	@grep -hE '^p3-[a-z]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
