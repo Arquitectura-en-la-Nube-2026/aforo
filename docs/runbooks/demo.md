@@ -13,8 +13,8 @@ The scripts append to the `run.log` of their evidence folder: after a rehearsal 
 
 ## The URL to open
 
-Always **https://aforo-web-68220265740.southamerica-east1.run.app**. The other URL Cloud Run shows
-(`…-u3phfgwoza-rj.a.run.app`) breaks CORS and the return from payment.
+Always **https://aforo-web-131072608617.southamerica-east1.run.app**. The other URL Cloud Run shows
+(`…-<hash>-rj.a.run.app`) breaks CORS and the return from payment.
 
 ## The day before
 
@@ -32,10 +32,10 @@ Always **https://aforo-web-68220265740.southamerica-east1.run.app**. The other U
 | No fault left on | `make status` → `mock_fault_mode=none` |
 | Three seeded events listed | Open the web; "Festival Estéreo 2026" shows "Venta abierta" |
 | Queue warm | Open the waiting room once (the first join after idle takes ~4 s) |
-| "Noche de Jazz" Mesa has 10 seats | `curl -s https://aforo-gateway-68220265740.southamerica-east1.run.app/api/v1/events/8f1b2c3d-0000-4000-8000-000000000003/availability` |
+| "Noche de Jazz" Mesa has 10 seats | `curl -s https://aforo-gateway-131072608617.southamerica-east1.run.app/api/v1/events/8f1b2c3d-0000-4000-8000-000000000003/availability` |
 | Fresh buyer emails | The per-person maximum is 4: use a new email for each live purchase |
 
-Tabs to open (project `aforo-dev-teamf`):
+Tabs to open (project `aforo-teamf`):
 
 1. The web, logged out.
 2. Logs Explorer, empty (queries below are pasted live into the **query editor**, not the search

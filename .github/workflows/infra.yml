@@ -13,8 +13,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  WIF_PROVIDER: projects/68220265740/locations/global/workloadIdentityPools/github/providers/aforo-repo
-  WIF_SERVICE_ACCOUNT: github-ci@aforo-dev-teamf.iam.gserviceaccount.com
+  WIF_PROVIDER: projects/131072608617/locations/global/workloadIdentityPools/github/providers/aforo-repo
+  WIF_SERVICE_ACCOUNT: github-ci@aforo-teamf.iam.gserviceaccount.com
   TF_IN_AUTOMATION: "true"
 
 jobs:

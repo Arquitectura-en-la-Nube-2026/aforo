@@ -6,7 +6,7 @@
 // Mesa needs one), e.g. Palco (6 seats) of "Festival Estéreo 2026".
 // spreadMs > 0 sends the orders evenly over that window, like a metered admission.
 const fs = require("fs");
-const GW = "https://aforo-gateway-68220265740.southamerica-east1.run.app";
+const GW = "https://aforo-gateway-131072608617.southamerica-east1.run.app";
 const EVENT = process.env.E02_EVENT || "8f1b2c3d-0000-4000-8000-000000000003";
 const MESA = process.env.E02_SECTOR || "a3a3a3a3-0000-4000-8000-000000000001";
 const N = Number(process.argv[2] ?? 200);

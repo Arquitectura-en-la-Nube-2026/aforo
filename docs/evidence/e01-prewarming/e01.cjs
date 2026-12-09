@@ -2,7 +2,7 @@
 // 3 min and closes in 8, then time a queue join at the opening. Appends to ./run.log.
 //   node e01.cjs
 const fs = require("fs");
-const GW = "https://aforo-gateway-68220265740.southamerica-east1.run.app";
+const GW = "https://aforo-gateway-131072608617.southamerica-east1.run.app";
 const LOG = `${__dirname}/run.log`;
 const out = (l) => { const s = `${new Date().toISOString()} ${l}`; console.log(s); fs.appendFileSync(LOG, s + "\n"); };
 const call = async (method, path, token, body) => {
