@@ -119,8 +119,8 @@ Parametriza los casos de BVA/EP de F2 (un `test` por TC-ID, títulos únicos).
   derivación para §4; PR a `quality/p3` (revisa Julián).
 
 ## 5. Dependencias y cómo NO bloquearte
-- `payOrder` y `signWebhook` ya están. UI (F2-20, F4-20/21) contra los stubs: NOT RUN hasta G1. Si te falta un método
-  de PO, agrégalo al stub (firma + `notImplemented`) y avisa a Juan Esteban.
+- `payOrder` y `signWebhook` ya están. UI (F2-20, F4-20/21): los Page Objects ya están implementados (Julián, dueño
+  del harness). Si te falta un método de PO, agrégalo al stub (firma + `notImplemented`) y pídeselo a Julián.
 - INCONCLUSIVE ≠ fallo (namespace no sembrado, entorno apagado, sector gastado). NOT RUN = falta un insumo
   (`P3_WEBHOOK_SECRET`, PO stub). Sin `dev-sergio` sembrado: ensaya el curso principal API con `P3_NS=base` (**sin
   pagar**: nada `@psp`).
@@ -160,6 +160,6 @@ Push y PR a quality/p3 (lo revisa Julián). Resumen final: tabla TC -> veredicto
 | Mié noche | API F2 (02–08, 11–14) |
 | Jue mañana | F2-09/10/15; F4-01…F4-05 |
 | Jue tarde | F4-06…F4-09 |
-| Jue noche | UI F2-20, F4-20/21 (con los POs de G1) |
+| Jue noche | UI F2-20, F4-20/21 (con los POs del harness, ya implementados) |
 | Vie mañana | §4 F2/F4; dos pasadas seguidas |
 | Vie tarde | §7.1 con los resultados oficiales |

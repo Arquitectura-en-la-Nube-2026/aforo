@@ -112,8 +112,8 @@ correcto es que quede INCONCLUSIVE por el mecanismo de precondición del harness
 - **F3-04/05/06/20 se escriben ya** y quedan INCONCLUSIVE con `fault=none` (F3-06: ver la nota de §2; local:
   `--grep-invert @F3-fault`); se verifican en el **ensayo de P2 del jue
   19:00** (namespace `rehearsal`, lo opera David).
-- UI (F1-22, F3-20, F5-20) contra los stubs de PO: NOT RUN hasta G1. Si falta un método, agrégalo al stub (firma +
-  `notImplemented`) y avisa a Juan Esteban.
+- UI (F1-22, F3-20, F5-20): los Page Objects ya están implementados (Julián, dueño del harness). Si falta un método,
+  agrégalo al stub (firma + `notImplemented`) y pídeselo a Julián.
 - INCONCLUSIVE ≠ fallo. Sin `dev-cristian` sembrado: F1-01/03 se ensayan con `P3_NS=base` (MAIN = Concierto, CLOSED =
   Festival; TTL30/SCHED no existen ahí → INCONCLUSIVE; **nunca pagar** en `base`).
 - Correr: `P3_NS=dev-cristian npm run test:p3 -- --grep @F1` (F1-22: `--project=slow`, ~11 min); reporte en

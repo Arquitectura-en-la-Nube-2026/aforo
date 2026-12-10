@@ -40,7 +40,8 @@ registra, no se asierta); expiración ≤ TTL + 60 s; recuperación ≤ 90 s rei
 `Makefile` (bloque P3), `quality/p3/seed/qa-seed.mjs`, `quality/p3/shared/qa-ids.mjs`, `quality/p3/tools/p3-check.mjs`,
 `quality/p3/tools/no-sleep-guard.sh`, `system-tests/{playwright.config.ts,fixtures.ts,requirements.ts}`,
 `system-tests/support/*`, `system-tests/reporters/traceability.ts`, `system-tests/helpers/pay-order.ts`, `RUNBOOK.md`.
-Stubs de POs: agregas los métodos que pidan (firma + `notImplemented(...)`) y avisas a Juan Esteban.
+Stubs de POs: agregas los métodos que pidan (firma + `notImplemented(...)`) y avisas a Julián, que los implementa (es
+el dueño de los Page Objects desde el jue 10).
 
 ## 4. Convenciones y Definition of Done
 - Cambios de harness: PR a `quality/p3` (revisa Julián); `npm run typecheck:p3` y `npm run lint:p3` verdes.

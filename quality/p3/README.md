@@ -14,7 +14,7 @@ Member guides: `tasks/`.
 | `system-tests/fixtures.ts` | `systemAvailable` (entry criterion, auto), `qa`, `api`, `buyer`, `twoBuyers` — import `test`/`expect` from here |
 | `system-tests/requirements.ts` | FR-01..FR-24 (text, source, feature, [A]), `FEATURES`, `ALLOWED_TAGS` |
 | `system-tests/reporters/traceability.ts` | FR → tests → verdicts matrix + tag linter |
-| `system-tests/pages/` | Page Objects (`LoginPage`, `CatalogPage` real; the rest typed stubs, owner Juan Esteban) |
+| `system-tests/pages/` | Page Objects, all implemented (owner Julián, harness owner); new methods are requested from him |
 | `system-tests/helpers/` | `payOrder()` (API only), `signWebhook()` / `requireWebhookSecret()` |
 | `system-tests/support/` | `env.ts` (variables), `limits.ts` (wait bounds), `waits.ts` (`expectStays`), `types.ts` |
 | `system-tests/tests/` | `f<n>-<topic>.<api\|ui>.spec.ts`, `sc<n>-<topic>.ui.spec.ts`, `smoke.spec.ts` |
@@ -65,7 +65,14 @@ enforces it).
   web-first assertions, bounded by `support/limits.ts`. `waitForTimeout`, `setTimeout`, `sleep(` and
   `page.clock` are rejected by `tools/no-sleep-guard.sh` (`page.clock` would desync UI and server, FR-05).
 - Tests never hold selectors: UI text comes from `apps/web/src/lib/i18n/es.ts` through the Page Objects.
-  A missing PO method throws "not implemented yet"; add it and tell Juan Esteban.
+  A missing PO method is added as a stub (signature + `notImplemented`, which throws "not implemented
+  yet") and requested from Julián, who implements it.
+- Page Object behaviour worth knowing: `BuyPage.reserve()` resolves on the pay screen and **rejects**
+  when the screen shows an error panel (read it with `BuyPage.error()`, e.g.
+  `await expect(buy.reserve()).rejects.toThrow()`); `OrderPage.requestPayment()` only starts the
+  attempt (waits for the `payment-intents` answer), `pay()` also waits for the mock's checkout;
+  `OrderPage.status()` reads the badge now (for `expectStays`), `waitForStatus()` polls it and reloads
+  when the page stopped polling (non-pending status).
 - `test.fail()` only for a confirmed defect, with a `// Known defect: …` comment (verdict XFAIL; if it
   passes the reporter counts a FAIL).
 - **INCONCLUSIVE** = the system was not available (entry criterion: API, namespace slot, queue, web,
