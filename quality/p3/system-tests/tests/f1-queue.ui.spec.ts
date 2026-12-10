@@ -32,9 +32,9 @@ test(
     /** The buyer's pass as the queue reports it; null while waiting or when status is not 200. */
     const currentPass = async (): Promise<string | null> => {
       const res = await api.get(statusPath, { buyer });
-      return res.status() === 200
-        ? ((await res.json()) as { passToken: string | null }).passToken
-        : null;
+      if (res.status() !== 200) return null;
+      const { passToken } = (await res.json()) as { passToken?: unknown };
+      return typeof passToken === 'string' && passToken !== '' ? passToken : null;
     };
     await buyer.loginUi(page);
     const event = await new EventPage(page).open(main.eventId);
@@ -56,6 +56,10 @@ test(
         message: 'the UI returns to the queue when the pass expires',
       })
       .toBe(true);
+    // Oracle: FR-05 — expected result of TC-F1-22 in the guide: back in the queue the buyer reads
+    // that the turn expired ("Tu turno venció", es.ts through QueuePage); the pass is not renewed
+    // (apps/web/README.md rule 3).
+    await expect(queue.passExpiredNotice()).toBeVisible();
     // Oracle: FR-05 — services/queue/README.md:77-78: status answers 404 to a buyer whose pass
     // expired. Polled for the default 10 s: the browser's clock may reach zero before the server's.
     await expect

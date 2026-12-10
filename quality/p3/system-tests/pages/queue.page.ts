@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import type { BuyPage } from './buy.page';
 import { notImplemented } from './not-implemented';
 
@@ -19,5 +19,10 @@ export class QueuePage {
 
   async isShown(): Promise<boolean> {
     return notImplemented('QueuePage', 'isShown');
+  }
+
+  /** The notice the queue shows when the pass expired ("Tu turno venció", es.ts). */
+  passExpiredNotice(): Locator {
+    return notImplemented('QueuePage', 'passExpiredNotice');
   }
 }

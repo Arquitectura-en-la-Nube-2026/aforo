@@ -50,7 +50,7 @@ const waitForExpired = (
 test(
   'TC-F5-01 an unpaid order read before the TTL is still PENDING_PAYMENT',
   { tag: ['@F5', '@FR-23', '@api'] },
-  async ({ api, buyer, qa }, testInfo) => {
+  async ({ api, buyer, qa }) => {
     const ttl30 = await qa.slot('TTL30');
     const ttl = ttl30.rules.reservationTtlSeconds;
     const reservedAt = Date.now();
@@ -58,14 +58,15 @@ test(
 
     const status = await orderStatus(api, buyer, order.orderId);
 
-    // Recorded as evidence that the read fell before the boundary (well under the 30 s TTL).
-    testInfo.annotations.push({
-      type: 'note',
-      description: `order read ${Date.now() - reservedAt} ms after reserving (TTL ${ttl} s)`,
-    });
+    // Both checks are soft so that a failure here still runs the cleanup below.
+    // Precondition (not an oracle): the read fell at the test point, 10 s at most after reserving
+    // (duration measured on this machine; the TTL is 30 s).
+    expect
+      .soft(Date.now() - reservedAt, 'precondition: order read within 10 s of reserving')
+      .toBeLessThan(10_000);
     // Oracle: FR-23 (BVA, before the TTL) — state-machines.md Order: PENDING_PAYMENT until
     // ReservationExpired arrives, and the reservation cannot expire before its TTL.
-    expect(status).toBe('PENDING_PAYMENT');
+    expect.soft(status).toBe('PENDING_PAYMENT');
 
     // Not an oracle: leave no reservation in flight (see the header).
     await waitForExpired(api, buyer, order.orderId, ttl, 'cleanup: the reservation expires');
@@ -80,6 +81,15 @@ test(
     const sectorId = ttl30.sectors.Mesa;
     const before = await api.availabilityOf(ttl30.eventId, sectorId);
     const order = await createOrder(api, buyer, ttl30.eventId, sectorId, 1);
+    // Precondition (not an oracle; FR-06 is F2's): the reservation holds one seat. Without this
+    // drop, "back at the value read before" would also hold for a sector that never changed.
+    // Soft: a failure here still waits for the expiry, so no reservation is left in flight.
+    expect
+      .soft(
+        await api.availabilityOf(ttl30.eventId, sectorId),
+        'precondition: the reservation holds one seat',
+      )
+      .toBe(before - 1);
 
     // Oracle: FR-23 (BVA, after the TTL) — acceptance.md:41: letting a reservation expire leaves
     // the order EXPIRED. Bound: TTL + 60 s [A], the one-minute sweep that backs Cloud Tasks

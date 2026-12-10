@@ -27,19 +27,24 @@ const join = (api: Api, buyer: Buyer, eventId: string): Promise<APIResponse> =>
 /** Server clock of a response (Date header, 1 s resolution) in ms: this machine's clock is never used. */
 const serverMs = (res: APIResponse): number => Date.parse(res.headers()['date'] ?? '');
 
-/** Polls GET status until the entry is ADMITTED (<= ADMISSION_MAX_MS); returns that response and its body. */
+/**
+ * Polls GET status until the entry is ADMITTED (<= ADMISSION_MAX_MS). Returns that response, its
+ * body and the last response that still showed WAITING (none if the first poll was already ADMITTED).
+ */
 async function waitForAdmission(
   api: Api,
   buyer: Buyer,
   eventId: string,
-): Promise<{ res: APIResponse; entry: QueueStatus }> {
+): Promise<{ res: APIResponse; entry: QueueStatus; lastWaiting?: APIResponse }> {
   let last: { res: APIResponse; entry: QueueStatus } | undefined;
+  let lastWaiting: APIResponse | undefined;
   await expect
     .poll(
       async () => {
         const res = await api.get(`/api/v1/queue/${eventId}/status`, { buyer });
         if (res.status() !== 200) return `HTTP ${res.status()}`;
         last = { res, entry: (await res.json()) as QueueStatus };
+        if (last.entry.state === 'WAITING') lastWaiting = res;
         return last.entry.state;
       },
       {
@@ -49,7 +54,7 @@ async function waitForAdmission(
       },
     )
     .toBe('ADMITTED');
-  return last!;
+  return { ...last!, lastWaiting };
 }
 
 test(
@@ -120,6 +125,8 @@ test(
       // Oracle: FR-03 — queue.yaml:20: re-joining returns the existing position.
       expect(again.position).toBe(first.position);
     } else {
+      // Oracle: FR-03 — queue.yaml QueueStatus.state: an entry that is not WAITING is ADMITTED.
+      expect(again.state).toBe('ADMITTED');
       // The admission tick (every 5 s) ran between the two calls, so this run could not observe the
       // WAITING branch. That is not a failure: the ADMITTED branch below is still checked.
       testInfo.annotations.push({
@@ -152,20 +159,26 @@ test(
   async ({ api, buyer, qa }) => {
     const main = await qa.slot('MAIN');
     const joined = await join(api, buyer, main.eventId);
-    // Precondition (not an oracle): the buyer is in the queue.
+    // Precondition (not an oracle): the buyer is in the queue, waiting.
     expect(joined.status(), 'precondition: join accepted').toBe(201);
+    expect(
+      ((await joined.json()) as QueueStatus).state,
+      'precondition: the new entry is WAITING',
+    ).toBe('WAITING');
 
     const admitted = await waitForAdmission(api, buyer, main.eventId);
 
     // Oracle: FR-04 — queue.yaml QueueStatus: an ADMITTED entry carries its pass.
     expect(admitted.entry.passToken).toBeTruthy();
     expect(admitted.entry.passExpiresAt).toBeTruthy();
-    // Oracle: FR-04 — the pass lasts 600 s (PASS_TTL_SECONDS of dev), so passExpiresAt - 600 s is the
-    // admission instant, and that instant lies between the join and the first status that showed
-    // ADMITTED. Both bounds are the server's clock (Date header of each response). Tolerance: 1 s
-    // on each side, the resolution of that header.
+    // Oracle: FR-04 — the pass lasts 600 s (PASS_TTL_SECONDS of dev) counted from the admission, so
+    // passExpiresAt - 600 s is the admission instant, and that instant lies between the last
+    // response that showed WAITING (the join itself, if no poll did) and the first that showed
+    // ADMITTED. Both bounds are the server's clock (Date header of each response). Tolerance: 2 s on
+    // each side: 1 s for the resolution of that header and 1 s for the time between the queue's
+    // read and the response.
     const issuedAt = Date.parse(admitted.entry.passExpiresAt!) - PASS_TTL_MS;
-    expect(issuedAt).toBeGreaterThanOrEqual(serverMs(joined) - 1_000);
-    expect(issuedAt).toBeLessThanOrEqual(serverMs(admitted.res) + 1_000);
+    expect(issuedAt).toBeGreaterThanOrEqual(serverMs(admitted.lastWaiting ?? joined) - 2_000);
+    expect(issuedAt).toBeLessThanOrEqual(serverMs(admitted.res) + 2_000);
   },
 );

@@ -1,6 +1,6 @@
 import { expect, test } from '../fixtures';
 import { OrderPage, requirePages } from '../pages';
-import type { OrderCreatedDto } from '../support/types';
+import type { OrderCreatedDto, ProblemDto } from '../support/types';
 
 // F3 Start payment, UI. Owner: Cristian. Rule R2 of the decision table (fault mode error x
 // PENDING_PAYMENT) as the buyer sees it.
@@ -23,17 +23,24 @@ test(
     const order = await new OrderPage(page).open(orderId);
 
     // With the PSP failing the click never reaches the mock checkout, so the page object that
-    // pay() returns is not used.
-    await order.pay();
+    // pay() returns is not used; the answer to the click is read from the browser's own request.
+    const [attempt] = await Promise.all([
+      page.waitForResponse(
+        (response) =>
+          response.request().method() === 'POST' &&
+          response.url().endsWith(`/api/v1/orders/${orderId}/payment-intents`),
+      ),
+      order.pay(),
+    ]);
 
+    // Precondition (not an oracle; R2 through the API is TC-F3-04): the attempt was refused.
+    expect(attempt.status(), 'precondition: the payment attempt answers 503').toBe(503);
+    const problem = (await attempt.json()) as ProblemDto;
     const panel = await order.errorPanel();
-    // Oracle: FR-15 (R2) — apps/web/README.md rule 5: a code without its own text (here
-    // PAYMENT_UNAVAILABLE) falls back to the generic message with the correlationId visible.
+    // Oracle: FR-15 (R2) — apps/web/README.md rule 5: the error panel shows a message...
     expect(panel.message).not.toBe('');
-    // Oracle: FR-15 (R2) — the visible correlationId is a UUID (common.yaml Problem.correlationId).
-    expect(panel.correlationId).toMatch(
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
-    );
+    // Oracle: FR-15 (R2) — ...with the correlationId visible: the one of the error just answered.
+    expect(panel.correlationId).toBe(problem.correlationId);
     const read = await api.get(`/api/v1/orders/${orderId}`, { buyer });
     // Oracle: FR-15 (R2) — orders.yaml:100 (the buyer may retry while the reservation lives): the
     // failed attempt leaves the order PENDING_PAYMENT.

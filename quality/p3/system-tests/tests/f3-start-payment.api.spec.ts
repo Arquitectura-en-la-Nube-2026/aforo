@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { APIResponse } from '@playwright/test';
+import { BASE_NAMESPACE } from '../../shared/qa-ids.mjs';
 import { expect, test, type Api, type Buyer, type RequestOptions } from '../fixtures';
 import { payOrder } from '../helpers/pay-order';
 import {
@@ -43,11 +44,15 @@ const startPayment = (
 ): Promise<APIResponse> =>
   api.post(`/api/v1/orders/${orderId}/payment-intents`, { buyer, ...options });
 
-/** Amount the mock checkout page shows ("COP 200,000": en-US format, in pesos), in cents. */
-function checkoutAmountCents(html: string): number {
-  const shown = /COP\s+([\d,]+(?:\.\d+)?)/.exec(html)?.[1];
-  expect(shown, 'the checkout page shows an amount in COP').toBeDefined();
-  return Math.round(Number(shown!.replace(/,/g, '')) * 100);
+/**
+ * Every amount the mock checkout page carries ("COP 200,000": en-US format, in pesos), in cents and
+ * without repeats. All of them count: with two different ones the buyer cannot tell which is charged.
+ */
+function checkoutAmountsCents(html: string): number[] {
+  const shown = [...html.matchAll(/COP\s+([\d,]+(?:\.\d+)?)/g)].map((match) =>
+    Math.round(Number(match[1].replace(/,/g, '')) * 100),
+  );
+  return [...new Set(shown)];
 }
 
 test(
@@ -67,7 +72,7 @@ test(
     expect(checkout.status()).toBe(200);
     // Oracle: FR-14 (R1) — the amount on the checkout equals totalCents of the order (the 201 of
     // createOrder for quantity 2).
-    expect(checkoutAmountCents(await checkout.text())).toBe(order.totalCents);
+    expect(checkoutAmountsCents(await checkout.text())).toEqual([order.totalCents]);
   },
 );
 
@@ -98,6 +103,12 @@ test(
   'TC-F3-03 paying a PAID order is rejected with 409',
   { tag: ['@F3', '@FR-17', '@api', '@psp'] },
   async ({ api, buyer, qa }, testInfo) => {
+    // quality/p3/README.md "Namespaces and data": orders are never paid in `base`, where a
+    // confirmed reservation takes a seat of the product seed for good.
+    testInfo.skip(
+      qa.ns === BASE_NAMESPACE,
+      'INCONCLUSIVE: namespace base has no slot whose orders may be paid',
+    );
     const main = await qa.slot('MAIN');
     const order = await createOrder(api, buyer, main.eventId, main.sectors.General, 1);
     // Precondition (not an oracle; FR-18 is verified in F4): the order is PAID.
@@ -150,25 +161,29 @@ test(
     const main = await qa.slot('MAIN');
     const order = await createOrder(api, buyer, main.eventId, main.sectors.General, 1);
     const started = Date.now();
-    let attempts = 0;
+    const statuses: number[] = [];
     let intent: PaymentIntentDto | undefined;
 
     // Oracle: FR-15 (R6) — acceptance E-06 (with MODE=none the payment completes again): the buyer
     // retries, one new attempt every RECOVER_RETRY_MS, and within RECOVER_MAX_MS one is accepted.
     await expect(async () => {
-      attempts += 1;
       const res = await startPayment(api, buyer, order.orderId);
-      expect(res.status(), `payment attempt ${attempts}`).toBe(201);
+      statuses.push(res.status());
+      expect(res.status(), `payment attempt ${statuses.length}`).toBe(201);
       intent = (await res.json()) as PaymentIntentDto;
     }).toPass({ intervals: [RECOVER_RETRY_MS], timeout: RECOVER_MAX_MS });
-    // Recorded, never asserted: how long the recovery took.
+    // Recorded, never asserted: how long the recovery took and what each attempt answered. The
+    // test cannot see by itself that the PSP failed before (that is the order of the phases,
+    // RUNBOOK P2); a 503 in this list shows the recovery was observed, a lone 201 that it was not.
     testInfo.annotations.push({
       type: 'recover-ms',
-      description: `${attempts} attempt(s), ${Date.now() - started} ms until a payment intent was accepted`,
+      description: `attempts answered ${statuses.join(', ')}; ${Date.now() - started} ms until one was accepted`,
     });
 
     const checkout = await api.get(intent!.checkoutUrl);
-    // Oracle: FR-15 (R6) — "a new attempt reaches the checkout": the page behind checkoutUrl opens.
+    // Oracle: FR-15 (R6) — "a new attempt reaches the checkout": the page behind checkoutUrl opens
+    // and offers the payment of this order (the page of a finished payment shows no amount).
     expect(checkout.status()).toBe(200);
+    expect(checkoutAmountsCents(await checkout.text())).toEqual([order.totalCents]);
   },
 );
