@@ -1,0 +1,176 @@
+name: p3-system-tests
+
+# Quality P3 (Software Quality course, "Functional System-Level Verification"): black-box Playwright
+# tests against the deployed dev environment. A push to quality/p3 or quality/p3-** runs what
+# quality/p3/run.json declares, so every run is tied to one commit (no workflow_dispatch: it needs
+# the workflow on main). run.json fields:
+#   ns                 -> P3_NS (QA namespace)
+#   grep               -> --grep <expr>, or --grep-invert <expr> when written "not <expr>"
+#   fault              -> P3_FAULT (none|error|timeout, the fault mode declared for the run)
+#   faultRecoveredFrom -> P3_FAULT_RECOVERED_FROM (error|timeout|"" ; P2 recovery step)
+#   slow               -> true adds a parallel job with --project=slow (@slow tests)
+# The jobs write blob reports; the merge job builds one HTML report and the traceability matrix
+# (requirement -> tests -> verdicts) in the job summary. See quality/p3/README.md and RUNBOOK.md.
+
+on:
+  push:
+    branches: ['quality/p3', 'quality/p3-**']
+    paths:
+      - '.github/workflows/p3-system-tests.yml'
+      - 'quality/p3/**'
+      - 'package.json'
+      - 'package-lock.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  # One run at a time against dev (the gateway rate-limits per IP and the circuit breaker is
+  # global). Queued runs wait; they are never cancelled, so no official run is lost.
+  group: p3-system-tests-dev
+  cancel-in-progress: false
+
+jobs:
+  config:
+    name: run.json
+    runs-on: ubuntu-latest
+    outputs:
+      ns: ${{ steps.read.outputs.ns }}
+      grep_flag: ${{ steps.read.outputs.grep_flag }}
+      grep_expr: ${{ steps.read.outputs.grep_expr }}
+      fault: ${{ steps.read.outputs.fault }}
+      recovered: ${{ steps.read.outputs.recovered }}
+      projects: ${{ steps.read.outputs.projects }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read quality/p3/run.json
+        id: read
+        run: |
+          f=quality/p3/run.json
+          ns=$(jq -r '.ns // ""' "$f")
+          grep=$(jq -r '.grep // ""' "$f")
+          fault=$(jq -r '.fault // "none"' "$f")
+          recovered=$(jq -r '.faultRecoveredFrom // ""' "$f")
+          slow=$(jq -r '.slow // false' "$f")
+          case "$fault" in none|error|timeout) ;; *) echo "::error::run.json fault must be none|error|timeout (got '$fault')"; exit 1;; esac
+          case "$recovered" in ""|error|timeout) ;; *) echo "::error::run.json faultRecoveredFrom must be error|timeout or empty (got '$recovered')"; exit 1;; esac
+          if [[ "$grep" == not\ * ]]; then flag=--grep-invert; expr="${grep#not }"
+          elif [ -n "$grep" ]; then flag=--grep; expr="$grep"
+          else flag=""; expr=""; fi
+          if [ "$slow" = true ]; then projects='["main","slow"]'; else projects='["main"]'; fi
+          {
+            echo "ns=$ns"
+            echo "grep_flag=$flag"
+            echo "grep_expr=$expr"
+            echo "fault=$fault"
+            echo "recovered=$recovered"
+            echo "projects=$projects"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "## P3 run configuration (commit \`${GITHUB_SHA::7}\`)"
+            echo
+            echo "| Field | Value |"
+            echo "|---|---|"
+            echo "| ns (P3_NS) | \`${ns:-unset}\` |"
+            echo "| grep | \`${flag:-none} ${expr}\` |"
+            echo "| fault (P3_FAULT) | \`$fault\` |"
+            echo "| faultRecoveredFrom (P3_FAULT_RECOVERED_FROM) | \`${recovered:-empty}\` |"
+            echo "| projects | \`$projects\` |"
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  tests:
+    name: tests (${{ matrix.project }})
+    needs: config
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(needs.config.outputs.projects) }}
+    env:
+      P3_NS: ${{ needs.config.outputs.ns }}
+      P3_FAULT: ${{ needs.config.outputs.fault }}
+      P3_FAULT_RECOVERED_FROM: ${{ needs.config.outputs.recovered }}
+      P3_RUN_ID: ${{ github.run_id }}
+      P3_WEBHOOK_SECRET: ${{ secrets.P3_WEBHOOK_SECRET }}
+      PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ matrix.project }}.zip
+      GREP_FLAG: ${{ needs.config.outputs.grep_flag }}
+      GREP_EXPR: ${{ needs.config.outputs.grep_expr }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: No fixed waits and valid tags/titles
+        run: npm run lint:p3
+      - name: Typecheck
+        run: npm run typecheck:p3
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: P3 system tests (${{ matrix.project }})
+        run: |
+          args=(--project="${{ matrix.project }}")
+          if [ -n "$GREP_FLAG" ]; then args+=("$GREP_FLAG" "$GREP_EXPR"); fi
+          npm run test:p3 -- "${args[@]}"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: p3-blob-${{ matrix.project }}
+          path: quality/reports/p3/blob
+          if-no-files-found: warn
+          retention-days: 30
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: p3-results-${{ matrix.project }}
+          path: |
+            quality/reports/p3/results.json
+            quality/reports/p3/traceability.*
+            quality/reports/p3/test-results
+          if-no-files-found: warn
+          retention-days: 30
+
+  report:
+    name: merge report + traceability
+    needs: [config, tests]
+    if: ${{ !cancelled() && needs.config.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: p3-blob-*
+          path: all-blobs
+          merge-multiple: true
+      # The traceability reporter writes quality/reports/p3/traceability.md and appends it to the job summary.
+      - name: Merge reports (HTML + traceability matrix)
+        run: npx playwright merge-reports --reporter=html,./quality/p3/system-tests/reporters/traceability.ts all-blobs
+      - uses: actions/upload-artifact@v7
+        id: upload
+        if: ${{ !cancelled() }}
+        with:
+          name: p3-report
+          path: |
+            playwright-report
+            quality/reports/p3/html
+            quality/reports/p3/traceability.*
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Link the evidence
+        if: ${{ !cancelled() }}
+        env:
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+        run: |
+          {
+            echo
+            echo "**Evidence:** [run](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}) ·"
+            echo "[HTML report with traces + traceability (artifact p3-report)](${ARTIFACT_URL:-#}) · commit \`${GITHUB_SHA::7}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
