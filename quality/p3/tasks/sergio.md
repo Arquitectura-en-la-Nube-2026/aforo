@@ -78,11 +78,11 @@ cambio con `expectStays(probe, esperado, PAID_MAX_MS)`.
 | TC-F4-04 | FR-19, FR-21 `@psp` | DT DECLINED×expirada | igual, completar DECLINED | sigue EXPIRED (`expectStays`) | API | P1 |
 | TC-F4-05 | FR-20 `@psp` | DT webhook a | webhook firmado con un secreto incorrecto | 401 INVALID_SIGNATURE; orden igual | API | P1 |
 | TC-F4-06 | FR-20 `@psp` | DT webhook b | webhook APPROVED válido (notificationId N) → PAID → reenviar N | 2.º 200 y sin cambios | API | P1 |
-| TC-F4-07 | FR-20 `@psp` | DT webhook c [A] | completar DECLINED en el mock → webhook APPROVED firmado, mismo `paymentId`, `notificationId` nuevo | sigue PENDING_PAYMENT | API | P1 |
+| TC-F4-07 | FR-20 `@psp` | DT webhook c [A] | completar DECLINED en el mock; el DECLINED también llega por webhook firmado (el mock lo envía ~2 s después), así que hay que esperar a que esté procesado antes del APPROVED tardío: enviar tú el webhook DECLINED firmado (`notificationId` N1) y esperar `200` (orders responde tras el commit; review B2 del PR #70) → webhook APPROVED firmado, mismo `paymentId`, `notificationId` N2 nuevo | sigue PENDING_PAYMENT | API | P1 |
 | TC-F4-08 | FR-22 | Autorización (L2 §5) | comprador B lee la orden de A | 404 | API | P1 |
 | TC-F4-09 | FR-20 `@psp` | ST inválida | mismo checkout: DECLINED y luego APPROVED | sin cambio (PENDING_PAYMENT); se espera **PASS**: el defecto de componente D1 TC-C4-11 no es alcanzable por el camino representativo (L1 §5) | API | P1 |
 | TC-F4-20 | FR-18, FR-19 `@psp` | Escenario UI | Decline → reintentar → Pay | PAID en el detalle y en Mis pedidos | UI | P1 |
-| TC-F4-21 | FR-21 `@psp` | Escenario UI | TTL30: reservar, abrir checkout, esperar "Vencido", Pay | "Reembolso en proceso" (REFUND_PENDING) en el detalle | UI | P1 |
+| TC-F4-21 | FR-21 `@psp` | Escenario UI | TTL30: reservar, abrir checkout, esperar a que la reserva expire y ver "Vencido" en una segunda pestaña/página (la página abierta no se refresca sola), Pay | "Reembolso en proceso" (REFUND_PENDING) en el detalle | UI | P1 |
 
 Todo `@psp` corre solo con `fault=none` (si no, INCONCLUSIVE). Tags de feature: `@F2`/`@F4` + `@api`/`@ui`.
 
@@ -112,6 +112,8 @@ Parametriza los casos de BVA/EP de F2 (un `test` por TC-ID, títulos únicos).
   la PSP (incluye `payOrder`). Datos solo con `qa.slot(...)` y `buyer`/`twoBuyers` (emails únicos); oráculos
   **relativos** (leer disponibilidad antes); cero sleeps (`npm run lint:p3`); un `// Oracle: FR-xx — …` por aserción;
   defecto confirmado = `test.fail()` con `// Known defect: …`; nunca leer bases ni logs de servicios del SUT.
+- Todo test `@psp` o que pague (`payOrder`, completar un checkout) pide su slot con `qa.slot(name, { payable: true })`:
+  en `base` sale NOT RUN (precondition) y nunca paga.
 - **DoD**: IDs y tags registrados (`lint:p3` verde); **dos pasadas seguidas** en Actions sobre `dev-sergio` (hasta que
   exista el workflow, dos locales seguidas valen como ensayo); fila completa en la tabla de TC del documento; párrafo de
   derivación para §4; PR a `quality/p3` (revisa Julián).

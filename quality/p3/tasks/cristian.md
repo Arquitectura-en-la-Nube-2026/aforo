@@ -103,6 +103,8 @@ correcto es que quede INCONCLUSIVE por el mecanismo de precondición del harness
   (solo `expect.poll`, `toPass`, `waitForResponse`, `waitForURL`; `npm run lint:p3` lo vigila); un
   `// Oracle: FR-xx — …` por aserción; defecto confirmado = `test.fail()` con `// Known defect: …`; nunca leer bases ni
   logs de los servicios.
+- Todo test `@psp` o que pague (`payOrder`, completar un checkout) pide su slot con `qa.slot(name, { payable: true })`:
+  en `base` sale NOT RUN (precondition) y nunca paga.
 - **DoD**: `lint:p3` verde; **dos pasadas seguidas** en Actions sobre `dev-cristian` (hasta que exista el workflow, dos
   locales seguidas); fila completa en la tabla de TC del documento; párrafo de derivación para §4; PR a `quality/p3`.
 
