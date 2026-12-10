@@ -1,0 +1,146 @@
+[
+  {
+    "insertId": "sample-o99",
+    "jsonPayload": {
+      "severity": "INFO",
+      "correlationId": "00000000-0000-4000-8000-000000000099",
+      "route": "GET /checkout/{paymentId}",
+      "status": 404,
+      "latencyMs": 3
+    },
+    "logName": "projects/sample-project/logs/run.googleapis.com%2Fstdout",
+    "receiveTimestamp": "2026-10-09T18:40:02.900123456Z",
+    "resource": {
+      "type": "cloud_run_revision",
+      "labels": {
+        "service_name": "mock-payment-gateway",
+        "location": "southamerica-east1",
+        "revision_name": "mock-payment-gateway-00001-abc",
+        "project_id": "sample-project",
+        "configuration_name": "mock-payment-gateway"
+      }
+    },
+    "severity": "INFO",
+    "timestamp": "2026-10-09T18:40:02.000456789Z"
+  },
+  {
+    "insertId": "sample-p5",
+    "jsonPayload": {
+      "severity": "ERROR",
+      "correlationId": "00000000-0000-4000-8000-000000000005",
+      "route": "POST /payments",
+      "status": 503,
+      "latencyMs": 3
+    },
+    "logName": "projects/sample-project/logs/run.googleapis.com%2Fstdout",
+    "receiveTimestamp": "2026-10-09T18:40:02.620123456Z",
+    "resource": {
+      "type": "cloud_run_revision",
+      "labels": {
+        "service_name": "mock-payment-gateway",
+        "location": "southamerica-east1",
+        "revision_name": "mock-payment-gateway-00001-abc",
+        "project_id": "sample-project",
+        "configuration_name": "mock-payment-gateway"
+      }
+    },
+    "severity": "ERROR",
+    "timestamp": "2026-10-09T18:40:01.720456789Z"
+  },
+  {
+    "insertId": "sample-p4",
+    "jsonPayload": {
+      "severity": "ERROR",
+      "correlationId": "00000000-0000-4000-8000-000000000004",
+      "route": "POST /payments",
+      "status": 503,
+      "latencyMs": 3
+    },
+    "logName": "projects/sample-project/logs/run.googleapis.com%2Fstdout",
+    "receiveTimestamp": "2026-10-09T18:40:02.220123456Z",
+    "resource": {
+      "type": "cloud_run_revision",
+      "labels": {
+        "service_name": "mock-payment-gateway",
+        "location": "southamerica-east1",
+        "revision_name": "mock-payment-gateway-00001-abc",
+        "project_id": "sample-project",
+        "configuration_name": "mock-payment-gateway"
+      }
+    },
+    "severity": "ERROR",
+    "timestamp": "2026-10-09T18:40:01.320456789Z"
+  },
+  {
+    "insertId": "sample-p3",
+    "jsonPayload": {
+      "severity": "ERROR",
+      "correlationId": "00000000-0000-4000-8000-000000000003",
+      "route": "POST /payments",
+      "status": 503,
+      "latencyMs": 3
+    },
+    "logName": "projects/sample-project/logs/run.googleapis.com%2Fstdout",
+    "receiveTimestamp": "2026-10-09T18:40:01.820123456Z",
+    "resource": {
+      "type": "cloud_run_revision",
+      "labels": {
+        "service_name": "mock-payment-gateway",
+        "location": "southamerica-east1",
+        "revision_name": "mock-payment-gateway-00001-abc",
+        "project_id": "sample-project",
+        "configuration_name": "mock-payment-gateway"
+      }
+    },
+    "severity": "ERROR",
+    "timestamp": "2026-10-09T18:40:00.920456789Z"
+  },
+  {
+    "insertId": "sample-p2",
+    "jsonPayload": {
+      "severity": "ERROR",
+      "correlationId": "00000000-0000-4000-8000-000000000002",
+      "route": "POST /payments",
+      "status": 503,
+      "latencyMs": 3
+    },
+    "logName": "projects/sample-project/logs/run.googleapis.com%2Fstdout",
+    "receiveTimestamp": "2026-10-09T18:40:01.420123456Z",
+    "resource": {
+      "type": "cloud_run_revision",
+      "labels": {
+        "service_name": "mock-payment-gateway",
+        "location": "southamerica-east1",
+        "revision_name": "mock-payment-gateway-00001-abc",
+        "project_id": "sample-project",
+        "configuration_name": "mock-payment-gateway"
+      }
+    },
+    "severity": "ERROR",
+    "timestamp": "2026-10-09T18:40:00.520456789Z"
+  },
+  {
+    "insertId": "sample-p1",
+    "jsonPayload": {
+      "severity": "ERROR",
+      "correlationId": "00000000-0000-4000-8000-000000000001",
+      "route": "POST /payments",
+      "status": 503,
+      "latencyMs": 3
+    },
+    "logName": "projects/sample-project/logs/run.googleapis.com%2Fstdout",
+    "receiveTimestamp": "2026-10-09T18:40:01.020123456Z",
+    "resource": {
+      "type": "cloud_run_revision",
+      "labels": {
+        "service_name": "mock-payment-gateway",
+        "location": "southamerica-east1",
+        "revision_name": "mock-payment-gateway-00001-abc",
+        "project_id": "sample-project",
+        "configuration_name": "mock-payment-gateway"
+      }
+    },
+    "severity": "ERROR",
+    "timestamp": "2026-10-09T18:40:00.120456789Z"
+  }
+]
