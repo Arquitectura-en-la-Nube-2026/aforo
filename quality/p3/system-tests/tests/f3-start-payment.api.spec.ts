@@ -1,0 +1,174 @@
+import { randomUUID } from 'node:crypto';
+import type { APIResponse } from '@playwright/test';
+import { expect, test, type Api, type Buyer, type RequestOptions } from '../fixtures';
+import { payOrder } from '../helpers/pay-order';
+import {
+  expiryMaxMs,
+  POLL_INTERVALS,
+  RECOVER_MAX_MS,
+  RECOVER_RETRY_MS,
+} from '../support/limits';
+import type { OrderCreatedDto, PaymentIntentDto } from '../support/types';
+
+// F3 Start payment, API. Owner: Cristian. Design: Juan José's decision table (fault mode of the
+// PSP x state of the order), rules R1..R6; each test names its rule.
+
+/** Creates an order (precondition of every rule: there is an order to pay). */
+async function createOrder(
+  api: Api,
+  buyer: Buyer,
+  eventId: string,
+  sectorId: string,
+  quantity: number,
+): Promise<OrderCreatedDto> {
+  const res = await api.post('/api/v1/orders', { buyer, body: { eventId, sectorId, quantity } });
+  expect(res.status(), 'precondition: order created').toBe(201);
+  return (await res.json()) as OrderCreatedDto;
+}
+
+/** Status of the order as its owner reads it (GET /orders/{id}). */
+async function orderStatus(api: Api, buyer: Buyer, orderId: string): Promise<string> {
+  const res = await api.get(`/api/v1/orders/${orderId}`, { buyer });
+  return res.status() === 200
+    ? ((await res.json()) as { status: string }).status
+    : `HTTP ${res.status()}`;
+}
+
+/** One payment attempt: a new Idempotency-Key per call (fixture `api`). */
+const startPayment = (
+  api: Api,
+  buyer: Buyer,
+  orderId: string,
+  options: RequestOptions = {},
+): Promise<APIResponse> =>
+  api.post(`/api/v1/orders/${orderId}/payment-intents`, { buyer, ...options });
+
+/** Amount the mock checkout page shows ("COP 200,000": en-US format, in pesos), in cents. */
+function checkoutAmountCents(html: string): number {
+  const shown = /COP\s+([\d,]+(?:\.\d+)?)/.exec(html)?.[1];
+  expect(shown, 'the checkout page shows an amount in COP').toBeDefined();
+  return Math.round(Number(shown!.replace(/,/g, '')) * 100);
+}
+
+test(
+  'TC-F3-01 paying a PENDING_PAYMENT order reaches a checkout that shows totalCents',
+  { tag: ['@F3', '@FR-14', '@api', '@psp'] },
+  async ({ api, buyer, qa }) => {
+    const main = await qa.slot('MAIN');
+    const order = await createOrder(api, buyer, main.eventId, main.sectors.General, 2);
+
+    const res = await startPayment(api, buyer, order.orderId);
+
+    // Oracle: FR-14 (R1) — orders.yaml createPaymentIntent: 201 with the checkout URL to redirect to.
+    expect(res.status()).toBe(201);
+    const intent = (await res.json()) as PaymentIntentDto;
+    const checkout = await api.get(intent.checkoutUrl);
+    // Oracle: FR-14 (R1) — acceptance step 7 (they pay in the mock): the page behind checkoutUrl opens.
+    expect(checkout.status()).toBe(200);
+    // Oracle: FR-14 (R1) — the amount on the checkout equals totalCents of the order (the 201 of
+    // createOrder for quantity 2).
+    expect(checkoutAmountCents(await checkout.text())).toBe(order.totalCents);
+  },
+);
+
+test(
+  'TC-F3-02 paying an EXPIRED order is rejected with RESERVATION_EXPIRED',
+  { tag: ['@F3', '@FR-17', '@api'] },
+  async ({ api, buyer, qa }) => {
+    const ttl30 = await qa.slot('TTL30');
+    const order = await createOrder(api, buyer, ttl30.eventId, ttl30.sectors.Mesa, 1);
+    // Precondition (not an oracle; FR-23 is verified in F5): the order is EXPIRED.
+    await expect
+      .poll(() => orderStatus(api, buyer, order.orderId), {
+        timeout: expiryMaxMs(ttl30.rules.reservationTtlSeconds),
+        intervals: POLL_INTERVALS,
+        message: 'precondition: the order reaches EXPIRED',
+      })
+      .toBe('EXPIRED');
+
+    const res = await startPayment(api, buyer, order.orderId);
+
+    // Oracle: FR-17 (R4) — orders.yaml:94-97: 409 RESERVATION_EXPIRED when the order is no longer
+    // PENDING_PAYMENT.
+    await api.expectProblem(res, 409, 'RESERVATION_EXPIRED');
+  },
+);
+
+test(
+  'TC-F3-03 paying a PAID order is rejected with 409',
+  { tag: ['@F3', '@FR-17', '@api', '@psp'] },
+  async ({ api, buyer, qa }, testInfo) => {
+    const main = await qa.slot('MAIN');
+    const order = await createOrder(api, buyer, main.eventId, main.sectors.General, 1);
+    // Precondition (not an oracle; FR-18 is verified in F4): the order is PAID.
+    await payOrder(api, buyer, order.orderId);
+
+    const res = await startPayment(api, buyer, order.orderId);
+
+    // Oracle: FR-17 (R5) — orders.yaml:94-97: an order that is no longer PENDING_PAYMENT answers 409.
+    // The decision table fixes only the status for PAID; the code is recorded as evidence.
+    expect(res.status()).toBe(409);
+    testInfo.annotations.push({
+      type: 'note',
+      description: `409 code for a PAID order: ${((await res.json()) as { code?: string }).code}`,
+    });
+  },
+);
+
+// R2 (fault mode error) and R3 (timeout) expect the same action, so they share one body.
+for (const [tcId, mode] of [
+  ['TC-F3-04', 'error'],
+  ['TC-F3-05', 'timeout'],
+] as const) {
+  test(
+    `${tcId} with the PSP in ${mode} mode paying answers 503 and the order stays PENDING_PAYMENT`,
+    { tag: ['@F3', '@FR-15', '@api', '@psp', '@F3-fault', `@F3-${mode}`] },
+    async ({ api, buyer, qa }) => {
+      const main = await qa.slot('MAIN');
+      const order = await createOrder(api, buyer, main.eventId, main.sectors.General, 1);
+      const correlationId = randomUUID();
+
+      const res = await startPayment(api, buyer, order.orderId, { correlationId });
+
+      // Oracle: FR-15 (R2, R3) — orders.yaml:99-100: 503 PAYMENT_UNAVAILABLE when the payment
+      // gateway fails or times out.
+      const problem = await api.expectProblem(res, 503, 'PAYMENT_UNAVAILABLE');
+      // Oracle: FR-15 — common.yaml Problem.correlationId is required and conventions.md:33 says the
+      // X-Correlation-Id of the request is propagated: the error carries the id this attempt sent.
+      expect(problem.correlationId).toBe(correlationId);
+      // Oracle: FR-15 — orders.yaml:100 (the buyer may retry while the reservation lives): the
+      // failed attempt leaves the order PENDING_PAYMENT.
+      expect(await orderStatus(api, buyer, order.orderId)).toBe('PENDING_PAYMENT');
+    },
+  );
+}
+
+test(
+  'TC-F3-06 once the PSP recovers a new attempt reaches the checkout',
+  { tag: ['@F3', '@FR-15', '@api', '@psp', '@F3-fault', '@F3-recover'] },
+  async ({ api, buyer, qa }, testInfo) => {
+    const main = await qa.slot('MAIN');
+    const order = await createOrder(api, buyer, main.eventId, main.sectors.General, 1);
+    const started = Date.now();
+    let attempts = 0;
+    let intent: PaymentIntentDto | undefined;
+
+    // Oracle: FR-15 (R6) — acceptance E-06 (with MODE=none the payment completes again): the buyer
+    // retries, one new attempt every RECOVER_RETRY_MS, and within RECOVER_MAX_MS one is accepted.
+    await expect(async () => {
+      attempts += 1;
+      const res = await startPayment(api, buyer, order.orderId);
+      expect(res.status(), `payment attempt ${attempts}`).toBe(201);
+      intent = (await res.json()) as PaymentIntentDto;
+    }).toPass({ intervals: [RECOVER_RETRY_MS], timeout: RECOVER_MAX_MS });
+    // Recorded, never asserted: how long the recovery took.
+    testInfo.annotations.push({
+      type: 'recover-ms',
+      description: `${attempts} attempt(s), ${Date.now() - started} ms until a payment intent was accepted`,
+    });
+
+    const checkout = await api.get(intent!.checkoutUrl);
+    // Oracle: FR-15 (R6) — "a new attempt reaches the checkout": the page behind checkoutUrl opens.
+    expect(checkout.status()).toBe(200);
+  },
+);
