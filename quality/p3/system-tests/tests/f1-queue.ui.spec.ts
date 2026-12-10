@@ -27,6 +27,13 @@ test(
   { tag: ['@F1', '@FR-05', '@ui', '@slow'] },
   async ({ page, api, buyer, qa }, testInfo) => {
     requirePages(testInfo, EventPage, QueuePage, BuyPage);
+    // Known defect: at zero the buy screen stays and shows "Tu turno venció. Vuelve a la fila para
+    // seguir comprando." with the link "Ir a la fila"; FR-05 (apps/web/README.md rule 3) says the
+    // screen returns to the queue. Failed the same way in two runs on dev-cristian (2026-12-10).
+    test.fail(
+      true,
+      'FR-05: at zero the buy screen shows a notice with a link, without navigating to the queue',
+    );
     const main = await qa.slot('MAIN');
     const statusPath = `/api/v1/queue/${main.eventId}/status`;
     /** The buyer's pass as the queue reports it; null while waiting or when status is not 200. */
