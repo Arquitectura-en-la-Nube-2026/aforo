@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { es } from '../../../../apps/web/src/lib/i18n/es';
+import { errorPanelLocator } from './error-panel';
 import { OrderPage } from './order.page';
 import { QueuePage } from './queue.page';
 
@@ -119,7 +120,7 @@ export class BuyPage {
   async reserve(): Promise<OrderPage> {
     await this.page.getByRole('button', { name: es.buy.submit, exact: true }).click();
     const payTitle = this.page.getByRole('heading', { name: es.pay.title, exact: true });
-    const alert = this.page.getByRole('alert');
+    const alert = errorPanelLocator(this.page);
     await expect(payTitle.or(alert).first(), 'reservation answered').toBeVisible();
     if (await alert.isVisible()) {
       throw new Error(`BuyPage.reserve(): refused — ${await this.error()}`);
@@ -130,7 +131,7 @@ export class BuyPage {
 
   /** Title of the error panel shown on the buy screen (e.g. "No quedan suficientes entradas"). */
   async error(): Promise<string> {
-    const alert = this.page.getByRole('alert');
+    const alert = errorPanelLocator(this.page);
     await expect(alert).toBeVisible();
     return (await alert.innerText()).split('\n')[0].trim();
   }

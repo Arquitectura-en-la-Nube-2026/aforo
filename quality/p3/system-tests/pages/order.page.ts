@@ -2,6 +2,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { es } from '../../../../apps/web/src/lib/i18n/es';
 import { PAID_MAX_MS, POLL_INTERVALS } from '../support/limits';
 import type { OrderStatus } from '../support/types';
+import { errorPanelLocator } from './error-panel';
 import { MockCheckoutPage } from './mock-checkout.page';
 import { statusBadge, statusFromLabel } from './status-badge';
 
@@ -108,7 +109,7 @@ export class OrderPage {
 
   /** The generic error panel (role=alert): its title and the correlationId it shows ('' if none). */
   async errorPanel(): Promise<{ message: string; correlationId: string }> {
-    const alert = this.page.getByRole('alert');
+    const alert = errorPanelLocator(this.page);
     await expect(alert).toBeVisible();
     const message = (await alert.innerText()).split('\n')[0].trim();
     const reference = alert.getByText(new RegExp(`^${UUID.source}$`, 'i'));
