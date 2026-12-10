@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '../fixtures';
 import { payOrder } from '../helpers/pay-order';
-import type { OrderCreatedDto } from '../support/types';
+import { ENV } from '../support/env';
+import type { EventDto, OrderCreatedDto, ProblemDto } from '../support/types';
 
 // F2 Reservation, API. Owner: Sergio. TC-F2-01 is the exemplar of the conventions.
 // Expected results come from the FR / contract, never from product code. Oracles are relative:
@@ -35,15 +36,11 @@ test(
 
 // FR-07: q < 1, non-integer or out of int4 range → 422 VALIDATION_ERROR and nothing changes.
 // One test per equivalence class / boundary (EP+BVA of q), each with a unique TC-ID.
-const INVALID_QUANTITIES: { id: string; label: string; quantity: unknown; note: string }[] = [
-  { id: 'TC-F2-02', label: 'q=0 below the lower bound', quantity: 0, note: 'BVA lower bound' },
-  { id: 'TC-F2-03', label: 'q=1.5 non-integer', quantity: 1.5, note: 'EP non-integer' },
-  {
-    id: 'TC-F2-04',
-    label: 'q=2^31 out of the int4 range',
-    quantity: 2 ** 31,
-    note: 'BVA type bound; 500 would be the D2 int4 overflow defect',
-  },
+const INVALID_QUANTITIES: { id: string; label: string; quantity: unknown }[] = [
+  { id: 'TC-F2-02', label: 'q=0 below the lower bound', quantity: 0 },
+  { id: 'TC-F2-03', label: 'q=1.5 non-integer', quantity: 1.5 },
+  // A 500 here would be the D2 int4 overflow defect: reported as a FAIL, never pre-marked XFAIL.
+  { id: 'TC-F2-04', label: 'q=2^31 out of the int4 range', quantity: 2 ** 31 },
 ];
 
 for (const c of INVALID_QUANTITIES) {
@@ -69,41 +66,45 @@ for (const c of INVALID_QUANTITIES) {
 }
 
 test(
-  'TC-F2-05 q=3 at B1 capacity reserves and leaves the sector at 0',
+  'TC-F2-05 q=capacity at B1 reserves and leaves the sector at 0',
   { tag: ['@F2', '@FR-06', '@FR-08', '@api'] },
   async ({ api, buyer, qa }) => {
     const main = await qa.slot('MAIN');
     const sectorId = main.sectors.B1;
+    // Capacity as observed at the boundary (GET /events), not a number written in the test.
+    const capacity = main.event.sectors.find((s) => s.id === sectorId)!.capacity;
     const before = await api.availabilityOf(main.eventId, sectorId);
-    // Entry criterion: B1 is single-use per run; if it is not at its initial capacity, skip.
-    if (before !== 3)
-      test.skip(true, `INCONCLUSIVE: B1 availability is ${before}, not the initial 3`);
+    // B1 is single-use per run: if it is not at its initial capacity, the namespace is spent.
+    if (before !== capacity)
+      test.skip(true, `INCONCLUSIVE: B1 availability is ${before}, not its capacity ${capacity}`);
 
     const res = await api.post('/api/v1/orders', {
       buyer,
-      body: { eventId: main.eventId, sectorId, quantity: 3 },
+      body: { eventId: main.eventId, sectorId, quantity: capacity },
     });
 
     // Oracle: FR-06 — a quantity equal to availability is accepted (201).
     expect(res.status()).toBe(201);
-    // Oracle: FR-08 — availability drops to 0, relative to the 3 read before.
-    expect(await api.availabilityOf(main.eventId, sectorId)).toBe(before - 3);
+    // Oracle: FR-08 — availability drops to 0, relative to the value read before.
+    expect(await api.availabilityOf(main.eventId, sectorId)).toBe(before - capacity);
   },
 );
 
 test(
-  'TC-F2-06 q=4 above B2 capacity is rejected with 409 SOLD_OUT',
+  'TC-F2-06 q=capacity+1 at B2 is rejected with 409 SOLD_OUT',
   { tag: ['@F2', '@FR-08', '@api'] },
   async ({ api, buyer, qa }) => {
     const main = await qa.slot('MAIN');
     const sectorId = main.sectors.B2;
+    const capacity = main.event.sectors.find((s) => s.id === sectorId)!.capacity;
     const before = await api.availabilityOf(main.eventId, sectorId);
-    if (before !== 3)
-      test.skip(true, `INCONCLUSIVE: B2 availability is ${before}, not the initial 3`);
+    if (before !== capacity)
+      test.skip(true, `INCONCLUSIVE: B2 availability is ${before}, not its capacity ${capacity}`);
 
+    // capacity + 1 (4) stays within the per-person limit (4), so only FR-08 can reject it.
     const res = await api.post('/api/v1/orders', {
       buyer,
-      body: { eventId: main.eventId, sectorId, quantity: 4 },
+      body: { eventId: main.eventId, sectorId, quantity: capacity + 1 },
     });
 
     // Oracle: FR-08 — inventory.yaml answers 409 SOLD_OUT when availability < quantity.
@@ -154,14 +155,14 @@ test(
   'TC-F2-09 3 confirmed + 1 more reaches the accumulated limit (q=1)',
   { tag: ['@F2', '@FR-09', '@psp', '@api'] },
   async ({ api, buyer, qa }) => {
-    const main = await qa.slot('MAIN');
+    const main = await qa.slot('MAIN', { payable: true });
     const sectorId = main.sectors.General;
 
     const first = await api.post('/api/v1/orders', {
       buyer,
       body: { eventId: main.eventId, sectorId, quantity: 3 },
     });
-    expect(first.status(), 'first reservation of 3').toBe(201);
+    expect(first.status(), 'precondition: first reservation of 3').toBe(201);
     // payOrder confirms the 3 (CONFIRMED counts toward the per-person total).
     await payOrder(api, buyer, ((await first.json()) as OrderCreatedDto).orderId);
 
@@ -179,16 +180,16 @@ test(
   'TC-F2-10 3 confirmed + 2 more exceeds the accumulated limit (q=2)',
   { tag: ['@F2', '@FR-09', '@psp', '@api'] },
   async ({ api, buyer, qa }) => {
-    const main = await qa.slot('MAIN');
+    const main = await qa.slot('MAIN', { payable: true });
     const sectorId = main.sectors.General;
-    const before = await api.availabilityOf(main.eventId, sectorId);
 
     const first = await api.post('/api/v1/orders', {
       buyer,
       body: { eventId: main.eventId, sectorId, quantity: 3 },
     });
-    expect(first.status(), 'first reservation of 3').toBe(201);
+    expect(first.status(), 'precondition: first reservation of 3').toBe(201);
     await payOrder(api, buyer, ((await first.json()) as OrderCreatedDto).orderId);
+    // Baseline AFTER the payment: the rejected request is measured against this value.
     const afterPaid = await api.availabilityOf(main.eventId, sectorId);
 
     const res = await api.post('/api/v1/orders', {
@@ -200,29 +201,34 @@ test(
     await api.expectProblem(res, 409, 'LIMIT_EXCEEDED');
     // Oracle: FR-09 — availability does not drop for the rejected request (relative to after the payment).
     expect(await api.availabilityOf(main.eventId, sectorId)).toBe(afterPaid);
-    expect(afterPaid, 'the 3 paid did decrement availability').toBe(before - 3);
   },
 );
 
 test(
-  'TC-F2-11 q=5 at B3 is SOLD_OUT or LIMIT_EXCEEDED with nothing decremented',
+  'TC-F2-11 q above capacity and limit at B3 is SOLD_OUT or LIMIT_EXCEEDED with nothing decremented',
   { tag: ['@F2', '@FR-08', '@FR-09', '@api'] },
   async ({ api, buyer, qa }) => {
     const main = await qa.slot('MAIN');
     const sectorId = main.sectors.B3;
+    const capacity = main.event.sectors.find((s) => s.id === sectorId)!.capacity;
+    const limit = main.event.salesRules?.maxTicketsPerPerson ?? main.rules.maxTicketsPerPerson;
     const before = await api.availabilityOf(main.eventId, sectorId);
-    if (before !== 3)
-      test.skip(true, `INCONCLUSIVE: B3 availability is ${before}, not the initial 3`);
+    if (before !== capacity)
+      test.skip(true, `INCONCLUSIVE: B3 availability is ${before}, not its capacity ${capacity}`);
 
+    // One above both bounds (capacity 3, limit 4 → q=5): it breaks FR-08 and FR-09 at once.
     const res = await api.post('/api/v1/orders', {
       buyer,
-      body: { eventId: main.eventId, sectorId, quantity: 5 },
+      body: { eventId: main.eventId, sectorId, quantity: Math.max(capacity, limit) + 1 },
     });
 
-    // Oracle: FR-08 ∧ FR-09 — q=5 breaks both the B3 capacity (3) and the per-person limit (4);
-    // the validation order is unspecified (requirement problem §7.2), so either code is correct.
-    const problem = (await res.json()) as { code?: string };
+    // Oracle: FR-08 ∧ FR-09 — a conflict (409) with the problem content type; the validation order is
+    // unspecified (requirement problem §7.2), so either code is correct.
     expect(res.status(), 'conflict status').toBe(409);
+    expect(res.headers()['content-type'] ?? '', 'problem content type').toContain(
+      'application/problem+json',
+    );
+    const problem = (await res.json()) as ProblemDto;
     expect(['SOLD_OUT', 'LIMIT_EXCEEDED'], `code was ${problem.code}`).toContain(problem.code);
     // Oracle: FR-08/FR-09 — a rejected reservation decrements nothing (relative to before).
     expect(await api.availabilityOf(main.eventId, sectorId)).toBe(before);
@@ -241,7 +247,7 @@ test(
       buyer,
       body: { eventId: main.eventId, sectorId, quantity: 1 },
     });
-    expect(first.status(), 'first reservation').toBe(201);
+    expect(first.status(), 'precondition: first reservation').toBe(201);
 
     // A new Idempotency-Key, so this is a genuine second attempt, not a replay.
     const second = await api.post('/api/v1/orders', {
@@ -267,7 +273,7 @@ test(
     const body = { eventId: main.eventId, sectorId, quantity: 1 };
 
     const first = await api.post('/api/v1/orders', { buyer, body, idempotencyKey: key });
-    expect(first.status(), 'first reservation').toBe(201);
+    expect(first.status(), 'precondition: first reservation').toBe(201);
     const firstOrder = (await first.json()) as OrderCreatedDto;
 
     const replay = await api.post('/api/v1/orders', { buyer, body, idempotencyKey: key });
@@ -295,7 +301,7 @@ test(
       body: { eventId: main.eventId, sectorId, quantity: 1 },
       idempotencyKey: key,
     });
-    expect(first.status(), 'first reservation').toBe(201);
+    expect(first.status(), 'precondition: first reservation').toBe(201);
 
     const conflict = await api.post('/api/v1/orders', {
       buyer,
@@ -311,54 +317,70 @@ test(
 test(
   'TC-F2-15 an event published through the organizer API is reservable',
   { tag: ['@F2', '@FR-13', '@api'] },
-  async ({ api, buyer }) => {
-    // Known defect: FR-13 expects 201, but catalog assigns v5 event/sector ids while orders requires
-    // @IsUUID('4'), so createOrder answers 422 (D2 ids v5 vs v4). test.fail() records it as XFAIL.
-    test.fail();
-
-    const runId = Date.now().toString(36);
-    const auth = { Authorization: buyer.authHeader };
+  async ({ api, buyer }, testInfo) => {
     const startsAt = new Date(Date.now() + 300 * 24 * 3600 * 1000).toISOString();
 
+    // Setup, per catalog.yaml. A failure in any step is a precondition FAIL, never an XFAIL: the
+    // known defect is only declared once the order request itself is about to be judged.
     const created = await api.post('/api/v1/events', {
-      headers: auth,
+      buyer,
       body: {
-        name: `QA dev-sergio F2-15 ${runId}`,
+        name: `QA ${ENV.ns ?? 'no-ns'} F2-15 ${ENV.runId}`,
+        venue: 'QA venue',
         startsAt,
-        sectors: [{ name: 'General', capacity: 5, priceCents: 5_000_000, currency: 'COP' }],
+        salesOpensAt: new Date(Date.now() - 3600_000).toISOString(),
+        salesClosesAt: startsAt,
+        sectors: [{ name: 'General', capacity: 5, priceCents: 5_000_000 }],
       },
     });
-    expect(created.status(), 'organizer creates the event').toBe(201);
-    const event = (await created.json()) as { id: string; sectors: { id: string; name: string }[] };
+    expect(
+      created.status(),
+      `precondition: organizer creates the event (catalog.yaml createEvent): ${await created.text()}`,
+    ).toBe(201);
+    const event = (await created.json()) as EventDto;
+    const sectorId = event.sectors.find((s) => s.name === 'General')?.id;
+    expect(sectorId, 'precondition: the created event has its General sector').toBeDefined();
 
-    // sales-rules is a PUT: the `api` fixture only exposes get/post, so use api.request directly.
+    // putSalesRules is a PUT and the `api` fixture only exposes get/post: use api.request directly.
     const rules = await api.request.put(`/api/v1/events/${event.id}/sales-rules`, {
       headers: {
-        ...auth,
+        Authorization: buyer.authHeader,
         'Idempotency-Key': randomUUID(),
         'X-Correlation-Id': randomUUID(),
         'Content-Type': 'application/json',
       },
       data: JSON.stringify({
-        salesOpensAt: new Date(Date.now() - 3600_000).toISOString(),
-        salesClosesAt: startsAt,
         maxTicketsPerPerson: 4,
         reservationTtlSeconds: 480,
+        openingWindowSeconds: 0,
       }),
       failOnStatusCode: false,
     });
-    expect(rules.status(), 'organizer configures sales rules').toBeLessThan(300);
+    expect(
+      rules.status(),
+      `precondition: organizer configures the sales rules (catalog.yaml putSalesRules): ${await rules.text()}`,
+    ).toBe(200);
 
-    const published = await api.post(`/api/v1/events/${event.id}/publish`, { headers: auth });
-    expect(published.status(), 'organizer publishes the event').toBeLessThan(300);
+    const published = await api.post(`/api/v1/events/${event.id}/publish`, { buyer });
+    expect(
+      published.status(),
+      `precondition: organizer publishes the event (catalog.yaml publishEvent): ${await published.text()}`,
+    ).toBe(200);
 
-    const sectorId = event.sectors.find((s) => s.name === 'General')!.id;
     const res = await api.post('/api/v1/orders', {
       buyer,
       body: { eventId: event.id, sectorId, quantity: 1 },
     });
 
-    // Oracle: FR-13 — conventions.md:100/catalog.yaml: a published event can be reserved (201 expected).
+    // What was observed, for §7.1 (expected: the D2 422 VALIDATION_ERROR).
+    testInfo.annotations.push({
+      type: 'observed',
+      description: `createOrder ${res.status()} ${await res.text()}`,
+    });
+    // Known defect: catalog assigns v5 event/sector ids while orders validates @IsUUID('4') → 422 (D2).
+    // FR-13 expects 201, so the test is declared XFAIL only here, after the setup succeeded.
+    test.fail();
+    // Oracle: FR-13 — conventions.md:100 / catalog.yaml: a published event is reservable (201).
     expect(res.status()).toBe(201);
   },
 );

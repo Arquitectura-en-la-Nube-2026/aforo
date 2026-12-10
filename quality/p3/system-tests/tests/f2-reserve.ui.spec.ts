@@ -11,18 +11,19 @@ test(
     requirePages(testInfo, EventPage, QueuePage, BuyPage);
 
     const main = await qa.slot('MAIN');
-    const limit = main.rules.maxTicketsPerPerson; // 4 (qa-ids rules)
+    // The per-person limit as observed in GET /events (qa-ids only as a fallback).
+    const limit = main.event.salesRules?.maxTicketsPerPerson ?? main.rules.maxTicketsPerPerson;
 
     await buyer.loginUi(page);
     const event = await new EventPage(page).open(main.eventId);
     const queue = await event.joinQueue();
     const buy = await queue.waitForAdmission();
 
-    // General (capacity 200) and a boundary sector (B1, capacity 3): the offered max must follow the
-    // availability read from the API, not a fixed value.
+    // General (capacity 200) and a boundary sector. B2 and not B1: TC-F2-05 empties B1 earlier in
+    // the same run, while F2-06 and F2-11 never consume B2, so it keeps availability (3) < limit (4).
     for (const [sector, sectorId] of [
       ['General', main.sectors.General],
-      ['B1', main.sectors.B1],
+      ['B2', main.sectors.B2],
     ] as const) {
       // Read availability at the boundary, independently of the UI.
       const available = await api.availabilityOf(main.eventId, sectorId);

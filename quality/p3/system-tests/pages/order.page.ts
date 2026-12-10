@@ -17,6 +17,11 @@ export class OrderPage {
     return notImplemented('OrderPage', `waitForStatus(${s}, ${timeout ?? 'default'})`);
   }
 
+  /** The status the page shows right now (no waiting): for expectStays oracles of absence of change. */
+  async status(): Promise<OrderStatus> {
+    return notImplemented('OrderPage', 'status');
+  }
+
   async pay(): Promise<MockCheckoutPage> {
     return notImplemented('OrderPage', 'pay');
   }
