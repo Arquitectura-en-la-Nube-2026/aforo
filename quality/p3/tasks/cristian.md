@@ -80,6 +80,13 @@ nueva. Slot TTL30/Mesa (TTL 30 s, cap 10, max 4).
 Tags de feature: `@F1`/`@F3`/`@F5` + `@api`/`@ui`. Todo `@psp` exige el fault mode de sus tags (`@F3-timeout` →
 timeout, `@F3-error` → error, el resto → none); si no coincide, INCONCLUSIVE.
 
+**TC-F3-06 (`@F3-recover`) es distinto:** solo es evidencia si la corrida **inyectó una falla y se recuperó** (fault
+mode `error`/`timeout` declarado u observado y luego `none`, según `P3_FAULT` / `P3_FAULT_OBSERVED`). Con
+`P3_FAULT=none` a secas el harness hoy lo **corre y pasa en vacío** (un solo 201): eso no prueba la recuperación. Lo
+correcto es que quede INCONCLUSIVE por el mecanismo de precondición del harness (fixture `systemAvailable`), **no** con un
+`test.skip` propio en el spec. Mientras el harness no tenga ese chequeo, en corridas locales exclúyelo con
+`--grep-invert @F3-fault` y no reportes como PASS un F3-06 de una corrida sin falla previa.
+
 ## 3. Archivos a crear
 | Archivo | TC | Usa |
 |---|---|---|
@@ -100,7 +107,8 @@ timeout, `@F3-error` → error, el resto → none); si no coincide, INCONCLUSIVE
   locales seguidas); fila completa en la tabla de TC del documento; párrafo de derivación para §4; PR a `quality/p3`.
 
 ## 5. Dependencias y cómo NO bloquearte
-- **F3-04/05/06/20 se escriben ya** y quedan INCONCLUSIVE con `fault=none`; se verifican en el **ensayo de P2 del jue
+- **F3-04/05/06/20 se escriben ya** y quedan INCONCLUSIVE con `fault=none` (F3-06: ver la nota de §2; local:
+  `--grep-invert @F3-fault`); se verifican en el **ensayo de P2 del jue
   19:00** (namespace `rehearsal`, lo opera David).
 - UI (F1-22, F3-20, F5-20) contra los stubs de PO: NOT RUN hasta G1. Si falta un método, agrégalo al stub (firma +
   `notImplemented`) y avisa a Juan Esteban.
@@ -119,6 +127,8 @@ Implementa EXACTAMENTE los TC de las tablas §2 de la guía (F1-01..05, F1-22, F
 F5-01..03, F5-20) en los archivos de §3, con los tags indicados. TC-F1-21 ya existe: es el ejemplar UI.
 El esperado sale del FR/contrato, nunca del código del producto.
 F3-04/05/06/20 se escriben ya; con fault=none quedan INCONCLUSIVE: no los cambies para que pasen.
+F3-06 solo cuenta tras una falla inyectada y recuperada (P3_FAULT / P3_FAULT_OBSERVED); sin eso debe salir
+INCONCLUSIVE por la precondición del harness, nunca con un skip propio. En local: --grep-invert @F3-fault.
 F1-22 espera el countdown real (prohibido page.clock y cualquier sleep).
 Límites: no toques producto ni .github/; no corras make, gcloud ni terraform; inglés en código y
 commits; Conventional Commits test(quality): …
