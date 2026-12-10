@@ -99,7 +99,7 @@ test(
 test(
   'TC-F3-03 paying a PAID order is rejected with 409',
   { tag: ['@F3', '@FR-17', '@api', '@psp'] },
-  async ({ api, buyer, qa }, testInfo) => {
+  async ({ api, buyer, qa }) => {
     const main = await qa.slot('MAIN', { payable: true });
     const order = await createOrder(api, buyer, main.eventId, main.sectors.General, 1);
     // Precondition (not an oracle; FR-18 is verified in F4): the order is PAID.
@@ -107,15 +107,9 @@ test(
 
     const res = await startPayment(api, buyer, order.orderId);
 
-    // Oracle: FR-17 (R5) — orders.yaml:94-97: an order that is no longer PENDING_PAYMENT answers 409.
-    // The decision table fixes only the status for PAID; the code is recorded as evidence.
-    expect(res.status()).toBe(409);
-    // Recorded, never asserted. A 409 without a JSON body is recorded as such instead of failing here.
-    const body = (await res.json().catch(() => null)) as { code?: string } | null;
-    testInfo.annotations.push({
-      type: 'note',
-      description: `409 code for a PAID order: ${body?.code ?? 'no JSON body'}`,
-    });
+    // Oracle: FR-17 (R5) — orders.yaml:94-95: the only 409 of this endpoint is RESERVATION_EXPIRED
+    // "(order no longer PENDING_PAYMENT)", which covers a PAID order as much as an EXPIRED one.
+    await api.expectProblem(res, 409, 'RESERVATION_EXPIRED');
   },
 );
 
