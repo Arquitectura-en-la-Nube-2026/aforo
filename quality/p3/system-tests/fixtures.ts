@@ -207,9 +207,17 @@ export interface Slot {
   event: EventDto;
 }
 
+export interface SlotOptions {
+  /**
+   * The test pays (any `@psp` test or one that calls `payOrder`). A payable slot is never used in
+   * namespace `base`: the test is NOT RUN (precondition). Default false.
+   */
+  payable?: boolean;
+}
+
 export interface Qa {
   ns: string;
-  slot(name: SlotName): Promise<Slot>;
+  slot(name: SlotName, options?: SlotOptions): Promise<Slot>;
 }
 
 type SlotCheck = { ok: true; event: EventDto } | { ok: false; cause: string };
@@ -431,8 +439,14 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
         if (!ns) testInfo.skip(true, 'NOT RUN (precondition): P3_NS not set');
         return ns!;
       },
-      async slot(name) {
+      async slot(name, { payable = false } = {}) {
         if (!ns) testInfo.skip(true, 'NOT RUN (precondition): P3_NS not set');
+        // RUNBOOK rule: never pay orders in the product seed. Checked before the probe (no network).
+        if (payable && ns === BASE_NAMESPACE)
+          testInfo.skip(
+            true,
+            'NOT RUN (precondition): payments are not allowed in the base namespace (RUNBOOK rule)',
+          );
         const ids = slotIds(ns!, name);
         const check = await probe.slot(ns!, name);
         if (!ids || !check.ok) {

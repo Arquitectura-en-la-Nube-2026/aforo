@@ -50,7 +50,8 @@ CLOSED. Ids are computed from the namespace, never searched. Oracles are **relat
 availability before acting); every test gets a unique buyer (`tc-<tc-id>-<run>-<rand>@qa.aforo`).
 Namespace **`base`** is a fallback for rehearsals: MAIN = Concierto (`General` → Platea), CLOSED =
 Festival; TTL30, SCHED and B1..B3 are INCONCLUSIVE there. **Never pay orders in `base`**: a
-confirmed reservation consumes the product seed's capacity for good.
+confirmed reservation consumes the product seed's capacity for good (`qa.slot(name, { payable: true })`
+enforces it).
 
 ## Conventions (the reporter enforces the first four)
 
@@ -70,6 +71,10 @@ confirmed reservation consumes the product seed's capacity for good.
 - **INCONCLUSIVE** = the system was not available (entry criterion: API, namespace slot, queue, web,
   fault mode). **NOT RUN (precondition)** = an input of the harness is missing (`P3_NS`, webhook
   secret, an unimplemented Page Object). Neither is a FAIL.
+- Every test that pays (every `@psp` test, or any test that calls `payOrder` or completes a checkout)
+  takes its slot with `qa.slot(name, { payable: true })`. In namespace `base` a payable slot is NOT RUN
+  (precondition): `payments are not allowed in the base namespace (RUNBOOK rule)`. The default
+  (`payable: false`) changes nothing.
 
 ## How to run (members, against dev)
 
