@@ -91,7 +91,7 @@ test(
     // Oracle: FR-18 — B's payment approved -> the order detail shows PAID.
     await paidB.waitForStatus('PAID');
 
-    // Step 6: after its EXPIRED order, A can reserve again (1 seat is left: initial - q).
+    // Step 6: after its EXPIRED order, A can reserve again (initial - q seats are left).
     const resA2 = await api.post('/api/v1/orders', {
       buyer: a,
       body: { eventId: ttl30.eventId, sectorId, quantity: 1 },
