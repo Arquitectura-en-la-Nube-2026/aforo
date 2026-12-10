@@ -1,9 +1,20 @@
 # P3 runbook (environment and protocol)
 
-Only the project owner can change `dev` (the team has `roles/viewer`). Viewers can run `p3-check`
-and the tests. All `p3-*` targets are test-only (Makefile, last block).
+Only the project owner (Julián) can change `dev` (project `aforo-teamf`); members have no GCP access
+(`team_members = []`). Anyone can run `p3-check` (row `1 version` is SKIPPED without gcloud) and the
+tests. All `p3-*` targets are test-only (Makefile, last block). Version under test: `main@35b7cbb`
+(product code identical to `6ed614e`, the D2 version).
 
-## Owner (David)
+## On-demand environment
+
+- `dev` is **off** by default. Members ask Julián in the team chat for a test window.
+- Julián runs `make p3-up RUN=<namespaces>` ~20 min before the window (cold start) and `make down`
+  (`make p3-down CONFIRM=yes`) right after it. Cost while on: ~US$1.5–2.5/day.
+- While it is off every test reports **INCONCLUSIVE**: expected, not a failure.
+- Web `https://aforo-web-131072608617.southamerica-east1.run.app`, gateway
+  `https://aforo-gateway-131072608617.southamerica-east1.run.app`.
+
+## Owner (Julián)
 
 | Step | Command | Notes |
 |---|---|---|
@@ -20,8 +31,8 @@ Dry runs: `node quality/p3/seed/qa-seed.mjs --ns <ns> --dry-run --print-ids`, `m
 
 | Row | Meaning | Do |
 |---|---|---|
-| `1 version` FAIL (SHA differs) | A unit serves a revision whose product code ≠ `6ed614e` | `git fetch` and re-check; if real, redeploy that unit from `main` (`make deploy SERVICE=…`) or declare the difference |
-| `1 version` SKIPPED | No authenticated gcloud | Fine for viewers; the owner must see it OK once per gate |
+| `1 version` FAIL (SHA differs) | A unit serves a revision whose product code ≠ `35b7cbb` (≡ `6ed614e`) | `git fetch` and re-check; if real, redeploy that unit from `main` (`make deploy SERVICE=…`) or declare the difference |
+| `1 version` SKIPPED | No authenticated gcloud | Fine for members; the owner must see it OK once per gate |
 | `2 data` API 404/5xx | Environment off, not deployed, or **Cloud Run services deleted** (Google's HTML 404 = no service behind the URL) | Owner: `gcloud billing projects describe aforo-teamf` (billing on) and `gcloud run services list --region southamerica-east1`. If the `aforo-*` services exist → `make p3-up RUN=<ns>`. If they are missing → full rebuild, in order: `make plan` (only creates; stop on any destroy of Cloud SQL/secrets/topics) → `make redis-up` (recreates them with the placeholder image) → `make deploy SERVICE=<unit>` from `main` for `inventory catalog orders queue gateway web mock-payment-gateway prewarmer dlq-monitor` → `make p3-up RUN=<ns>`. If a function's underlying service was deleted: `make apply TF_APPLY_FLAGS='-replace=module.<fn>.google_cloudfunctions2_function.this'` before deploying it. Never recreate services in the console or with `gcloud run deploy` (ADR-0004) |
 | `2 data` slot 404 | Namespace not seeded | `make p3-seed RUN=<ns>` (or use another namespace) |
 | `2 data` unexpected `saleState` | Seeded too long ago or clock window passed | Seed a new namespace |
@@ -29,15 +40,23 @@ Dry runs: `node quality/p3/seed/qa-seed.mjs --ns <ns> --dry-run --print-ids`, `m
 | `3 queue` 5xx | Redis off or queue projection missing | `redis_enabled` must be true (`make p3-up` sets it); re-run `make seed` to re-emit to a fresh Memorystore |
 | `4 warm-up` WARN | Mock or orders cold/unreachable | Re-run `p3-check`; it is not a gate, but P2 needs it OK |
 
+## Rebuild gotchas
+
+- ADC quota project: `gcloud auth application-default set-quota-project aforo-teamf`; otherwise the
+  Eventarc triggers fail with 403.
+- Terraform is `~/.local/bin/terraform` (put it on `PATH`).
+- A local `make deploy` may exit 2 on a GitHub polling error while the CI run is fine: check
+  `gh run list` before retrying.
+
 ## Protocol (plan-v3 §2.4) — frozen window Fri 13:30–15:00: nobody runs `@psp` against dev
 
 | Phase | Who | What |
 |---|---|---|
-| P0 13:30 | any viewer | `make p3-check RUN=official` (+ warm-up) |
+| P0 13:30 | anyone | `make p3-check RUN=official` (+ warm-up) |
 | P1 14:00 | anyone, by commit | `run.json {ns: official, grep: "not @F3-fault", fault: none, slow: true}` |
-| P2 | David (Juan José present) | `MODE=timeout` → check → `@F3-timeout`; `MODE=error` → `@F3-error` (FR-16 series); `MODE=none` → check → `@F3-recover` (~10 min) |
+| P2 | Julián (Juan José present) | `MODE=timeout` → check → `@F3-timeout`; `MODE=error` → `@F3-error` (FR-16 series; Julián exports the PSP journal to `quality/reports/p3/psp-journal.json` and hands it to Daniel); `MODE=none` → check → `@F3-recover` (~10 min) |
 | P3 | anyone | one re-run of the failures; a pass there is reported as *flaky* |
-| P4 | David | `make p3-down CONFIRM=yes` → commit the smoke run → everything **INCONCLUSIVE** |
+| P4 | Julián | `make p3-down CONFIRM=yes` → commit the smoke run → everything **INCONCLUSIVE** |
 
 ## Members (local, against dev)
 

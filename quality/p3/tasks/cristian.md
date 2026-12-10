@@ -1,7 +1,15 @@
 # P3 — F1 Sala de espera (7), F3 Iniciar pago (7) y F5 Expiración (4) · Cristian
 
-**Rama:** `quality/p3-cristian` (desde `origin/quality/p3`) · **PR a:** `quality/p3`, revisor Juan Esteban (F3: además
-Juan José revisa contra su DT) · **Namespace propio:** `dev-cristian` · **Convenciones:** [`../README.md`](../README.md)
+**Rama:** `quality/p3-cristian` (desde `origin/quality/p3`) · **PR a:** `quality/p3` (revisa Julián) · **Namespace propio:** `dev-cristian` · **Convenciones:** [`../README.md`](../README.md)
+
+## 0. Flujo de trabajo, revisión y entorno
+- **Flujo (como en D2):** rama propia `quality/p3-cristian` (desde `origin/quality/p3`) → código + corridas locales →
+  PR a `quality/p3` → llenas **tus propias** subsecciones del informe (primero las filas de diseño; los veredictos y la
+  evidencia cuando exista la corrida oficial), marcadas «Para revisión de Julián».
+- **Revisión:** Julián revisa tu PR a `quality/p3` y tus cambios en el informe.
+- **Entorno:** es **a demanda**. Pide a Julián en el chat del equipo una ventana de pruebas (lo enciende ~20 min antes
+  y lo apaga después). Tu namespace es `dev-cristian`. Con el entorno apagado los tests salen **INCONCLUSIVE**: es lo
+  esperado, no un fallo. URLs: web `https://aforo-web-131072608617.southamerica-east1.run.app`, gateway `https://aforo-gateway-131072608617.southamerica-east1.run.app`.
 
 ## 1. Rol y por qué
 F1 controla el acceso a la compra (impacto alto; tick de admisión, SSE + fallback, TTL del pass en el cliente; historial
@@ -117,7 +125,7 @@ commits; Conventional Commits test(quality): …
 Verificación: npm run typecheck:p3, npm run lint:p3,
 P3_NS=dev-cristian npm run test:p3 -- --grep "@F1|@F3|@F5" (o P3_NS=base sin @psp).
 Reporta INCONCLUSIVE / NOT RUN tal cual, sin "arreglarlos".
-Push y PR a quality/p3 con revisor Juan Esteban (y pide a Juan José revisar F3 contra su DT).
+Push y PR a quality/p3 (lo revisa Julián).
 Resumen final: tabla TC -> veredicto.
 ```
 
@@ -135,4 +143,4 @@ Resumen final: tabla TC -> veredicto.
 | Jue tarde | F1-22, F3-20; ensayo de P2 19:00 (mira tus F3 en `rehearsal`) |
 | Jue noche | F5-20 |
 | Vie mañana | §4 F1/F3/F5; dos pasadas seguidas |
-| Vie tarde | Revisión de la corrida oficial |
+| Vie tarde | Veredictos y evidencia de la corrida oficial en tus subsecciones |

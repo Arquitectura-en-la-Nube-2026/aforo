@@ -2,7 +2,7 @@
 
 Black-box functional tests of the **deployed** Aforo system on GCP `dev` (`aforo-teamf`):
 stimuli at the public entry points (web UI, `/api/v1`, the mock checkout page), results observed
-at the boundary only. Version under test: **`main@6ed614e`**. Plan: `.handoff/d3/plan-v3.md`.
+at the boundary only. Version under test: **`main@35b7cbb`** (product code identical to `6ed614e`, the D2 version). Plan: `.handoff/d3/plan-v3.md`.
 Environment operations (owner) are in [RUNBOOK.md](RUNBOOK.md).
 Member guides: `tasks/`.
 
@@ -84,5 +84,7 @@ node quality/p3/tools/p3-check.mjs --ns dev-<you>     # is my namespace there? (
 Reports: `quality/reports/p3/traceability.md|json` (matrix, also in the job summary),
 `quality/reports/p3/html` (traces and screenshots of failures), `results.json`, `blob/`.
 
-Branches: `quality/p3-<name>` from `quality/p3`; PR to `quality/p3` with one reviewer (harness
-changes: Juan Esteban). Definition of done: plan-v3 §5.
+Branches: `quality/p3-<name>` from `quality/p3`; PR to `quality/p3`. Julián reviews every PR and
+every change to the report; there are no cross-reviews between members. Definition of done: plan-v3 §5.
+The environment is on demand (see [RUNBOOK.md](RUNBOOK.md) → "On-demand environment"): while it is
+off, tests report INCONCLUSIVE, which is expected.

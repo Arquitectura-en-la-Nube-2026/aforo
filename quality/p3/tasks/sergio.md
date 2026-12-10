@@ -1,7 +1,16 @@
 # P3 — F2 Reserva (16 TC) y F4 Resultado del pago (11 TC) · Sergio
 
-**Rama:** `quality/p3-sergio` (desde `origin/quality/p3`) · **PR a:** `quality/p3`, revisor Juan Esteban ·
+**Rama:** `quality/p3-sergio` (desde `origin/quality/p3`) · **PR a:** `quality/p3` (revisa Julián) ·
 **Namespace propio:** `dev-sergio` · **Convenciones:** [`../README.md`](../README.md)
+
+## 0. Flujo de trabajo, revisión y entorno
+- **Flujo (como en D2):** rama propia `quality/p3-sergio` (desde `origin/quality/p3`) → código + corridas locales →
+  PR a `quality/p3` → llenas **tus propias** subsecciones del informe (primero las filas de diseño; los veredictos y la
+  evidencia cuando exista la corrida oficial), marcadas «Para revisión de Julián».
+- **Revisión:** Julián revisa tu PR a `quality/p3` y tus cambios en el informe.
+- **Entorno:** es **a demanda**. Pide a Julián en el chat del equipo una ventana de pruebas (lo enciende ~20 min antes
+  y lo apaga después). Tu namespace es `dev-sergio`. Con el entorno apagado los tests salen **INCONCLUSIVE**: es lo
+  esperado, no un fallo. URLs: web `https://aforo-web-131072608617.southamerica-east1.run.app`, gateway `https://aforo-gateway-131072608617.southamerica-east1.run.app`.
 
 ## 1. Rol y por qué
 F2 y F4 son las funcionalidades de mayor riesgo: impacto **muy alto** (dinero y sobreventa) y probabilidad alta (F2: 5
@@ -105,7 +114,7 @@ Parametriza los casos de BVA/EP de F2 (un `test` por TC-ID, títulos únicos).
   defecto confirmado = `test.fail()` con `// Known defect: …`; nunca leer bases ni logs de servicios del SUT.
 - **DoD**: IDs y tags registrados (`lint:p3` verde); **dos pasadas seguidas** en Actions sobre `dev-sergio` (hasta que
   exista el workflow, dos locales seguidas valen como ensayo); fila completa en la tabla de TC del documento; párrafo de
-  derivación para §4; PR a `quality/p3` con un revisor.
+  derivación para §4; PR a `quality/p3` (revisa Julián).
 
 ## 5. Dependencias y cómo NO bloquearte
 - `payOrder` y `signWebhook` ya están. UI (F2-20, F4-20/21) contra los stubs: NOT RUN hasta G1. Si te falta un método
@@ -132,7 +141,7 @@ commits; Conventional Commits test(quality): …; cero sleeps; nunca escribas P3
 Verificación: npm run typecheck:p3, npm run lint:p3, P3_NS=dev-sergio npm run test:p3 -- --grep "@F2|@F4"
 (o P3_NS=base sin @psp si dev-sergio no está sembrado). Reporta INCONCLUSIVE / NOT RUN tal cual,
 sin "arreglarlos".
-Push y PR a quality/p3 con revisor Juan Esteban. Resumen final: tabla TC -> veredicto.
+Push y PR a quality/p3 (lo revisa Julián). Resumen final: tabla TC -> veredicto.
 ```
 
 ## 7. Secciones del documento a cargo

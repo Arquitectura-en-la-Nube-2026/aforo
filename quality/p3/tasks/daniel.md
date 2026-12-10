@@ -1,7 +1,16 @@
 # P3 — TC-F3-07, journal de FR-16, §3, EXP-A y presentación · Daniel (presentador)
 
-**Rama:** `quality/p3-daniel` (desde `origin/quality/p3`) · **PR a:** `quality/p3`, revisor Juan Esteban ·
+**Rama:** `quality/p3-daniel` (desde `origin/quality/p3`) · **PR a:** `quality/p3` (revisa Julián) ·
 **Namespace propio:** `dev-daniel` · **Convenciones:** [`../README.md`](../README.md)
+
+## 0. Flujo de trabajo, revisión y entorno
+- **Flujo (como en D2):** rama propia `quality/p3-daniel` (desde `origin/quality/p3`) → código + corridas locales →
+  PR a `quality/p3` → llenas **tus propias** subsecciones del informe (primero las filas de diseño; los veredictos y la
+  evidencia cuando exista la corrida oficial), marcadas «Para revisión de Julián».
+- **Revisión:** Julián revisa tu PR a `quality/p3` y tus cambios en el informe.
+- **Entorno:** es **a demanda**. Pide a Julián en el chat del equipo una ventana de pruebas (lo enciende ~20 min antes
+  y lo apaga después). Tu namespace es `dev-daniel`. Con el entorno apagado los tests salen **INCONCLUSIVE**: es lo
+  esperado, no un fallo. URLs: web `https://aforo-web-131072608617.southamerica-east1.run.app`, gateway `https://aforo-gateway-131072608617.southamerica-east1.run.app`.
 
 ## 1. Rol y por qué
 FR-16 (circuit breaker) es el único FR cuyo oráculo necesita observar los **mensajes al sistema externo** (la PSP): F3
@@ -23,15 +32,17 @@ adjunta al reporte (`testInfo.attach`). Pasa `correlationId` explícito en `api.
 **Procedimiento del journal (oráculo semiautomático).** El mock de pagos es el **sustituto** del sistema externo; su
 log de requests es el mismo punto de observación que el journal de WireMock del Lab 3 (la observación incluye los
 mensajes a sistemas externos). No se lee nada de orders (donde vive el CB).
-1. `node quality/p3/tools/psp-journal.mjs --attempts quality/reports/p3/fr16-attempts.json` corre en **tu máquina**
-   con `gcloud logging read` (permiso `logging.viewer`), no en Claude Code ni en CI.
-2. Filtro candidato (confirmar en `infra/envs/dev/functions.tf` y `functions/mock-payment-gateway/src/handler.ts`): la
-   función se llama `mock-payment-gateway` (Cloud Run functions → `resource.type="cloud_run_revision"
-   resource.labels.service_name="mock-payment-gateway"`); cada request deja una línea JSON con `jsonPayload.route`
-   (`"POST /payments"`), `jsonPayload.correlationId`, `jsonPayload.status`; ventana = [primer intento − 1 min, último
-   + 1 min].
-3. Espera la ingesta con reintentos acotados (p. ej. 6 × 10 s, sin `sleep` en `system-tests/`; el script vive en
-   `tools/`), cuenta líneas por `correlationId`.
+1. **No necesitas acceso a GCP ni a Cloud Logging.** Durante P2 (y en el ensayo de G2) Julián exporta el journal del
+   mock con `gcloud logging read` y te entrega el archivo **`quality/reports/p3/psp-journal.json`** (junto con el
+   `fr16-attempts.json` de esa corrida).
+2. Contenido del archivo: arreglo JSON de entradas de log (`--format=json` de gcloud) ya filtrado a
+   `resource.labels.service_name="mock-payment-gateway"` y `jsonPayload.route="POST /payments"`, ventana = [primer
+   intento − 1 min, último + 1 min]. Campos que cuentas por entrada: `jsonPayload.correlationId`, `jsonPayload.route`
+   (`"POST /payments"`), `jsonPayload.status` (503 con `fault=error`) y `timestamp` (orden y ventana). Fuente del formato:
+   `functions/mock-payment-gateway/src/handler.ts` (una línea por request).
+3. `node quality/p3/tools/psp-journal.mjs --journal quality/reports/p3/psp-journal.json --attempts
+   quality/reports/p3/fr16-attempts.json` solo lee archivos (sin `gcloud`) y cuenta las líneas `POST /payments` por
+   `correlationId`.
 4. **Oráculo**: existe k tal que los intentos ≥ k responden 503 y tienen **0** líneas; N observado = llamadas antes de
    abrir. N ≠ 5, o conteo por intentos en vez de llamadas → problema de requisito (§7.2).
 5. **Plan B** si el `correlationId` no se propaga de orders al mock (lo compruebas en G2): contar todas las líneas
@@ -46,8 +57,8 @@ el journal del ensayo. Si ocurre, David cambia el orden: `timeout` → `none` + 
 ## 3. Archivos a crear
 - `system-tests/tests/f3-circuit-breaker.api.spec.ts` (TC-F3-07): `api`, `buyer`, `qa.slot('MAIN')`,
   `api.expectProblem`, `testInfo.attach`.
-- `quality/p3/tools/psp-journal.mjs` (+ un log de ejemplo en `quality/p3/tools/fixtures/psp-journal-sample.json` para
-  probarlo sin gcloud; sin datos reales ni secretos).
+- `quality/p3/tools/psp-journal.mjs` (lee el archivo exportado; + un journal de ejemplo con el mismo formato en
+  `quality/p3/tools/fixtures/psp-journal-sample.json`; sin datos reales ni secretos).
 - `quality/p3/presentation/index.html` (un solo HTML, estilo de
   `git show origin/quality/p2:quality/p2/presentation/index.html`).
 
@@ -55,13 +66,13 @@ el journal del ensayo. Si ocurre, David cambia el orden: `timeout` → `none` + 
 - Título con el TC-ID; tags exactos; `// Oracle: FR-16 — …` por aserción; cero sleeps (`npm run lint:p3`); nunca leer
   bases ni logs de los **servicios** del SUT (el log del mock = sustituto externo, permitido solo para FR-16).
 - **DoD**: `lint:p3` verde; TC-F3-07 corre en el ensayo de P2 y deja `fr16-attempts.json`; `psp-journal.mjs` probado con
-  el log de ejemplo y luego con el real del ensayo; fila completa en la tabla de TC; PR a `quality/p3`.
+  el journal de ejemplo y luego con el exportado por Julián en el ensayo; fila completa en la tabla de TC; PR a `quality/p3`.
 
 ## 5. Dependencias y cómo NO bloquearte
 - Con `fault=none` TC-F3-07 sale **INCONCLUSIVE** (criterio de entrada `@psp`): correcto. Se verifica en el ensayo de P2
   (`rehearsal`) y en P2 oficial (`official`).
-- El script se escribe y prueba ya con el log de ejemplo; la lectura real necesita tu `gcloud` autenticado.
-- **Ventana congelada vie 13:30–15:00**: nadie corre `@psp`; tú corres el journal **después** de P2.
+- El script se escribe y prueba ya con el journal de ejemplo; el real te lo entrega Julián (exportado en P2).
+- **Ventana congelada vie 13:30–15:00**: nadie corre `@psp`; tú analizas el journal **después** de P2, con el archivo que te entrega Julián.
 
 **EXP-A (charter, 30 min, fuera de la ventana congelada, `dev-daniel`, comprador nuevo).** *Explorar sesión y
 navegación (login, recarga, atrás/adelante entre fila y compra, enlaces directos a `/events/:id/buy`, dos pestañas,
@@ -79,16 +90,16 @@ functions/mock-payment-gateway/src/handler.ts e infra/envs/dev/functions.tf (sol
 1) Implementa EXACTAMENTE TC-F3-07 de la guía §2 en tests/f3-circuit-breaker.api.spec.ts: M=8
    payment-intents con correlationId conocido, 503 PAYMENT_UNAVAILABLE en todos, orden PENDING, escribe
    quality/reports/p3/fr16-attempts.json y lo adjunta. El esperado sale del FR, nunca del código.
-2) Escribe quality/p3/tools/psp-journal.mjs según el procedimiento de la guía (gcloud logging read,
-   filtro por servicio y route "POST /payments", reintentos acotados de ingesta, conteo por
-   correlationId, oráculo, plan B --window, salida fr16-journal.json {verdict, observedN, note}).
-   Pruébalo SOLO con un log de ejemplo (tools/fixtures/psp-journal-sample.json, sin datos reales):
-   tú no corres gcloud; yo lo correré en mi máquina.
+2) Escribe quality/p3/tools/psp-journal.mjs según el procedimiento de la guía: lee --journal
+   (arreglo JSON de entradas de gcloud logging, ya exportado) y --attempts, filtra
+   jsonPayload.route "POST /payments", cuenta líneas por jsonPayload.correlationId, aplica el
+   oráculo, plan B --window y escribe fr16-journal.json {verdict, observedN, note}. No llama a
+   gcloud. Pruébalo con un journal de ejemplo (tools/fixtures/psp-journal-sample.json, sin datos reales).
 Límites: no toques producto ni .github/; no corras make, gcloud ni terraform; inglés en código y
 commits; Conventional Commits test(quality): …; cero sleeps en system-tests/.
 Verificación: npm run typecheck:p3, npm run lint:p3, P3_NS=dev-daniel npm run test:p3 -- --grep TC-F3-07
-(debe salir INCONCLUSIVE con fault=none: no lo "arregles"), node tools/psp-journal.mjs con el ejemplo.
-Push y PR a quality/p3 con revisor Juan Esteban. Resumen final: TC -> veredicto y salida del script.
+(debe salir INCONCLUSIVE con fault=none: no lo "arregles"), node quality/p3/tools/psp-journal.mjs con el ejemplo.
+Push y PR a quality/p3 (lo revisa Julián). Resumen final: TC -> veredicto y salida del script.
 ```
 Segundo prompt (presentación, jue noche): *"Crea `quality/p3/presentation/index.html`, un solo HTML con el estilo de
 `git show origin/quality/p2:quality/p2/presentation/index.html`; guion: riesgo → FR → diseño → entorno/datos → matriz →
@@ -125,6 +136,6 @@ silenciosa de la cantidad al refrescar; cambio de comprador con la página abier
 | Jue mañana | EXP-A (30 min); `psp-journal.mjs` + TC-F3-07 |
 | Jue tarde | Ensayo de P2 19:00: propagación del `correlationId` y riesgo HALF_OPEN |
 | Jue noche | Presentación v1 |
-| Vie mañana | §7.2; revisión cruzada |
-| Vie tarde | Journal de FR-16 tras P2 oficial; presentación final |
+| Vie mañana | §7.2 |
+| Vie tarde | Análisis del journal de FR-16 que exporta Julián en P2 oficial; presentación final |
 | Sáb | Presentan |

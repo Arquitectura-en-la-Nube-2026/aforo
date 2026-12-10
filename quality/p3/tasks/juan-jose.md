@@ -1,7 +1,18 @@
-# P3 — DT de F3, §6 Adecuación, §7.2, EXP-B y revisión cruzada · Juan José (presentador)
+# P3 — DT de F3, §6 Adecuación, §7.2 y EXP-B · Juan José (presentador)
 
-**Rama (si commiteas algo):** `quality/p3-juan-jose` (desde `origin/quality/p3`) · **Namespace propio:** `dev-juan-jose`
+**Rama:** `quality/p3-juan-jose` (desde `origin/quality/p3`) · **PR a:** `quality/p3` (revisa Julián) · **Namespace propio:** `dev-juan-jose`
 · **Convenciones:** [`../README.md`](../README.md)
+
+## 0. Flujo de trabajo, revisión y entorno
+- **Flujo (como en D2):** rama propia `quality/p3-juan-jose` (desde `origin/quality/p3`) → código + corridas locales →
+  PR a `quality/p3` → llenas **tus propias** subsecciones del informe (primero las filas de diseño; los veredictos y la
+  evidencia cuando exista la corrida oficial), marcadas «Para revisión de Julián».
+  Si no tienes código, tu PR lleva lo que commitees (p. ej. el registro de EXP-B); el borrador de §6 pasa a tus
+  subsecciones del informe.
+- **Revisión:** Julián revisa tu PR a `quality/p3` y tus cambios en el informe.
+- **Entorno:** es **a demanda**. Pide a Julián en el chat del equipo una ventana de pruebas (lo enciende ~20 min antes
+  y lo apaga después). Tu namespace es `dev-juan-jose`. Con el entorno apagado los tests salen **INCONCLUSIVE**: es lo
+  esperado, no un fallo. URLs: web `https://aforo-web-131072608617.southamerica-east1.run.app`, gateway `https://aforo-gateway-131072608617.southamerica-east1.run.app`.
 
 ## 1. Rol y por qué
 F3 Iniciar pago es la regla con más condiciones en conflicto (fault mode × estado de la orden × circuit breaker global;
@@ -42,16 +53,15 @@ falso. Si el journal del ensayo lo muestra, David usa el orden alternativo: `tim
 `@F3-recover` → `error` (TC-F3-07 primero, luego F3-04 y F3-20) → `none`.
 
 ## 3. Archivos
-- Revisión del PR de F3 de Cristian (`tests/f3-start-payment.{api,ui}.spec.ts`) **contra la DT**: comentarios en el PR,
-  sin cambiar código.
+- La DT de F3 (§2) es la entrada de Cristian: él la codifica y Julián revisa su PR. Tú no revisas PRs de otros.
 - Borrador de §6 en un archivo **local no commiteado** (p. ej. `~/p3-s6-draft.md`) a partir de
   `quality/reports/p3/traceability.md`.
 
 ## 4. Convenciones y Definition of Done
 - La DT y la tabla de TC del documento usan los mismos IDs y tags que el código (`@F3`, `@FR-xx`, `@psp`, `@F3-fault`,
   `@F3-timeout|error|recover`). F3-06 lleva **solo** `@FR-15`.
-- **DoD**: DT en §4 F3 con condiciones, acciones y justificación; PR de F3 revisado; §6 y §7.2 completos; revisión
-  cruzada firmada contra el checklist (abajo).
+- **DoD**: DT en §4 F3 con condiciones, acciones y justificación; §6 y §7.2 completos en tus subsecciones del informe,
+  marcadas para revisión de Julián; tus secciones cumplen el checklist de la entrega (abajo).
 
 ## 5. Dependencias y cómo NO bloquearte
 - §6 se redacta con la matriz de cualquier corrida (local o de Actions) y se actualiza con los números oficiales (vie
@@ -66,19 +76,15 @@ para §7.2. **No** son defectos: D-07 (pass no verificado), D-06 (login sin pass
 
 ## 6. Prompt para Claude Code
 ```text
-Repo aforo, rama origin/quality/p3 (solo lectura; no hagas commits).
+Repo aforo, rama quality/p3-juan-jose (créala desde origin/quality/p3; solo lectura del código).
 Lee quality/p3/README.md y quality/p3/tasks/juan-jose.md (DT de F3 en §2).
-1) Revisa el PR de F3 de Cristian (gh pr view / gh pr diff) contra la DT R1–R6: para cada TC
-   comprueba regla, tags (@F3-fault/@F3-timeout|error|recover, F3-06 solo @FR-15), entradas y que el
-   esperado salga del FR/contrato y no del código. Escribe los comentarios como review del PR
-   (gh pr review --comment), sin cambiar código.
-2) Redacta un borrador de §6 Adecuación en ~/p3-s6-draft.md (archivo local, NO lo commitees) a partir
+1) Redacta un borrador de §6 Adecuación en ~/p3-s6-draft.md (archivo local, NO lo commitees) a partir
    de quality/reports/p3/traceability.md: matriz FR -> nº de tests -> veredictos; FR sin verificar;
    profundidad por riesgo (F2/F4 alta vs F1/F3/F5 media, con nº de TC y técnicas); tabla de 4 filas
    parte no verificada · motivo · evidencia de otro nivel (D1/D2) · residual; "cobertura = extensión,
    no fuerza". En español.
 Límites: no toques producto, tests ni .github/; no corras make, gcloud, terraform ni los tests @psp.
-Resumen final: lista de comentarios del PR y ruta del borrador.
+Resumen final: ruta del borrador.
 ```
 
 ## 7. Secciones del documento a cargo
@@ -96,7 +102,7 @@ Cierre: "cobertura = extensión, no fuerza".
 **§7.2 (con Daniel)**: orden SOLD_OUT vs LIMIT; tolerancia de expiración; "5 fallos" llamadas vs intentos; "Decline no
 notifica" vs webhook DECLINED; "un solo `OrderPaid`"; la home no pagina; reducción silenciosa de la cantidad al
 refrescar; cambio de comprador con la página abierta; + EXP-A/EXP-B.
-**Revisión cruzada** del documento contra este checklist:
+**Checklist de la entrega** (autoverificación de **tus** secciones; no revisas el trabajo de otros):
 
 | Requisito de la entrega | Qué lo satisface | Riesgo de hacerlo mal |
 |---|---|---|
@@ -121,8 +127,8 @@ refrescar; cambio de comprador con la página abierta; + EXP-A/EXP-B.
 | Mié tarde | DT de F3 (esta guía) con Cristian |
 | Mié noche | Charters |
 | Jue mañana | EXP-B (30 min) |
-| Jue tarde | Revisión del PR de F3; §6 parcial; ensayo de P2 19:00 (riesgo HALF_OPEN) |
+| Jue tarde | §6 parcial; ensayo de P2 19:00 (riesgo HALF_OPEN) |
 | Jue noche | Presentación v1 con Daniel |
-| Vie mañana | §7.2; revisión cruzada |
+| Vie mañana | §7.2 |
 | Vie tarde | P2 oficial (presente); §6 con números oficiales antes de las 18:00 |
 | Sáb | Presentan |

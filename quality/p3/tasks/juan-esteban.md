@@ -1,12 +1,20 @@
-# P3 — Page Objects, workflow, SC-1 y SC-2 (backup del harness) · Juan Esteban
+# P3 — Page Objects, workflow, SC-1 y SC-2 · Juan Esteban
 
-**Rama:** `quality/p3-juan-esteban` (desde `origin/quality/p3`) · **PR a:** `quality/p3`, revisor David ·
+**Rama:** `quality/p3-juan-esteban` (desde `origin/quality/p3`) · **PR a:** `quality/p3` (revisa Julián) ·
 **Namespace propio:** `dev-juan-esteban` · **Convenciones:** [`../README.md`](../README.md)
+
+## 0. Flujo de trabajo, revisión y entorno
+- **Flujo (como en D2):** rama propia `quality/p3-juan-esteban` (desde `origin/quality/p3`) → código + corridas locales →
+  PR a `quality/p3` → llenas **tus propias** subsecciones del informe (primero las filas de diseño; los veredictos y la
+  evidencia cuando exista la corrida oficial), marcadas «Para revisión de Julián».
+- **Revisión:** Julián revisa tu PR a `quality/p3` y tus cambios en el informe.
+- **Entorno:** es **a demanda**. Pide a Julián en el chat del equipo una ventana de pruebas (lo enciende ~20 min antes
+  y lo apaga después). Tu namespace es `dev-juan-esteban`. Con el entorno apagado los tests salen **INCONCLUSIVE**: es lo
+  esperado, no un fallo. URLs: web `https://aforo-web-131072608617.southamerica-east1.run.app`, gateway `https://aforo-gateway-131072608617.southamerica-east1.run.app`.
 
 ## 1. Rol y por qué
 La UI es el único punto de entrada de los escenarios encadenados (requisito mínimo de la entrega) y la corrida oficial
-se dispara por GitHub Actions: sin Page Objects ni workflow no hay evidencia. Además eres **backup del harness**:
-revisas cada PR de harness y puedes operar P0, P1 y P3 si David no está. `payOrder()` ya existe (lo entregó David).
+se dispara por GitHub Actions: sin Page Objects ni workflow no hay evidencia. `payOrder()` ya existe (lo entregó David).
 
 ## 2. FR y TC propios
 | FR | Texto (resumen) | Fuente |
@@ -81,7 +89,7 @@ Riesgo: la fase del refresco; se mitiga con `waitForResponse` + aserción de la 
   `// Known defect: …`; nunca leer bases ni logs de los servicios.
 - **DoD**: `lint:p3` y `typecheck:p3` verdes; **dos pasadas seguidas** en Actions sobre tu namespace (hasta que exista
   el workflow, dos locales seguidas valen como ensayo); fila completa en la tabla de TC del documento; párrafo de
-  derivación para §4.4; PR a `quality/p3` con revisor (David).
+  derivación para §4.4; PR a `quality/p3` (revisa Julián).
 
 ## 5. Dependencias y cómo NO bloquearte
 - Los tests de SC se escriben **ya** contra los stubs; `requirePages(...)` los deja **NOT RUN** hasta que el PO esté
@@ -109,7 +117,7 @@ El esperado sale del FR/contrato, nunca del código del producto.
 Límites: no toques producto (services/, apps/, functions/, infra/); no corras make, gcloud ni
 terraform; inglés en código y commits; Conventional Commits (test(quality): … / ci(quality): …).
 Verificación: npm run typecheck:p3, npm run lint:p3, P3_NS=dev-juan-esteban npm run test:p3 -- --grep @SC.
-Reporta INCONCLUSIVE / NOT RUN tal cual, sin "arreglarlos". Push y PR a quality/p3 con revisor David.
+Reporta INCONCLUSIVE / NOT RUN tal cual, sin "arreglarlos". Push y PR a quality/p3 (lo revisa Julián).
 Resumen final: tabla TC -> veredicto y estado de cada PO (implemented sí/no).
 ```
 
@@ -130,4 +138,4 @@ Resumen final: tabla TC -> veredicto y estado de cada PO (implemented sí/no).
 | Jue tarde | SC-1 → **G2 20:00** (SC-1 PAID en Actions) |
 | Jue noche | SC-2 |
 | Vie mañana | Estabilizar los SC (dos pasadas seguidas) |
-| Vie tarde | Evidencia de la corrida oficial; puede operar P0/P1/P3 |
+| Vie tarde | Veredictos y evidencia de la corrida oficial en tus subsecciones |
