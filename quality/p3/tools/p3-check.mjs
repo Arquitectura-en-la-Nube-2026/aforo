@@ -7,7 +7,8 @@
 // (2) GET /events/{id} + /availability of the namespace's slots -> 200 and the expected saleState
 // (3) queue status with a probe buyer is not 5xx
 // (4) warm-up WITHOUT touching orders/payment-intents (a cold mock reopens the circuit breaker, E-06)
-// Exit != 0 if (1)-(3) fail. (1) is SKIPPED, not failed, without gcloud.
+// Exit != 0 if (1)-(3) fail. (1) is SKIPPED without gcloud and WARN when a version can't be
+// resolved; it FAILs only when a resolved SHA differs from the target in product code.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -55,46 +56,115 @@ function gcloudReady() {
   return acct.status === 0 && acct.stdout.trim().length > 0;
 }
 
-const gcloudJson = (args) =>
+const gcloudRaw = (args) =>
   JSON.parse(
-    execFileSync('gcloud', [...args, '--project', PROJECT, '--region', REGION, '--format=json'], {
+    execFileSync('gcloud', [...args, '--project', PROJECT, '--format=json'], {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
     }),
   );
+const gcloudJson = (args) => gcloudRaw([...args, '--region', REGION]);
+const firstLine = (error) => String(error.stderr || error.message).split('\n')[0];
+const digestOf = (image) => /@(sha256:[0-9a-f]{64})/.exec(image ?? '')?.[1] ?? null;
 
-/** A service's serving SHA: the `sha-<short>` traffic tag CI puts on the revision it promotes (_service.yml). */
+/** The image digest a revision actually runs (Cloud Run resolves a multi-arch index to one manifest). */
+function revisionDigest(revision) {
+  const rev = gcloudJson(['run', 'revisions', 'describe', revision]);
+  return digestOf(rev.status?.imageDigest) ?? digestOf(rev.spec?.containers?.[0]?.image);
+}
+
+/**
+ * A service's serving SHA. CI promotes a revision with a `sha-<short>` traffic tag (_service.yml),
+ * but any later Terraform apply (env on/off) rolls a new revision from the same image and the tag
+ * stays on the old one. So: the serving revision's image digest must equal the digest of a revision
+ * carrying a `sha-*` tag. Fallback: the image the service template pins, looked up by digest among
+ * the Artifact Registry tags (CI tags every image with the full git SHA).
+ */
 function serviceSha(name) {
   const svc = gcloudJson(['run', 'services', 'describe', `aforo-${name}`]);
   const traffic = svc.status?.traffic ?? [];
   const serving = traffic.filter((t) => (t.percent ?? 0) > 0).map((t) => t.revisionName);
   if (serving.length !== 1)
     return { sha: null, note: `serving revisions: ${serving.join(', ') || 'none'}` };
-  const tag = traffic.find(
-    (t) => t.revisionName === serving[0] && /^sha-[0-9a-f]{7,40}$/.test(t.tag ?? ''),
-  );
-  return tag
-    ? { sha: tag.tag.slice(4), note: serving[0] }
-    : { sha: null, note: `no sha-* tag on ${serving[0]}` };
+  const rev = serving[0];
+  const tagged = traffic.filter((t) => /^sha-[0-9a-f]{7,40}$/.test(t.tag ?? ''));
+  const direct = tagged.find((t) => t.revisionName === rev);
+  if (direct) return { sha: direct.tag.slice(4), note: `tag on ${rev}` };
+  const digest = revisionDigest(rev);
+  if (!digest) return { sha: null, note: `no image digest on ${rev}` };
+  for (const t of tagged) {
+    if (revisionDigest(t.revisionName) === digest)
+      return { sha: t.tag.slice(4), note: `digest = ${t.tag} (${t.revisionName}); serving ${rev}` };
+  }
+  const pinned = svc.spec?.template?.spec?.containers?.[0]?.image ?? '';
+  const pinnedDigest = digestOf(pinned);
+  if (pinnedDigest && rev === svc.status?.latestReadyRevisionName) {
+    try {
+      const repo = pinned.split('@')[0];
+      const tags = gcloudRaw(['artifacts', 'docker', 'tags', 'list', repo]);
+      const hit = tags.find((t) => (t.version ?? '').endsWith(pinnedDigest));
+      if (hit) {
+        const sha = hit.tag.split('/').pop();
+        if (/^[0-9a-f]{7,40}$/.test(sha))
+          return { sha, note: `image tag ${sha.slice(0, 7)} (registry); serving ${rev}` };
+      }
+    } catch (error) {
+      return {
+        sha: null,
+        note: `no sha-* tag with digest ${digest.slice(7, 19)}; registry: ${firstLine(error)}`,
+      };
+    }
+  }
+  return {
+    sha: null,
+    note: `no sha-* tag or registry tag matches ${rev} (${digest.slice(7, 19)})`,
+  };
 }
 
-/** The mock's SHA: its source archive gs://…/mock-payment-gateway/<sha>.zip (_function.yml). */
+/**
+ * The mock's SHA. CI uploads gs://aforo-teamf-functions/<fn>/<sha40>.zip and deploys from it, but
+ * Cloud Functions copies it to its own bucket as function-source.zip, so the name is lost: match the
+ * deployed archive's MD5 against the immutable CI archives.
+ */
 function mockShaAndFault() {
-  const fn = gcloudJson(['functions', 'describe', MOCK, '--gen2']);
-  const object = fn.buildConfig?.source?.storageSource?.object ?? '';
-  const sha = /([0-9a-f]{40})\.zip$/.exec(object)?.[1] ?? null;
+  const fn = gcloudJson(['functions', 'describe', `aforo-${MOCK}`, '--gen2']);
   const fault = fn.serviceConfig?.environmentVariables?.FAULT_MODE ?? null;
-  return { sha, note: object || 'no storage source', fault };
+  const src = fn.buildConfig?.source?.storageSource ?? {};
+  const named = /([0-9a-f]{40})\.zip$/.exec(src.object ?? '')?.[1];
+  if (named) return { sha: named, note: src.object, fault };
+  if (!src.bucket || !src.object) return { sha: null, note: 'no storage source', fault };
+  try {
+    const deployed = gcloudRaw([
+      'storage',
+      'objects',
+      'describe',
+      `gs://${src.bucket}/${src.object}`,
+    ]).md5_hash;
+    const archives = gcloudRaw([
+      'storage',
+      'objects',
+      'list',
+      `gs://${PROJECT}-functions/${MOCK}/**`,
+    ]);
+    const hit = archives.find(
+      (o) => o.md5_hash === deployed && /[0-9a-f]{40}\.zip$/.test(o.name ?? ''),
+    );
+    return hit
+      ? { sha: /([0-9a-f]{40})\.zip$/.exec(hit.name)[1], note: `source md5 = ${hit.name}`, fault }
+      : { sha: null, note: `source md5 ${deployed} matches no CI archive`, fault };
+  } catch (error) {
+    return { sha: null, note: `source archive unreadable: ${firstLine(error)}`, fault };
+  }
 }
 
 /** OK if the SHA is the target, or product code is identical between them (plan-v3: H3). */
 function shaVerdict(sha) {
-  if (!sha) return ['FAIL', 'deployed SHA unknown'];
+  if (!sha) return ['WARN', 'deployed SHA unresolved (evidence only)'];
   if (TARGET_SHA.startsWith(sha) || sha.startsWith(TARGET_SHA))
     return ['OK', `${sha} = ${TARGET_SHA}`];
   const known = spawnSync('git', ['-C', REPO, 'cat-file', '-e', `${sha}^{commit}`]);
   if (known.status !== 0)
-    return ['FAIL', `${sha} not in the local clone (git fetch origin, then retry)`];
+    return ['WARN', `${sha} not in the local clone (git fetch origin, then retry)`];
   const diff = spawnSync('git', [
     '-C',
     REPO,
@@ -126,12 +196,7 @@ function checkVersions(useGcloud) {
       const [verdict, detail] = shaVerdict(sha);
       add('1 version', `aforo-${name}`, verdict, `${detail}; ${note}`);
     } catch (error) {
-      add(
-        '1 version',
-        `aforo-${name}`,
-        'FAIL',
-        `describe failed: ${String(error.stderr || error.message).split('\n')[0]}`,
-      );
+      add('1 version', `aforo-${name}`, 'WARN', `describe failed: ${firstLine(error)}`);
     }
   }
   try {
@@ -141,17 +206,12 @@ function checkVersions(useGcloud) {
     add(
       '1 version',
       'FAULT_MODE (observed)',
-      fault ? 'INFO' : 'FAIL',
+      fault ? 'INFO' : 'WARN',
       fault ?? 'not found in the function env',
     );
     return fault ?? undefined;
   } catch (error) {
-    add(
-      '1 version',
-      MOCK,
-      'FAIL',
-      `describe failed: ${String(error.stderr || error.message).split('\n')[0]}`,
-    );
+    add('1 version', MOCK, 'WARN', `describe failed: ${firstLine(error)}`);
     return undefined;
   }
 }

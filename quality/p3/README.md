@@ -14,7 +14,7 @@ Member guides: `tasks/`.
 | `system-tests/fixtures.ts` | `systemAvailable` (entry criterion, auto), `qa`, `api`, `buyer`, `twoBuyers` — import `test`/`expect` from here |
 | `system-tests/requirements.ts` | FR-01..FR-24 (text, source, feature, [A]), `FEATURES`, `ALLOWED_TAGS` |
 | `system-tests/reporters/traceability.ts` | FR → tests → verdicts matrix + tag linter |
-| `system-tests/pages/` | Page Objects (`LoginPage`, `CatalogPage` real; the rest typed stubs, owner Juan Esteban) |
+| `system-tests/pages/` | Page Objects, all implemented (owner Julián, harness owner); new methods are requested from him |
 | `system-tests/helpers/` | `payOrder()` (API only), `signWebhook()` / `requireWebhookSecret()` |
 | `system-tests/support/` | `env.ts` (variables), `limits.ts` (wait bounds), `waits.ts` (`expectStays`), `types.ts` |
 | `system-tests/tests/` | `f<n>-<topic>.<api\|ui>.spec.ts`, `sc<n>-<topic>.ui.spec.ts`, `smoke.spec.ts` |
@@ -32,11 +32,12 @@ Member guides: `tasks/`.
 | `P3_RUN_ID` | `Date.now().toString(36)` | part of unique buyer emails (CI: the run id) |
 | `P3_FAULT` | `none` | fault mode **declared** for the run |
 | `P3_FAULT_OBSERVED` | *(empty)* | fault mode **observed** (written by `p3-check` / the workflow with gcloud); wins when present |
+| `P3_FAULT_RECOVERED_FROM` | *(empty)* | `error` or `timeout`: fault injected and switched off before this run (P2 recovery step, set by the operator in `run.json`). Unset or current mode ≠ `none` → every `@F3-recover` test is **INCONCLUSIVE** |
 | `P3_WEBHOOK_SECRET` | *(empty)* | FR-20b/c only. Unset → **NOT RUN (precondition)**. Never commit it |
 | `TZ` | forced to `America/Bogota` | determinism |
 
 For the workflow (`run.json` is Juan Esteban's): `ns` → `P3_NS`, `grep` → `--grep`/`--grep-invert`,
-`fault` → `P3_FAULT`, `slow: true` → a parallel job with `--project=slow`. Each job writes a blob to
+`fault` → `P3_FAULT`, `faultRecoveredFrom` → `P3_FAULT_RECOVERED_FROM` (pass it through as env like the other fields), `slow: true` → a parallel job with `--project=slow`. Each job writes a blob to
 `quality/reports/p3/blob`; give them distinct names (`PLAYWRIGHT_BLOB_OUTPUT_NAME=report-<project>.zip`)
 and merge with `npx playwright merge-reports --reporter=html,./quality/p3/system-tests/reporters/traceability.ts <dir>`
 (verified locally with the traceability reporter).
@@ -49,7 +50,8 @@ CLOSED. Ids are computed from the namespace, never searched. Oracles are **relat
 availability before acting); every test gets a unique buyer (`tc-<tc-id>-<run>-<rand>@qa.aforo`).
 Namespace **`base`** is a fallback for rehearsals: MAIN = Concierto (`General` → Platea), CLOSED =
 Festival; TTL30, SCHED and B1..B3 are INCONCLUSIVE there. **Never pay orders in `base`**: a
-confirmed reservation consumes the product seed's capacity for good.
+confirmed reservation consumes the product seed's capacity for good (`qa.slot(name, { payable: true })`
+enforces it).
 
 ## Conventions (the reporter enforces the first four)
 
@@ -63,12 +65,23 @@ confirmed reservation consumes the product seed's capacity for good.
   web-first assertions, bounded by `support/limits.ts`. `waitForTimeout`, `setTimeout`, `sleep(` and
   `page.clock` are rejected by `tools/no-sleep-guard.sh` (`page.clock` would desync UI and server, FR-05).
 - Tests never hold selectors: UI text comes from `apps/web/src/lib/i18n/es.ts` through the Page Objects.
-  A missing PO method throws "not implemented yet"; add it and tell Juan Esteban.
+  A missing PO method is added as a stub (signature + `notImplemented`, which throws "not implemented
+  yet") and requested from Julián, who implements it.
+- Page Object behaviour worth knowing: `BuyPage.reserve()` resolves on the pay screen and **rejects**
+  when the screen shows an error panel (read it with `BuyPage.error()`, e.g.
+  `await expect(buy.reserve()).rejects.toThrow()`); `OrderPage.requestPayment()` only starts the
+  attempt (waits for the `payment-intents` answer), `pay()` also waits for the mock's checkout;
+  `OrderPage.status()` reads the badge now (for `expectStays`), `waitForStatus()` polls it and reloads
+  when the page stopped polling (non-pending status).
 - `test.fail()` only for a confirmed defect, with a `// Known defect: …` comment (verdict XFAIL; if it
   passes the reporter counts a FAIL).
 - **INCONCLUSIVE** = the system was not available (entry criterion: API, namespace slot, queue, web,
   fault mode). **NOT RUN (precondition)** = an input of the harness is missing (`P3_NS`, webhook
   secret, an unimplemented Page Object). Neither is a FAIL.
+- Every test that pays (every `@psp` test, or any test that calls `payOrder` or completes a checkout)
+  takes its slot with `qa.slot(name, { payable: true })`. In namespace `base` a payable slot is NOT RUN
+  (precondition): `payments are not allowed in the base namespace (RUNBOOK rule)`. The default
+  (`payable: false`) changes nothing.
 
 ## How to run (members, against dev)
 

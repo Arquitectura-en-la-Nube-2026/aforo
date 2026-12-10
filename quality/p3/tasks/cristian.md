@@ -80,6 +80,13 @@ nueva. Slot TTL30/Mesa (TTL 30 s, cap 10, max 4).
 Tags de feature: `@F1`/`@F3`/`@F5` + `@api`/`@ui`. Todo `@psp` exige el fault mode de sus tags (`@F3-timeout` →
 timeout, `@F3-error` → error, el resto → none); si no coincide, INCONCLUSIVE.
 
+**TC-F3-06 (`@F3-recover`) es distinto:** solo es evidencia si la corrida **inyectó una falla y se recuperó** (fault
+mode `error`/`timeout` declarado u observado y luego `none`, según `P3_FAULT` / `P3_FAULT_OBSERVED`). Con
+`P3_FAULT=none` a secas el harness hoy lo **corre y pasa en vacío** (un solo 201): eso no prueba la recuperación. Lo
+correcto es que quede INCONCLUSIVE por el mecanismo de precondición del harness (fixture `systemAvailable`), **no** con un
+`test.skip` propio en el spec. El harness ya lo hace: sin `P3_FAULT_RECOVERED_FROM=error|timeout` (y fault mode actual
+`none`), todo `@F3-recover` sale INCONCLUSIVE. En corridas locales igual puedes excluirlo con `--grep-invert @F3-fault`.
+
 ## 3. Archivos a crear
 | Archivo | TC | Usa |
 |---|---|---|
@@ -96,14 +103,17 @@ timeout, `@F3-error` → error, el resto → none); si no coincide, INCONCLUSIVE
   (solo `expect.poll`, `toPass`, `waitForResponse`, `waitForURL`; `npm run lint:p3` lo vigila); un
   `// Oracle: FR-xx — …` por aserción; defecto confirmado = `test.fail()` con `// Known defect: …`; nunca leer bases ni
   logs de los servicios.
+- Todo test `@psp` o que pague (`payOrder`, completar un checkout) pide su slot con `qa.slot(name, { payable: true })`:
+  en `base` sale NOT RUN (precondition) y nunca paga.
 - **DoD**: `lint:p3` verde; **dos pasadas seguidas** en Actions sobre `dev-cristian` (hasta que exista el workflow, dos
   locales seguidas); fila completa en la tabla de TC del documento; párrafo de derivación para §4; PR a `quality/p3`.
 
 ## 5. Dependencias y cómo NO bloquearte
-- **F3-04/05/06/20 se escriben ya** y quedan INCONCLUSIVE con `fault=none`; se verifican en el **ensayo de P2 del jue
+- **F3-04/05/06/20 se escriben ya** y quedan INCONCLUSIVE con `fault=none` (F3-06: ver la nota de §2; local:
+  `--grep-invert @F3-fault`); se verifican en el **ensayo de P2 del jue
   19:00** (namespace `rehearsal`, lo opera David).
-- UI (F1-22, F3-20, F5-20) contra los stubs de PO: NOT RUN hasta G1. Si falta un método, agrégalo al stub (firma +
-  `notImplemented`) y avisa a Juan Esteban.
+- UI (F1-22, F3-20, F5-20): los Page Objects ya están implementados (Julián, dueño del harness). Si falta un método,
+  agrégalo al stub (firma + `notImplemented`) y pídeselo a Julián.
 - INCONCLUSIVE ≠ fallo. Sin `dev-cristian` sembrado: F1-01/03 se ensayan con `P3_NS=base` (MAIN = Concierto, CLOSED =
   Festival; TTL30/SCHED no existen ahí → INCONCLUSIVE; **nunca pagar** en `base`).
 - Correr: `P3_NS=dev-cristian npm run test:p3 -- --grep @F1` (F1-22: `--project=slow`, ~11 min); reporte en
@@ -119,6 +129,8 @@ Implementa EXACTAMENTE los TC de las tablas §2 de la guía (F1-01..05, F1-22, F
 F5-01..03, F5-20) en los archivos de §3, con los tags indicados. TC-F1-21 ya existe: es el ejemplar UI.
 El esperado sale del FR/contrato, nunca del código del producto.
 F3-04/05/06/20 se escriben ya; con fault=none quedan INCONCLUSIVE: no los cambies para que pasen.
+F3-06 solo cuenta tras una falla inyectada y recuperada (P3_FAULT / P3_FAULT_OBSERVED); sin eso debe salir
+INCONCLUSIVE por la precondición del harness, nunca con un skip propio. En local: --grep-invert @F3-fault.
 F1-22 espera el countdown real (prohibido page.clock y cualquier sleep).
 Límites: no toques producto ni .github/; no corras make, gcloud ni terraform; inglés en código y
 commits; Conventional Commits test(quality): …

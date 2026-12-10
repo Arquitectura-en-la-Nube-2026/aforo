@@ -207,9 +207,17 @@ export interface Slot {
   event: EventDto;
 }
 
+export interface SlotOptions {
+  /**
+   * The test pays (any `@psp` test or one that calls `payOrder`). A payable slot is never used in
+   * namespace `base`: the test is NOT RUN (precondition). Default false.
+   */
+  payable?: boolean;
+}
+
 export interface Qa {
   ns: string;
-  slot(name: SlotName): Promise<Slot>;
+  slot(name: SlotName, options?: SlotOptions): Promise<Slot>;
 }
 
 type SlotCheck = { ok: true; event: EventDto } | { ok: false; cause: string };
@@ -322,7 +330,10 @@ function makeProbe(request: APIRequestContext): Probe {
   return probe;
 }
 
-/** Fault mode a @psp test needs: @F3-timeout|error -> that mode, @F3-recover and the rest -> none. */
+/**
+ * Fault mode a @psp test needs: @F3-timeout|error -> that mode, @F3-recover and the rest -> none.
+ * @F3-recover also needs P3_FAULT_RECOVERED_FROM (checked in systemAvailable).
+ */
 export function requiredFault(tags: readonly string[]): FaultMode {
   if (tags.includes('@F3-timeout')) return 'timeout';
   if (tags.includes('@F3-error')) return 'error';
@@ -365,6 +376,21 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     async ({ probe }, use, testInfo) => {
       const tags = testInfo.tags;
       const inconclusive = (cause: string) => testInfo.skip(true, `INCONCLUSIVE: ${cause}`);
+      const actual = ENV.faultObserved ?? ENV.faultDeclared;
+      // A recovery test is evidence only after an injected fault was switched off (P2 recovery step).
+      // Checked first: it needs no network.
+      if (tags.includes('@F3-recover')) {
+        if (!ENV.faultRecoveredFrom)
+          inconclusive('no injected fault before recovery (P3_FAULT_RECOVERED_FROM unset)');
+        if (actual !== 'none')
+          inconclusive(
+            `fault mode is ${actual}, recovery needs none after ${ENV.faultRecoveredFrom}`,
+          );
+        testInfo.annotations.push({
+          type: 'fault-recovered-from',
+          description: ENV.faultRecoveredFrom!,
+        });
+      }
       const apiDown = await probe.api();
       if (apiDown) inconclusive(apiDown);
       const main = await probe.main();
@@ -379,7 +405,6 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
       }
       if (tags.includes('@psp')) {
         const required = requiredFault(tags);
-        const actual = ENV.faultObserved ?? ENV.faultDeclared;
         if (!ENV.faultObserved)
           testInfo.annotations.push({
             type: 'fault-mode',
@@ -414,8 +439,14 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
         if (!ns) testInfo.skip(true, 'NOT RUN (precondition): P3_NS not set');
         return ns!;
       },
-      async slot(name) {
+      async slot(name, { payable = false } = {}) {
         if (!ns) testInfo.skip(true, 'NOT RUN (precondition): P3_NS not set');
+        // RUNBOOK rule: never pay orders in the product seed. Checked before the probe (no network).
+        if (payable && ns === BASE_NAMESPACE)
+          testInfo.skip(
+            true,
+            'NOT RUN (precondition): payments are not allowed in the base namespace (RUNBOOK rule)',
+          );
         const ids = slotIds(ns!, name);
         const check = await probe.slot(ns!, name);
         if (!ids || !check.ok) {

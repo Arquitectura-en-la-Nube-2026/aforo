@@ -1,5 +1,5 @@
 // Environment contract of the P3 harness (documented in quality/p3/README.md). The CI workflow maps
-// run.json {ns, grep, fault, slow} onto these variables; locally, members export them by hand.
+// run.json {ns, grep, fault, faultRecoveredFrom, slow} onto these variables; locally, members export them by hand.
 export type FaultMode = 'none' | 'error' | 'timeout';
 
 const DEFAULT_BASE_URL = 'https://aforo-web-131072608617.southamerica-east1.run.app';
@@ -10,6 +10,13 @@ const fault = (value: string | undefined): FaultMode | undefined => {
   if (!value) return undefined;
   if (value === 'none' || value === 'error' || value === 'timeout') return value;
   throw new Error(`Invalid fault mode "${value}" (expected none|error|timeout)`);
+};
+
+/** Fault injected before a recovery run: only error|timeout are meaningful; empty means none. */
+const recoveredFrom = (value: string | undefined): Exclude<FaultMode, 'none'> | undefined => {
+  if (!value) return undefined;
+  if (value === 'error' || value === 'timeout') return value;
+  throw new Error(`Invalid P3_FAULT_RECOVERED_FROM "${value}" (expected error|timeout or empty)`);
 };
 
 export const ENV = {
@@ -25,6 +32,11 @@ export const ENV = {
   faultDeclared: fault(process.env.P3_FAULT) ?? 'none',
   /** Fault mode observed with gcloud (p3-check / workflow). When present it wins over the declared one. */
   faultObserved: fault(process.env.P3_FAULT_OBSERVED),
+  /**
+   * Fault injected (and then switched off) before this run (run.json -> P3_FAULT_RECOVERED_FROM).
+   * Set by the operator for the P2 recovery step; unset -> every @F3-recover test is INCONCLUSIVE.
+   */
+  faultRecoveredFrom: recoveredFrom(process.env.P3_FAULT_RECOVERED_FROM),
   /** HMAC secret of the payment webhook; only FR-20b/c need it. Never committed. */
   webhookSecret: process.env.P3_WEBHOOK_SECRET || undefined,
 } as const;
