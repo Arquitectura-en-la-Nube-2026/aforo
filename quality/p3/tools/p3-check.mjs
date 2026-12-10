@@ -22,7 +22,7 @@ const REGION = process.env.REGION || 'southamerica-east1';
 const API = (
   process.env.API_BASE_URL || 'https://aforo-gateway-131072608617.southamerica-east1.run.app'
 ).replace(/\/+$/, '');
-const TARGET_SHA = process.env.P3_TARGET_SHA || '6ed614e';
+const TARGET_SHA = process.env.P3_TARGET_SHA || '35b7cbb';
 const PRODUCT_PATHS = ['services/*/src', 'apps/web/src', 'functions/*/src', 'packages/common/src'];
 const SERVICES = ['gateway', 'catalog', 'queue', 'orders', 'inventory', 'web'];
 const MOCK = 'mock-payment-gateway';
