@@ -1,14 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import type { APIResponse } from '@playwright/test';
-import { BASE_NAMESPACE } from '../../shared/qa-ids.mjs';
 import { expect, test, type Api, type Buyer, type RequestOptions } from '../fixtures';
 import { payOrder } from '../helpers/pay-order';
-import {
-  expiryMaxMs,
-  POLL_INTERVALS,
-  RECOVER_MAX_MS,
-  RECOVER_RETRY_MS,
-} from '../support/limits';
+import { expiryMaxMs, POLL_INTERVALS, RECOVER_MAX_MS, RECOVER_RETRY_MS } from '../support/limits';
 import type { OrderCreatedDto, PaymentIntentDto } from '../support/types';
 
 // F3 Start payment, API. Owner: Cristian. Design: Juan José's decision table (fault mode of the
@@ -59,7 +53,7 @@ test(
   'TC-F3-01 paying a PENDING_PAYMENT order reaches a checkout that shows totalCents',
   { tag: ['@F3', '@FR-14', '@api', '@psp'] },
   async ({ api, buyer, qa }) => {
-    const main = await qa.slot('MAIN');
+    const main = await qa.slot('MAIN', { payable: true });
     const order = await createOrder(api, buyer, main.eventId, main.sectors.General, 2);
 
     const res = await startPayment(api, buyer, order.orderId);
@@ -80,6 +74,9 @@ test(
   'TC-F3-02 paying an EXPIRED order is rejected with RESERVATION_EXPIRED',
   { tag: ['@F3', '@FR-17', '@api'] },
   async ({ api, buyer, qa }) => {
+    // Up to 90 s of expiry plus the entry probes of a cold environment do not fit safely in the
+    // default 120 s: test.slow() triples the limit of this test.
+    test.slow();
     const ttl30 = await qa.slot('TTL30');
     const order = await createOrder(api, buyer, ttl30.eventId, ttl30.sectors.Mesa, 1);
     // Precondition (not an oracle; FR-23 is verified in F5): the order is EXPIRED.
@@ -103,13 +100,7 @@ test(
   'TC-F3-03 paying a PAID order is rejected with 409',
   { tag: ['@F3', '@FR-17', '@api', '@psp'] },
   async ({ api, buyer, qa }, testInfo) => {
-    // quality/p3/README.md "Namespaces and data": orders are never paid in `base`, where a
-    // confirmed reservation takes a seat of the product seed for good.
-    testInfo.skip(
-      qa.ns === BASE_NAMESPACE,
-      'INCONCLUSIVE: namespace base has no slot whose orders may be paid',
-    );
-    const main = await qa.slot('MAIN');
+    const main = await qa.slot('MAIN', { payable: true });
     const order = await createOrder(api, buyer, main.eventId, main.sectors.General, 1);
     // Precondition (not an oracle; FR-18 is verified in F4): the order is PAID.
     await payOrder(api, buyer, order.orderId);
@@ -119,9 +110,11 @@ test(
     // Oracle: FR-17 (R5) — orders.yaml:94-97: an order that is no longer PENDING_PAYMENT answers 409.
     // The decision table fixes only the status for PAID; the code is recorded as evidence.
     expect(res.status()).toBe(409);
+    // Recorded, never asserted. A 409 without a JSON body is recorded as such instead of failing here.
+    const body = (await res.json().catch(() => null)) as { code?: string } | null;
     testInfo.annotations.push({
       type: 'note',
-      description: `409 code for a PAID order: ${((await res.json()) as { code?: string }).code}`,
+      description: `409 code for a PAID order: ${body?.code ?? 'no JSON body'}`,
     });
   },
 );
@@ -135,7 +128,7 @@ for (const [tcId, mode] of [
     `${tcId} with the PSP in ${mode} mode paying answers 503 and the order stays PENDING_PAYMENT`,
     { tag: ['@F3', '@FR-15', '@api', '@psp', '@F3-fault', `@F3-${mode}`] },
     async ({ api, buyer, qa }) => {
-      const main = await qa.slot('MAIN');
+      const main = await qa.slot('MAIN', { payable: true });
       const order = await createOrder(api, buyer, main.eventId, main.sectors.General, 1);
       const correlationId = randomUUID();
 
@@ -158,7 +151,7 @@ test(
   'TC-F3-06 once the PSP recovers a new attempt reaches the checkout',
   { tag: ['@F3', '@FR-15', '@api', '@psp', '@F3-fault', '@F3-recover'] },
   async ({ api, buyer, qa }, testInfo) => {
-    const main = await qa.slot('MAIN');
+    const main = await qa.slot('MAIN', { payable: true });
     const order = await createOrder(api, buyer, main.eventId, main.sectors.General, 1);
     const started = Date.now();
     const statuses: number[] = [];
@@ -173,8 +166,8 @@ test(
       intent = (await res.json()) as PaymentIntentDto;
     }).toPass({ intervals: [RECOVER_RETRY_MS], timeout: RECOVER_MAX_MS });
     // Recorded, never asserted: how long the recovery took and what each attempt answered. The
-    // test cannot see by itself that the PSP failed before (that is the order of the phases,
-    // RUNBOOK P2); a 503 in this list shows the recovery was observed, a lone 201 that it was not.
+    // harness runs this test only after an injected fault (P3_FAULT_RECOVERED_FROM); a 503 in this
+    // list shows the breaker was still closing, a lone 201 that it had already closed.
     testInfo.annotations.push({
       type: 'recover-ms',
       description: `attempts answered ${statuses.join(', ')}; ${Date.now() - started} ms until one was accepted`,

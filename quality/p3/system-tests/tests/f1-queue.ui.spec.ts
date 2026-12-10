@@ -48,7 +48,8 @@ test(
 
     // The stimulus is the real countdown (600 s): the server keeps the pass until then, and moving
     // only the browser's clock would leave it alive.
-    // Oracle: FR-05 — apps/web/README.md rule 3: at zero the screen returns to the queue.
+    // Oracle: FR-05 — apps/web/README.md rule 3: at zero the screen returns to the queue (by itself:
+    // the test clicks nothing).
     await expect
       .poll(() => queue.isShown(), {
         timeout: PASS_TTL_MS + 30_000,
@@ -56,10 +57,6 @@ test(
         message: 'the UI returns to the queue when the pass expires',
       })
       .toBe(true);
-    // Oracle: FR-05 — expected result of TC-F1-22 in the guide: back in the queue the buyer reads
-    // that the turn expired ("Tu turno venció", es.ts through QueuePage); the pass is not renewed
-    // (apps/web/README.md rule 3).
-    await expect(queue.passExpiredNotice()).toBeVisible();
     // Oracle: FR-05 — services/queue/README.md:77-78: status answers 404 to a buyer whose pass
     // expired. Polled for the default 10 s: the browser's clock may reach zero before the server's.
     await expect

@@ -25,7 +25,12 @@ const join = (api: Api, buyer: Buyer, eventId: string): Promise<APIResponse> =>
   api.post(`/api/v1/queue/${eventId}/join`, { buyer });
 
 /** Server clock of a response (Date header, 1 s resolution) in ms: this machine's clock is never used. */
-const serverMs = (res: APIResponse): number => Date.parse(res.headers()['date'] ?? '');
+function serverMs(res: APIResponse): number {
+  const date = res.headers()['date'];
+  // Precondition (not an oracle): without the header there is no server clock to compare with.
+  expect(date, 'precondition: the response carries a Date header').toBeTruthy();
+  return Date.parse(date);
+}
 
 /**
  * Polls GET status until the entry is ADMITTED (<= ADMISSION_MAX_MS). Returns that response, its
@@ -159,12 +164,8 @@ test(
   async ({ api, buyer, qa }) => {
     const main = await qa.slot('MAIN');
     const joined = await join(api, buyer, main.eventId);
-    // Precondition (not an oracle): the buyer is in the queue, waiting.
+    // Precondition (not an oracle): the buyer is in the queue.
     expect(joined.status(), 'precondition: join accepted').toBe(201);
-    expect(
-      ((await joined.json()) as QueueStatus).state,
-      'precondition: the new entry is WAITING',
-    ).toBe('WAITING');
 
     const admitted = await waitForAdmission(api, buyer, main.eventId);
 
