@@ -80,7 +80,7 @@ Stubs de POs: agregas los métodos que pidan (firma + `notImplemented(...)`) y a
 |---|---|
 | P0 13:30 | `make p3-check RUN=official` (+ calentamiento: `GET /mock-gateway/checkout/<v4>` → 404 y un `GET /orders` autenticado; **nunca calentar con un pago**) |
 | P1 14:00 | commit de `quality/p3/run.json` = `{"ns":"official","grep":"not @F3-fault","fault":"none","slow":true}` |
-| P2 | `make fault MODE=timeout` → `p3-check` → run `@F3-timeout`; `MODE=error` → run `@F3-error` (incluye la serie de FR-16) → **exporta el journal de la PSP y entrégaselo a Daniel** (abajo); `MODE=none` → `p3-check` → run `@F3-recover` (~10 min) |
+| P2 | `make fault MODE=timeout` → `p3-check` → run `@F3-timeout`; `MODE=error` → run `@F3-error` (incluye la serie de FR-16) → **exporta el journal de la PSP y entrégaselo a Daniel** (abajo); `MODE=none` → `p3-check` → run `@F3-recover` con `run.json` `fault: none` + `faultRecoveredFrom: <falla previa>` (`P3_FAULT_RECOVERED_FROM=error\|timeout`; sin eso todo `@F3-recover` sale INCONCLUSIVE) (~10 min) |
 | P3 | una re-ejecución de los fallos; un pass ahí se reporta *flaky* |
 | P4 | `make p3-down CONFIRM=yes` (anunciado) → commit con el smoke → todo **INCONCLUSIVE** (Lab 3 E1.1) |
 

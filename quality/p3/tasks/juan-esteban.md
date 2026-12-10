@@ -77,7 +77,9 @@ Riesgo: la fase del refresco; se mitiga con `waitForResponse` + aserción de la 
   job de merge: `npx playwright merge-reports --reporter=html,./quality/p3/system-tests/reporters/traceability.ts <dir>`
   que escribe la matriz en el job summary. `P3_WEBHOOK_SECRET` desde `secrets`; `P3_RUN_ID` = id de la corrida;
   `concurrency` que serialice las corridas contra dev (rate limit por IP). Paso opcional de fault observado
-  (`P3_FAULT_OBSERVED`) solo si David confirma WIF. Plantilla de estructura:
+  (`P3_FAULT_OBSERVED`) solo si David confirma WIF. Campo nuevo de `run.json`: `faultRecoveredFrom` (`error`|`timeout`|vacío)
+  → env `P3_FAULT_RECOVERED_FROM`, pasado igual que los demás campos (lo fija Julián en el paso de recuperación de P2).
+  Plantilla de estructura:
   `git show origin/quality/p2:.github/workflows/p2-integration-tests.yml`.
 - **Tests**: `system-tests/tests/sc1-purchase.ui.spec.ts`, `system-tests/tests/sc2-contention.ui.spec.ts`.
   Usan `buyer`/`twoBuyers`, `qa.slot('MAIN'|'TTL30')`, `api`, `requirePages(testInfo, …)` y los POs.

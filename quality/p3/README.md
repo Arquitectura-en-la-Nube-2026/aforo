@@ -32,11 +32,12 @@ Member guides: `tasks/`.
 | `P3_RUN_ID` | `Date.now().toString(36)` | part of unique buyer emails (CI: the run id) |
 | `P3_FAULT` | `none` | fault mode **declared** for the run |
 | `P3_FAULT_OBSERVED` | *(empty)* | fault mode **observed** (written by `p3-check` / the workflow with gcloud); wins when present |
+| `P3_FAULT_RECOVERED_FROM` | *(empty)* | `error` or `timeout`: fault injected and switched off before this run (P2 recovery step, set by the operator in `run.json`). Unset or current mode ≠ `none` → every `@F3-recover` test is **INCONCLUSIVE** |
 | `P3_WEBHOOK_SECRET` | *(empty)* | FR-20b/c only. Unset → **NOT RUN (precondition)**. Never commit it |
 | `TZ` | forced to `America/Bogota` | determinism |
 
 For the workflow (`run.json` is Juan Esteban's): `ns` → `P3_NS`, `grep` → `--grep`/`--grep-invert`,
-`fault` → `P3_FAULT`, `slow: true` → a parallel job with `--project=slow`. Each job writes a blob to
+`fault` → `P3_FAULT`, `faultRecoveredFrom` → `P3_FAULT_RECOVERED_FROM` (pass it through as env like the other fields), `slow: true` → a parallel job with `--project=slow`. Each job writes a blob to
 `quality/reports/p3/blob`; give them distinct names (`PLAYWRIGHT_BLOB_OUTPUT_NAME=report-<project>.zip`)
 and merge with `npx playwright merge-reports --reporter=html,./quality/p3/system-tests/reporters/traceability.ts <dir>`
 (verified locally with the traceability reporter).

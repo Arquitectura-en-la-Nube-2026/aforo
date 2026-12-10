@@ -54,7 +54,7 @@ Dry runs: `node quality/p3/seed/qa-seed.mjs --ns <ns> --dry-run --print-ids`, `m
 |---|---|---|
 | P0 13:30 | anyone | `make p3-check RUN=official` (+ warm-up) |
 | P1 14:00 | anyone, by commit | `run.json {ns: official, grep: "not @F3-fault", fault: none, slow: true}` |
-| P2 | Julián (Juan José present) | `MODE=timeout` → check → `@F3-timeout`; `MODE=error` → `@F3-error` (FR-16 series; Julián exports the PSP journal to `quality/reports/p3/psp-journal.json` and hands it to Daniel); `MODE=none` → check → `@F3-recover` (~10 min) |
+| P2 | Julián (Juan José present) | `MODE=timeout` → check → `@F3-timeout`; `MODE=error` → `@F3-error` (FR-16 series; Julián exports the PSP journal to `quality/reports/p3/psp-journal.json` and hands it to Daniel); `MODE=none` → check → `@F3-recover` with `run.json` `fault: none` + `faultRecoveredFrom: <previous fault>` (`P3_FAULT=none`, `P3_FAULT_RECOVERED_FROM=error\|timeout`; without it every `@F3-recover` test is INCONCLUSIVE) (~10 min) |
 | P3 | anyone | one re-run of the failures; a pass there is reported as *flaky* |
 | P4 | Julián | `make p3-down CONFIRM=yes` → commit the smoke run → everything **INCONCLUSIVE** |
 

@@ -84,8 +84,8 @@ timeout, `@F3-error` → error, el resto → none); si no coincide, INCONCLUSIVE
 mode `error`/`timeout` declarado u observado y luego `none`, según `P3_FAULT` / `P3_FAULT_OBSERVED`). Con
 `P3_FAULT=none` a secas el harness hoy lo **corre y pasa en vacío** (un solo 201): eso no prueba la recuperación. Lo
 correcto es que quede INCONCLUSIVE por el mecanismo de precondición del harness (fixture `systemAvailable`), **no** con un
-`test.skip` propio en el spec. Mientras el harness no tenga ese chequeo, en corridas locales exclúyelo con
-`--grep-invert @F3-fault` y no reportes como PASS un F3-06 de una corrida sin falla previa.
+`test.skip` propio en el spec. El harness ya lo hace: sin `P3_FAULT_RECOVERED_FROM=error|timeout` (y fault mode actual
+`none`), todo `@F3-recover` sale INCONCLUSIVE. En corridas locales igual puedes excluirlo con `--grep-invert @F3-fault`.
 
 ## 3. Archivos a crear
 | Archivo | TC | Usa |
