@@ -1,6 +1,6 @@
 # P3 — Registro de EXP-B · Juan José Medina
 
-**Estado:** preparado, pendiente de ejecución.  
+**Estado:** recorridos normales ejecutados. Pago degradado pendiente de la fase `error` coordinada de P2.  
 **Entorno:** Aforo `dev`, namespace `dev-juan-jose`, PSP simulada en modo `none`, salvo la fila 5.  
 **Duración:** 30 minutos en una ventana coordinada con Julián y fuera de la franja congelada.  
 **Revisión:** Julián. Los defectos se reportan en §7.1 y los problemas de requisitos en §7.2.
@@ -13,24 +13,24 @@ Usar el evento QA MAIN y reservar TTL30 para explorar la expiración. Usar un co
 
 | # | Hecho | Observado | Esperado (fuente) | Clasificación |
 |---|---|---|---|---|
-| 1 | Doble clic en Reservar sobre el mismo intento. Comparar Mis pedidos y disponibilidad. | Pendiente | Una sola orden activa y un solo decremento. El reintento del mismo intento reutiliza `Idempotency-Key` (FR-10, FR-11 y [web, regla 4](../../apps/web/README.md)). | Pendiente |
-| 2 | Doble clic en Pagar sobre el mismo intento. Comparar las respuestas POST del navegador. | Pendiente | Mismo `paymentId` y `Idempotent-Replayed: true` en el segundo POST ([convenciones](../../contracts/conventions.md) y [web, Payment key](../../apps/web/README.md)). | Pendiente |
-| 3 | Decline, mensajes de la UI («confirmando tu pago», «no vemos tu pago»), detalle en Mis pedidos y reintento. Variante: conservar el checkout del primer intento en otra pestaña, crear el segundo intento y aprobar ambos en el mock. | Pendiente | La orden sigue `PENDING_PAYMENT` tras el rechazo, el reintento crea un pago nuevo y hay una sola transición a `PAID` (FR-18 y FR-19). El destino del segundo `APPROVED` de la variante queda abierto en los requisitos (D1 TC-C4-09). | Pendiente |
-| 4 | Atrás desde el checkout sin confirmar y contraste entre detalle y Mis pedidos. Explorar el vencimiento en TTL30. | Pendiente | Antes de vencer se conserva la orden `PENDING_PAYMENT`. Al vencer, la orden pasa a `EXPIRED`, se restituye el cupo y la UI deja de ofrecer Pagar (FR-17 y FR-23). | Pendiente |
-| 5 | Pago degradado. Coordinar con David cinco minutos al final de la fase `error` del ensayo P2, después de TC-F3-07, TC-F3-04 y TC-F3-20, porque el circuito es compartido. Observar el panel genérico, `correlationId`, Mis pedidos y el detalle. Reintentar tras volver a `none`. | Pendiente | La orden queda `PENDING_PAYMENT` durante la falla y, tras la recuperación, un intento nuevo usa una clave nueva y llega al checkout (FR-15). | Pendiente |
+| 1 | Doble clic en Reservar sobre el mismo intento. Comparar Mis pedidos y disponibilidad. | Un solo POST 201 y un pedido en Mis pedidos. Control B1: cupo 3 → 2, repetición con la misma clave devolvió 201, el mismo orderId y `Idempotent-Replayed: true`. El cupo quedó en 2. | Una sola orden activa y un solo decremento. El reintento del mismo intento reutiliza `Idempotency-Key` (FR-10, FR-11 y [web, regla 4](../../apps/web/README.md)). | Aceptable en el control. |
+| 2 | Doble clic en Pagar sobre el mismo intento. Comparar las respuestas POST del navegador. | Un solo POST 201 y un checkout. Control B2: se repitió el POST con la misma clave y cuerpo. La API devolvió 201, el mismo paymentId y `Idempotent-Replayed: true`. | Mismo `paymentId` y `Idempotent-Replayed: true` en el segundo POST ([convenciones](../../contracts/conventions.md) y [web, Payment key](../../apps/web/README.md)). | Aceptable en el control. |
+| 3 | Decline, mensajes de la UI («confirmando tu pago», «no vemos tu pago»), detalle en Mis pedidos y reintento. Variante: conservar el checkout del primer intento en otra pestaña, crear el segundo intento y aprobar ambos en el mock. | Tras Decline apareció «Todavía no vemos tu pago» y Mis pedidos mostró Pago pendiente. Un intento con otro paymentId terminó en Pago confirmado. En la variante, los dos checkouts devolvieron 302 al mismo pedido y la UI mostró una sola entrada pagada. El destino del segundo pago no se pudo establecer desde la frontera. | La orden sigue `PENDING_PAYMENT` tras el rechazo, el reintento crea un pago nuevo y hay una sola transición a `PAID` (FR-18 y FR-19). El destino del segundo `APPROVED` de la variante queda abierto en los requisitos (D1 TC-C4-09). | Reintento aceptable. Hueco de requisito para el segundo APPROVED. |
+| 4 | Atrás desde el checkout sin confirmar y contraste entre detalle y Mis pedidos. Explorar el vencimiento en TTL30. | Atrás volvió a `/pay`. Mis pedidos mostró Vencido. En el control de Mesa el cupo 10 → 9 → 10 quedó restituido. En otro control TTL30, el detalle cargado mostró «La reserva venció» y no ofreció Pagar (orden `2a753267-4677-4e02-9489-59f4aa86a1f4`). | Antes de vencer se conserva la orden `PENDING_PAYMENT`. Al vencer, la orden pasa a `EXPIRED`, se restituye el cupo y la UI deja de ofrecer Pagar (FR-17 y FR-23). | Aceptable en los controles. |
+| 5 | Pago degradado. Coordinar con David cinco minutos al final de la fase `error` del ensayo P2, después de TC-F3-07, TC-F3-04 y TC-F3-20, porque el circuito es compartido. Observar el panel genérico, `correlationId`, Mis pedidos y el detalle. Reintentar tras volver a `none`. | No ejecutado en la ventana normal. | La orden queda `PENDING_PAYMENT` durante la falla y, tras la recuperación, un intento nuevo usa una clave nueva y llega al checkout (FR-15). | Pendiente de la fase de falla P2. |
 
 ## Evidencia de la sesión
 
 | Campo | Valor |
 |---|---|
 | Fecha, hora, duración y revisión desplegada | Pendiente |
-| Identificadores de orden y pago, capturas o trazas por recorrido | Pendiente |
-| Recorridos que quedaron pendientes y precondición faltante | Pendiente |
+| Identificadores de orden y pago | Reserva por doble clic: `f241bcd2-baf8-48c4-a107-50d70ecb48c2`. Control B1: `8cf84050-531f-4033-b573-c8f0e64b7aed`. Control B2, pago: `cf0bfe01-0a15-487f-a765-9e3fb7b8d0f3`. Decline y reintento: `601b995b-8b35-43f6-91a1-65d6bacd8ba6` → `4553a3ab-1b4f-4f85-aba8-ed74e3764fc5`. Variante de dos checkouts, orden: `f66562fa-1a8f-4ce9-b948-3e26273f4f79`. TTL30 y cupo, orden: `804865a6-0429-4004-9f09-97cc0a94ccdf`. |
+| Recorridos que quedaron pendientes y precondición faltante | Fila 5: la ventana confirmada era de modo normal. Falta la fase `error` de P2 y el regreso a `none` coordinados con el equipo. |
 
 ## Debrief
 
-- **Duplicidad y cupos:** pendiente.
-- **Rechazo, reintento y degradación:** pendiente.
-- **Navegación, expiración y Mis pedidos:** pendiente.
+- **Duplicidad y cupos:** los controles de repetición devolvieron los mismos identificadores. Reserva B1 descontó un solo cupo.
+- **Rechazo y reintento:** la UI mostró que aún no veía el pago y permitió un intento que terminó confirmado. El segundo `APPROVED` de la variante requiere un criterio explícito sobre el destino de ese pago. Degradación pendiente de P2.
+- **Navegación y expiración:** Atrás volvió a la pantalla de pago. Tras el vencimiento, el pedido apareció Vencido en Mis pedidos y la disponibilidad de Mesa volvió al valor inicial.
 
 Fuentes: [guía de Juan José](tasks/juan-jose.md), [registro de requisitos](system-tests/requirements.ts), [protocolo P3](RUNBOOK.md) y [máquinas de estados](../../docs/architecture/state-machines.md).
