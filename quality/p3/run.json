@@ -1,7 +1,7 @@
 {
-  "ns": "official",
-  "grep": "",
+  "ns": "",
+  "grep": "@smoke",
   "fault": "none",
   "faultRecoveredFrom": "",
-  "slow": true
+  "slow": false
 }
