@@ -36,6 +36,8 @@ test(
     tag: ['@SC', '@ui', '@psp', '@FR-01', '@FR-04', '@FR-06', '@FR-09', '@FR-14', '@FR-18'],
   },
   async ({ page, buyer, qa, api }, testInfo) => {
+    // Three admissions (<= ADMISSION_MAX_MS each) and two payments can exceed the default 120 s.
+    test.slow();
     requirePages(testInfo, EventPage, QueuePage, BuyPage, OrderPage, MockCheckoutPage, OrdersPage);
     const main = await qa.slot('MAIN', { payable: true });
     const sectorId = main.sectors.General;
