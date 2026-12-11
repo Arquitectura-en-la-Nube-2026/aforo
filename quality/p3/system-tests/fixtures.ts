@@ -353,6 +353,8 @@ interface TestFixtures {
   systemAvailable: void;
   api: Api;
   buyer: Buyer;
+  /** One more unique buyer per call (series that need many orders beyond the per-person limit). */
+  newBuyer: (label: string) => Promise<Buyer>;
   qa: Qa;
   twoBuyers: { a: ActorWithPage; b: ActorWithPage };
 }
@@ -391,6 +393,9 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
           description: ENV.faultRecoveredFrom!,
         });
       }
+      // FR-16 counts the calls from a closed breaker: only the first test of a fresh error phase.
+      if (tags.includes('@FR-16') && !ENV.errorPhaseFresh)
+        inconclusive('not the first test of a fresh error phase (P3_ERROR_PHASE_FRESH unset)');
       const apiDown = await probe.api();
       if (apiDown) inconclusive(apiDown);
       const main = await probe.main();
@@ -430,6 +435,10 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
 
   buyer: async ({ api }, use, testInfo) => {
     await use(await createBuyer(api, testInfo));
+  },
+
+  newBuyer: async ({ api }, use, testInfo) => {
+    await use((label) => createBuyer(api, testInfo, label));
   },
 
   qa: async ({ probe }, use, testInfo) => {

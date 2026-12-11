@@ -37,6 +37,13 @@ export const ENV = {
    * Set by the operator for the P2 recovery step; unset -> every @F3-recover test is INCONCLUSIVE.
    */
   faultRecoveredFrom: recoveredFrom(process.env.P3_FAULT_RECOVERED_FROM),
+  /**
+   * The operator (or tools/p2-run.mjs) declares that the circuit breaker was closed when the error
+   * phase started (a recovery to none accepted a payment) and that no other @psp test ran since.
+   * Unset -> every @FR-16 test is INCONCLUSIVE: a series that starts on an open or HALF_OPEN breaker
+   * measures a false N.
+   */
+  errorPhaseFresh: process.env.P3_ERROR_PHASE_FRESH === '1',
   /** HMAC secret of the payment webhook; only FR-20b/c need it. Never committed. */
   webhookSecret: process.env.P3_WEBHOOK_SECRET || undefined,
 } as const;

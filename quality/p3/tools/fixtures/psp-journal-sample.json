@@ -1,0 +1,117 @@
+[
+  {
+    "insertId": "sample-1-0",
+    "jsonPayload": {
+      "correlationId": "00000000-0000-4000-8000-000000000001",
+      "latencyMs": 3,
+      "message": "log",
+      "route": "POST /payments",
+      "service": "aforo-mock-payment-gateway",
+      "status": 503
+    },
+    "resource": {
+      "type": "cloud_run_revision",
+      "labels": {
+        "service_name": "aforo-mock-payment-gateway",
+        "location": "southamerica-east1",
+        "project_id": "example-project",
+        "revision_name": "aforo-mock-payment-gateway-00001-abc",
+        "configuration_name": "aforo-mock-payment-gateway"
+      }
+    },
+    "severity": "ERROR",
+    "timestamp": "2026-01-01T15:00:00.050Z"
+  },
+  {
+    "insertId": "sample-1-1",
+    "jsonPayload": {
+      "correlationId": "00000000-0000-4000-8000-000000000001",
+      "latencyMs": 3,
+      "message": "log",
+      "route": "POST /payments",
+      "service": "aforo-mock-payment-gateway",
+      "status": 503
+    },
+    "resource": {
+      "type": "cloud_run_revision",
+      "labels": {
+        "service_name": "aforo-mock-payment-gateway",
+        "location": "southamerica-east1",
+        "project_id": "example-project",
+        "revision_name": "aforo-mock-payment-gateway-00001-abc",
+        "configuration_name": "aforo-mock-payment-gateway"
+      }
+    },
+    "severity": "ERROR",
+    "timestamp": "2026-01-01T15:00:00.350Z"
+  },
+  {
+    "insertId": "sample-1-2",
+    "jsonPayload": {
+      "correlationId": "00000000-0000-4000-8000-000000000001",
+      "latencyMs": 3,
+      "message": "log",
+      "route": "POST /payments",
+      "service": "aforo-mock-payment-gateway",
+      "status": 503
+    },
+    "resource": {
+      "type": "cloud_run_revision",
+      "labels": {
+        "service_name": "aforo-mock-payment-gateway",
+        "location": "southamerica-east1",
+        "project_id": "example-project",
+        "revision_name": "aforo-mock-payment-gateway-00001-abc",
+        "configuration_name": "aforo-mock-payment-gateway"
+      }
+    },
+    "severity": "ERROR",
+    "timestamp": "2026-01-01T15:00:00.650Z"
+  },
+  {
+    "insertId": "sample-2-0",
+    "jsonPayload": {
+      "correlationId": "00000000-0000-4000-8000-000000000002",
+      "latencyMs": 3,
+      "message": "log",
+      "route": "POST /payments",
+      "service": "aforo-mock-payment-gateway",
+      "status": 503
+    },
+    "resource": {
+      "type": "cloud_run_revision",
+      "labels": {
+        "service_name": "aforo-mock-payment-gateway",
+        "location": "southamerica-east1",
+        "project_id": "example-project",
+        "revision_name": "aforo-mock-payment-gateway-00001-abc",
+        "configuration_name": "aforo-mock-payment-gateway"
+      }
+    },
+    "severity": "ERROR",
+    "timestamp": "2026-01-01T15:00:01.650Z"
+  },
+  {
+    "insertId": "sample-2-1",
+    "jsonPayload": {
+      "correlationId": "00000000-0000-4000-8000-000000000002",
+      "latencyMs": 3,
+      "message": "log",
+      "route": "POST /payments",
+      "service": "aforo-mock-payment-gateway",
+      "status": 503
+    },
+    "resource": {
+      "type": "cloud_run_revision",
+      "labels": {
+        "service_name": "aforo-mock-payment-gateway",
+        "location": "southamerica-east1",
+        "project_id": "example-project",
+        "revision_name": "aforo-mock-payment-gateway-00001-abc",
+        "configuration_name": "aforo-mock-payment-gateway"
+      }
+    },
+    "severity": "ERROR",
+    "timestamp": "2026-01-01T15:00:01.950Z"
+  }
+]

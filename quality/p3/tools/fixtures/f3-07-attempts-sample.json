@@ -1,0 +1,104 @@
+{
+  "tcId": "TC-F3-07",
+  "ns": "example",
+  "series": 8,
+  "writtenAt": "2026-01-01T15:00:05.420Z",
+  "attempts": [
+    {
+      "k": 1,
+      "correlationId": "00000000-0000-4000-8000-000000000001",
+      "orderId": "10000000-0000-4000-8000-000000000001",
+      "status": 503,
+      "code": "PAYMENT_UNAVAILABLE",
+      "problemCorrelationId": "00000000-0000-4000-8000-000000000001",
+      "orderStatus": "PENDING_PAYMENT",
+      "startedAt": "2026-01-01T15:00:00.000Z",
+      "finishedAt": "2026-01-01T15:00:01.300Z",
+      "latencyMs": 1300
+    },
+    {
+      "k": 2,
+      "correlationId": "00000000-0000-4000-8000-000000000002",
+      "orderId": "10000000-0000-4000-8000-000000000002",
+      "status": 503,
+      "code": "PAYMENT_UNAVAILABLE",
+      "problemCorrelationId": "00000000-0000-4000-8000-000000000002",
+      "orderStatus": "PENDING_PAYMENT",
+      "startedAt": "2026-01-01T15:00:01.600Z",
+      "finishedAt": "2026-01-01T15:00:02.600Z",
+      "latencyMs": 1000
+    },
+    {
+      "k": 3,
+      "correlationId": "00000000-0000-4000-8000-000000000003",
+      "orderId": "10000000-0000-4000-8000-000000000003",
+      "status": 503,
+      "code": "PAYMENT_UNAVAILABLE",
+      "problemCorrelationId": "00000000-0000-4000-8000-000000000003",
+      "orderStatus": "PENDING_PAYMENT",
+      "startedAt": "2026-01-01T15:00:02.900Z",
+      "finishedAt": "2026-01-01T15:00:03.020Z",
+      "latencyMs": 120
+    },
+    {
+      "k": 4,
+      "correlationId": "00000000-0000-4000-8000-000000000004",
+      "orderId": "10000000-0000-4000-8000-000000000004",
+      "status": 503,
+      "code": "PAYMENT_UNAVAILABLE",
+      "problemCorrelationId": "00000000-0000-4000-8000-000000000004",
+      "orderStatus": "PENDING_PAYMENT",
+      "startedAt": "2026-01-01T15:00:03.320Z",
+      "finishedAt": "2026-01-01T15:00:03.440Z",
+      "latencyMs": 120
+    },
+    {
+      "k": 5,
+      "correlationId": "00000000-0000-4000-8000-000000000005",
+      "orderId": "10000000-0000-4000-8000-000000000005",
+      "status": 503,
+      "code": "PAYMENT_UNAVAILABLE",
+      "problemCorrelationId": "00000000-0000-4000-8000-000000000005",
+      "orderStatus": "PENDING_PAYMENT",
+      "startedAt": "2026-01-01T15:00:03.740Z",
+      "finishedAt": "2026-01-01T15:00:03.860Z",
+      "latencyMs": 120
+    },
+    {
+      "k": 6,
+      "correlationId": "00000000-0000-4000-8000-000000000006",
+      "orderId": "10000000-0000-4000-8000-000000000006",
+      "status": 503,
+      "code": "PAYMENT_UNAVAILABLE",
+      "problemCorrelationId": "00000000-0000-4000-8000-000000000006",
+      "orderStatus": "PENDING_PAYMENT",
+      "startedAt": "2026-01-01T15:00:04.160Z",
+      "finishedAt": "2026-01-01T15:00:04.280Z",
+      "latencyMs": 120
+    },
+    {
+      "k": 7,
+      "correlationId": "00000000-0000-4000-8000-000000000007",
+      "orderId": "10000000-0000-4000-8000-000000000007",
+      "status": 503,
+      "code": "PAYMENT_UNAVAILABLE",
+      "problemCorrelationId": "00000000-0000-4000-8000-000000000007",
+      "orderStatus": "PENDING_PAYMENT",
+      "startedAt": "2026-01-01T15:00:04.580Z",
+      "finishedAt": "2026-01-01T15:00:04.700Z",
+      "latencyMs": 120
+    },
+    {
+      "k": 8,
+      "correlationId": "00000000-0000-4000-8000-000000000008",
+      "orderId": "10000000-0000-4000-8000-000000000008",
+      "status": 503,
+      "code": "PAYMENT_UNAVAILABLE",
+      "problemCorrelationId": "00000000-0000-4000-8000-000000000008",
+      "orderStatus": "PENDING_PAYMENT",
+      "startedAt": "2026-01-01T15:00:05.000Z",
+      "finishedAt": "2026-01-01T15:00:05.120Z",
+      "latencyMs": 120
+    }
+  ]
+}

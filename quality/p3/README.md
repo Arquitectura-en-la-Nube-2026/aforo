@@ -21,6 +21,8 @@ Member guides: `tasks/`.
 | `shared/qa-ids.mjs` | namespace → deterministic v4-shaped ids (used by the seed **and** the `qa` fixture) |
 | `seed/qa-seed.mjs` | QA seed generator (catalog seed job override); `--dry-run`, `--print-ids` |
 | `tools/p3-check.mjs` | entry check + warm-up (viewer-safe) · `tools/no-sleep-guard.sh` CI guard |
+| `tools/p2-run.mjs` | P2 fault-phase driver: polls the observed fault mode, runs each phase's tests, exports the PSP journal (`--dry-run` prints the plan) |
+| `tools/psp-journal.mjs` | FR-16 semi-automatic oracle: `--export` (read-only `gcloud logging read` of the mock) and `--journal --attempts` → `fr16-journal.json` |
 
 ## Environment contract (`system-tests/support/env.ts`)
 
@@ -33,6 +35,8 @@ Member guides: `tasks/`.
 | `P3_FAULT` | `none` | fault mode **declared** for the run |
 | `P3_FAULT_OBSERVED` | *(empty)* | fault mode **observed** (written by `p3-check` / the workflow with gcloud); wins when present |
 | `P3_FAULT_RECOVERED_FROM` | *(empty)* | `error` or `timeout`: fault injected and switched off before this run (P2 recovery step, set by the operator in `run.json`). Unset or current mode ≠ `none` → every `@F3-recover` test is **INCONCLUSIVE** |
+| `P3_ERROR_PHASE_FRESH` | *(empty)* | `1`: the error phase started right after a recovery to `none` that accepted a payment (breaker closed) and no other `@psp` test ran since. Set by `tools/p2-run.mjs` for TC-F3-07 only. Unset → every `@FR-16` test is **INCONCLUSIVE** (HALF_OPEN risk: a breaker left open by `timeout` re-opens after one failure) |
+| `P3_F3_07_ATTEMPTS` | `quality/reports/p3/f3-07-attempts.json` | where TC-F3-07 writes its attempts (correlationId, status, times) for `tools/psp-journal.mjs` |
 | `P3_WEBHOOK_SECRET` | *(empty)* | FR-20b/c only. Unset → **NOT RUN (precondition)**. Never commit it |
 | `TZ` | forced to `America/Bogota` | determinism |
 
