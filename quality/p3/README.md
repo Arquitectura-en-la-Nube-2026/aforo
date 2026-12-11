@@ -72,7 +72,9 @@ enforces it).
   `await expect(buy.reserve()).rejects.toThrow()`); `OrderPage.requestPayment()` only starts the
   attempt (waits for the `payment-intents` answer), `pay()` also waits for the mock's checkout;
   `OrderPage.status()` reads the badge now (for `expectStays`), `waitForStatus()` polls it and reloads
-  when the page stopped polling (non-pending status).
+  when the page stopped polling (non-pending status); `OrderPage.id()` returns the id of the order
+  open now (from `/orders/<id>` or `/orders/<id>/pay`; throws on any other page), so tests never parse
+  `page.url()` themselves.
 - `test.fail()` only for a confirmed defect, with a `// Known defect: …` comment (verdict XFAIL; if it
   passes the reporter counts a FAIL).
 - **INCONCLUSIVE** = the system was not available (entry criterion: API, namespace slot, queue, web,

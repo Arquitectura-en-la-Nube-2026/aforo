@@ -21,9 +21,14 @@ export class OrderPage {
 
   constructor(readonly page: Page) {}
 
-  private orderId(): string {
+  /**
+   * The id of the order open right now, parsed from the URL (/orders/<id> or /orders/<id>/pay):
+   * scenarios read it here instead of parsing page.url() themselves. Throws when the page is not
+   * an order page.
+   */
+  id(): string {
     const match = /^\/orders\/([0-9a-f-]{36})(\/pay)?$/i.exec(new URL(this.page.url()).pathname);
-    if (!match) throw new Error(`OrderPage used outside an order page (${this.page.url()})`);
+    if (!match) throw new Error(`OrderPage.id(): not on an order page (${this.page.url()})`);
     return match[1];
   }
 
@@ -78,7 +83,7 @@ export class OrderPage {
    * status). For a failing PSP (TC-F3-20) read the result with errorPanel().
    */
   async requestPayment(): Promise<void> {
-    const orderId = this.orderId();
+    const orderId = this.id();
     if (!this.onPayScreen()) {
       const link = (name: string) => this.page.getByRole('link', { name, exact: true });
       await link(es.orders.payNow)
