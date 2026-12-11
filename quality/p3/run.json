@@ -1,6 +1,6 @@
 {
-  "ns": "dev-juan-esteban-e",
-  "grep": "@SC",
+  "ns": "",
+  "grep": "@smoke",
   "fault": "none",
   "faultRecoveredFrom": "",
   "slow": false
