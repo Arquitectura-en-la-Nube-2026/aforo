@@ -49,6 +49,7 @@ jobs:
         run: |
           f=quality/p3/run.json
           ns=$(jq -r '.ns // ""' "$f")
+          [[ -z "$ns" || "$ns" =~ ^(official|official-spare|rehearsal|dev-[a-z-]+)$ ]] || { echo "::error::run.json ns '$ns' does not match NAMESPACE_RE"; exit 1; }
           grep=$(jq -r '.grep // ""' "$f")
           fault=$(jq -r '.fault // "none"' "$f")
           recovered=$(jq -r '.faultRecoveredFrom // ""' "$f")
@@ -106,7 +107,8 @@ jobs:
           cache: npm
       - run: npm ci
       - name: No fixed waits and valid tags/titles
-        run: npm run lint:p3
+        # --list mode: keep its all-NOT-RUN matrix out of the job summary
+        run: GITHUB_STEP_SUMMARY= npm run lint:p3
       - name: Typecheck
         run: npm run typecheck:p3
       - name: Install Chromium

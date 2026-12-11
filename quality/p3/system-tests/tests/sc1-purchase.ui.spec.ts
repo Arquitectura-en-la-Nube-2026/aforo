@@ -58,7 +58,7 @@ test(
     const event = await new EventPage(page).open(main.eventId);
     const queue = await event.joinQueue();
     // Oracle: FR-01 — joining an OPEN event puts the buyer in the waiting room (acceptance 3).
-    expect(await queue.isShown()).toBe(true);
+    await expect.poll(() => queue.isShown(), { message: 'the waiting room is shown' }).toBe(true);
 
     // Step 2: admission -> buy screen with the pass countdown.
     const buy = await queue.waitForAdmission();
