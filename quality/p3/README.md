@@ -57,6 +57,8 @@ Festival; TTL30, SCHED and B1..B3 are INCONCLUSIVE there. **Never pay orders in 
 confirmed reservation consumes the product seed's capacity for good (`qa.slot(name, { payable: true })`
 enforces it).
 
+SC-2 takes 4 of the 6 TTL30/Palco seats for good on every pass (buyer B pays), so it passes once per namespace: re-run it on a fresh namespace (P3 → `official-spare`; members → `dev-<name>-b`). SC-1 takes 4 MAIN/General seats per pass (of 200) and the per-person limit only for its own unique buyer.
+
 ## Conventions (the reporter enforces the first four)
 
 - Title starts with the TC-ID: `TC-F2-07 …`, `TC-SC1-01 …` (`TC-SMOKE-NN` only with `@smoke`).
