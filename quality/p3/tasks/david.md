@@ -42,6 +42,10 @@ registra, no se asierta); expiración ≤ TTL + 60 s; recuperación ≤ 90 s rei
 `system-tests/support/*`, `system-tests/reporters/traceability.ts`, `system-tests/helpers/pay-order.ts`, `RUNBOOK.md`.
 Stubs de POs: agregas los métodos que pidan (firma + `notImplemented(...)`) y avisas a Julián, que los implementa (es
 el dueño de los Page Objects desde el jue 10).
+Además, desde el traspaso de P2 (implementados por Julián, los operas en P2):
+- `system-tests/tests/f3-07-circuit.api.spec.ts` (TC-F3-07, serie de FR-16; escribe `quality/reports/p3/f3-07-attempts.json`).
+- `quality/p3/tools/psp-journal.mjs` (`--export` del journal del mock y `--journal --attempts` → `fr16-journal.json`).
+- `quality/p3/tools/p2-run.mjs` (driver de la fase P2: `--dry-run`, `--prepare`, `--from`, `--declare-fresh`).
 
 ## 4. Convenciones y Definition of Done
 - Cambios de harness: PR a `quality/p3` (revisa Julián); `npm run typecheck:p3` y `npm run lint:p3` verdes.
