@@ -9,6 +9,8 @@ import type { OrderCreatedDto, ProblemDto } from '../support/types';
 // quality/reports/p3/f3-07-attempts.json; tools/psp-journal.mjs matches them against the exported
 // request log of the mock PSP (the external substitute, like Lab 3's WireMock journal) and decides
 // whether the calls to the PSP stop after N = 5. Nothing is read from orders, where the breaker lives.
+// Integrates Daniel's TC-F3-07 (PR #72): every attempt is recorded (with its problem `code`) before
+// any assertion; his attempts format (a single `at`) is also accepted by psp-journal.mjs.
 
 /**
  * Size of the series. With retries an attempt makes 1..R calls; even counting one call per attempt,

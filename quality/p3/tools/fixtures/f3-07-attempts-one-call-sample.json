@@ -1,0 +1,64 @@
+{
+  "tcId": "TC-F3-07",
+  "ns": "sample",
+  "eventId": "00000000-0000-4000-8000-0000000000e1",
+  "orderId": "00000000-0000-4000-8000-0000000000a1",
+  "attempts": [
+    {
+      "k": 1,
+      "correlationId": "00000000-0000-4000-8000-000000000001",
+      "status": 503,
+      "code": "PAYMENT_UNAVAILABLE",
+      "at": "2026-10-09T18:40:00.000Z"
+    },
+    {
+      "k": 2,
+      "correlationId": "00000000-0000-4000-8000-000000000002",
+      "status": 503,
+      "code": "PAYMENT_UNAVAILABLE",
+      "at": "2026-10-09T18:40:00.400Z"
+    },
+    {
+      "k": 3,
+      "correlationId": "00000000-0000-4000-8000-000000000003",
+      "status": 503,
+      "code": "PAYMENT_UNAVAILABLE",
+      "at": "2026-10-09T18:40:00.800Z"
+    },
+    {
+      "k": 4,
+      "correlationId": "00000000-0000-4000-8000-000000000004",
+      "status": 503,
+      "code": "PAYMENT_UNAVAILABLE",
+      "at": "2026-10-09T18:40:01.200Z"
+    },
+    {
+      "k": 5,
+      "correlationId": "00000000-0000-4000-8000-000000000005",
+      "status": 503,
+      "code": "PAYMENT_UNAVAILABLE",
+      "at": "2026-10-09T18:40:01.600Z"
+    },
+    {
+      "k": 6,
+      "correlationId": "00000000-0000-4000-8000-000000000006",
+      "status": 503,
+      "code": "PAYMENT_UNAVAILABLE",
+      "at": "2026-10-09T18:40:02.000Z"
+    },
+    {
+      "k": 7,
+      "correlationId": "00000000-0000-4000-8000-000000000007",
+      "status": 503,
+      "code": "PAYMENT_UNAVAILABLE",
+      "at": "2026-10-09T18:40:02.400Z"
+    },
+    {
+      "k": 8,
+      "correlationId": "00000000-0000-4000-8000-000000000008",
+      "status": 503,
+      "code": "PAYMENT_UNAVAILABLE",
+      "at": "2026-10-09T18:40:02.800Z"
+    }
+  ]
+}
