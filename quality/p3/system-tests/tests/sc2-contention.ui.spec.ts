@@ -15,17 +15,20 @@ test(
   'TC-SC2-01 two buyers contend for a box: B is sold out, A expires, B buys the freed seats',
   { tag: ['@SC', '@ui', '@psp', '@FR-06', '@FR-08', '@FR-18', '@FR-23', '@FR-24'] },
   async ({ twoBuyers, qa, api }, testInfo) => {
+    // Admission + refresh + expiry (<= TTL + 60 s) + admission + PAID exceed the default 120 s.
+    test.slow();
     requirePages(testInfo, EventPage, QueuePage, BuyPage, OrderPage, MockCheckoutPage);
     const { a, b } = twoBuyers;
     const ttl30 = await qa.slot('TTL30', { payable: true });
     const sectorId = ttl30.sectors.Palco;
     const q = ttl30.rules.maxTicketsPerPerson; // 4
     const initial = await api.availabilityOf(ttl30.eventId, sectorId);
-    // Precondition: q fits for one buyer but not for both (Palco capacity 6). Otherwise inconclusive.
+    // Precondition: q fits for one buyer but not for both (Palco capacity 6). Each pass leaves Palco at
+    // 6 - q = 2 for good (B pays q), so SC-2 passes once per namespace; a re-run needs a fresh one.
     if (initial < q || initial - q >= q)
       testInfo.skip(
         true,
-        `INCONCLUSIVE: Palco availability is ${initial}, scenario needs ${q}..${2 * q - 1}`,
+        `INCONCLUSIVE: Palco availability is ${initial} (needs ${q}..${2 * q - 1}); namespace ${qa.ns} already consumed by a previous SC-2 pass, use a fresh namespace`,
       );
 
     // Step 1: B enters through the UI, reaches the purchase and prepares 4 in Palco.

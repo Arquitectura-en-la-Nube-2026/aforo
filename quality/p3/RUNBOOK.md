@@ -59,6 +59,10 @@ Dry runs: `node quality/p3/seed/qa-seed.mjs --ns <ns> --dry-run --print-ids`, `m
 | P3 | anyone | one re-run of the failures; a pass there is reported as *flaky* |
 | P4 | Julián | `make p3-down CONFIRM=yes` → commit the smoke run → everything **INCONCLUSIVE** |
 
+Every push to `quality/p3**` that touches `quality/p3/**` starts a run with that branch's `run.json`; runs queue in
+order (`queue: max`). In the frozen window nobody pushes or merges to `quality/p3**` except the operator's
+`run.json` commits. A P3 re-run of SC-2 goes to `official-spare` (SC-2 consumes Palco).
+
 ## Members (local, against dev)
 
 `P3_NS=dev-<member> npm run test:p3 -- --grep @F2` (override `BASE_URL` / `API_BASE_URL` only to
