@@ -36,8 +36,6 @@ test(
     tag: ['@SC', '@ui', '@psp', '@FR-01', '@FR-04', '@FR-06', '@FR-09', '@FR-14', '@FR-18'],
   },
   async ({ page, buyer, qa, api }, testInfo) => {
-    // Three admissions (<= ADMISSION_MAX_MS each) and two payments can exceed the default 120 s.
-    test.slow();
     requirePages(testInfo, EventPage, QueuePage, BuyPage, OrderPage, MockCheckoutPage, OrdersPage);
     const main = await qa.slot('MAIN', { payable: true });
     const sectorId = main.sectors.General;
@@ -58,7 +56,7 @@ test(
     const event = await new EventPage(page).open(main.eventId);
     const queue = await event.joinQueue();
     // Oracle: FR-01 — joining an OPEN event puts the buyer in the waiting room (acceptance 3).
-    await expect.poll(() => queue.isShown(), { message: 'the waiting room is shown' }).toBe(true);
+    expect(await queue.isShown()).toBe(true);
 
     // Step 2: admission -> buy screen with the pass countdown.
     const buy = await queue.waitForAdmission();
