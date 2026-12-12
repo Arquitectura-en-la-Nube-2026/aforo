@@ -59,6 +59,25 @@ table{border-collapse:collapse;width:100%;text-align:left;font-size:25px;line-he
 .out{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:44px}.out .card{min-height:250px}.tag{display:inline-block;font-size:16px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
 .thanks{margin-top:40px;display:flex;justify-content:space-between;align-items:center;gap:30px}.thanks .callout{flex:1;font-size:23px}.thanks strong{font-size:44px;letter-spacing:-.03em}
 .hud{position:fixed;bottom:10px;right:14px;display:flex;align-items:center;gap:6px;z-index:3;color:#fff;font-size:14px}.hud button{background:#272d38;color:white;border:1px solid #687283;border-radius:5px;min-width:34px;min-height:33px;cursor:pointer}.hud button:disabled{opacity:.42;cursor:default}.hud output{background:#272d38;padding:6px 8px;border-radius:4px}.overlay{position:fixed;z-index:4;bottom:55px;right:15px;width:min(620px,calc(100vw - 30px));max-height:78vh;overflow:auto;background:#1e2530;color:white;border:1px solid #637084;border-radius:10px;padding:23px;font-size:17px;line-height:1.45}.overlay[hidden]{display:none}.overlay h2{font-size:22px;letter-spacing:normal;margin-bottom:12px}.overlay p+p{margin-top:11px}.overlay a{color:#a9d0ff}.overlay button{float:right;background:transparent;color:white;border:1px solid #92a0b4;border-radius:4px;cursor:pointer}
+.trace .cap{font-size:19px;color:var(--muted);margin-top:12px;line-height:1.3}.trace .cap b{color:var(--ink)}
+.tagline{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px}.tagline code{font-size:22px;font-weight:700;background:var(--ink);color:white;padding:6px 12px;border-radius:8px}.tagline span{font-family:Consolas,monospace;font-size:21px;border:2px solid #c9ced6;border-radius:99px;padding:4px 12px}.tagline .hl{border-color:var(--blue);background:#eaf2fd;color:#175fae;font-weight:700}
+.trow{display:grid;grid-template-columns:150px 1fr 120px;gap:36px;align-items:center;margin-top:16px}
+.trow>div{position:relative}.trow .fr::after,.trow .tcs::after{content:"";position:absolute;right:-24px;top:50%;width:12px;height:12px;border-top:4px solid #8a929e;border-right:4px solid #8a929e;transform:translateY(-50%) rotate(45deg)}
+.fr{border:3px solid #175fae;background:#eaf2fd;border-radius:12px;padding:12px;text-align:center;font-weight:800;font-size:26px;color:#175fae}.fr small,.verd small{display:block;font-size:16px;font-weight:600;margin-top:4px}.fr small{color:var(--muted)}
+.tcs{display:grid;gap:8px}.tc{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:8px;font-size:19px;font-weight:600}.tc b{font-weight:800}.okc{background:#dff1e6;color:var(--green)}.koc{background:#fbe1e5;color:var(--red)}
+.verd{border:3px solid var(--red);background:#fdebee;border-radius:12px;padding:12px 6px;text-align:center;font-weight:800;font-size:24px;color:var(--red)}
+.circ{display:grid;grid-template-columns:1.25fr 1fr auto;gap:40px;align-items:center;margin-top:32px;background:#fff4e9;border-left:5px solid var(--orange);padding:22px 26px}.circ h3{font-size:26px}.circ .cap{font-size:19px;color:var(--muted);margin-top:8px;line-height:1.3}
+.attempts{display:grid;gap:8px}.attempts>div{display:grid;grid-template-columns:110px 1fr 56px;align-items:center;gap:10px;font-size:19px;font-weight:650}.attempts em{font-style:normal;color:var(--red);font-weight:800;text-align:right}
+.dots{display:flex;gap:8px;align-items:center}.dots i,.dotkey{display:inline-block;width:18px;height:18px;border-radius:50%;background:var(--orange)}.dotkey{vertical-align:-3px}.dots b{font-size:17px;color:var(--muted);border:2px dashed #c9ced6;border-radius:6px;padding:1px 8px}
+.bye{font-size:44px;letter-spacing:-.03em}
+.courses{display:grid;grid-template-columns:230px 1fr 1fr 1.15fr;column-gap:44px;row-gap:10px;align-items:center;margin-top:34px}
+.courses .root{grid-column:1;grid-row:1 / span 7;align-self:stretch;border:3px solid var(--accent);background:var(--tint);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:16px}.courses .root .k{font-size:44px;font-weight:800;color:var(--accent)}.courses .root .n{font-size:24px;font-weight:680}
+.clabel{grid-column:2 / span 3;font-size:18px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;margin-top:6px}.ok-l{color:var(--green)}.ko-l{color:var(--red);margin-top:14px}
+.cond,.resc{position:relative;padding:11px 14px;border-radius:10px;font-size:21px;font-weight:650}.cond{background:white;border:2px solid #c9ced6}.okb{border-color:var(--green)}.kob{border-color:#e6a3ae}
+.cond::after,.resc::after{content:"";position:absolute;right:-28px;top:50%;width:12px;height:12px;border-top:4px solid #8a929e;border-right:4px solid #8a929e;transform:translateY(-50%) rotate(45deg)}
+.resc{font-weight:750}.resc.okc{background:#dff1e6;color:var(--green)}.resc.koc{background:#fbe1e5;color:var(--red)}
+.tline{display:flex;gap:7px;align-items:center;flex-wrap:nowrap}.tline code{font-size:18px;font-weight:700;background:var(--ink);color:white;padding:5px 9px;border-radius:7px}.tline span{font-family:Consolas,monospace;font-size:18px;border:2px solid #c9ced6;border-radius:99px;padding:3px 9px}.tline .hl{border-color:var(--blue);background:#eaf2fd;color:#175fae;font-weight:700}
+.cnote{margin-top:26px;font-size:23px;color:var(--muted)}.cnote b{font-family:Consolas,monospace}
 @page{size:16in 9in;margin:0}
 @media print{body{background:white}#deck,.slide{position:static}.slide{display:block;width:16in;height:9in;position:relative;break-after:page;overflow:hidden}.slide:last-child{break-after:auto}.stage{left:0;top:0;transform:scale(.96);transform-origin:top left}.hud,.overlay{display:none!important}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style>
@@ -78,7 +97,7 @@ table{border-collapse:collapse;width:100%;text-align:left;font-size:25px;line-he
 </div><aside class="notes"><p><b>Expositor 1.</b> Buenas tardes, somos el equipo E. Les presentamos cómo verificamos Aforo, nuestra plataforma de venta de entradas, como un sistema completo y desde afuera.</p></aside>
 </section>
 
-<section class="slide" id="flujos" data-sec="45">
+<section class="slide" id="flujos" data-sec="35">
 <div class="stage"><div class="band"></div><p class="section">A · Qué flujos escogimos</p>
 <h2>Cinco flujos de compra, elegidos por riesgo</h2>
 <div class="flow">
@@ -92,11 +111,11 @@ table{border-collapse:collapse;width:100%;text-align:left;font-size:25px;line-he
 <div class="node c5 branch" style="grid-column:4"><span class="k">F5</span><span class="n">Expiración</span><span class="badge">4 casos</span><span class="risk">El cupo debe volver</span></div>
 <p class="legend" style="grid-column:5 / span 2"><b>F2 + F4 = 27 de 48 casos.</b><br>Ahí están el dinero y el inventario.</p>
 </div>
-<footer class="fin"><span>Informe §3 · Selección por riesgo</span><span>02 / 07</span></footer>
-</div><aside class="notes"><p><b>Expositor 1.</b> Este es el camino de compra de Aforo. De él escogimos los cinco flujos en color: sala de espera, reserva, iniciar pago, resultado del pago y expiración, que ocurre cuando el comprador no paga a tiempo.</p><p>Los elegimos por riesgo, impacto por probabilidad. El impacto sube donde hay dinero o inventario; la probabilidad sube donde hay reglas que chocan, procesos asíncronos o un sistema externo. Por eso reserva, con riesgo de sobreventa, y resultado del pago se llevan 27 de los 48 casos. Login y catálogo, en gris, no tienen dinero en juego y los recorremos dentro de los escenarios.</p></aside>
+<footer class="fin"><span>Informe §3 · Selección por riesgo</span><span>02 / 08</span></footer>
+</div><aside class="notes"><p><b>Expositor 1.</b> Este es el camino de compra. Escogimos los cinco flujos en color por riesgo: impacto por probabilidad. El impacto sube donde hay dinero o inventario, y la probabilidad donde hay reglas que chocan, procesos asíncronos o un sistema externo. Por eso reserva, con riesgo de sobreventa, y resultado del pago se llevan 27 de los 48 casos. Login y catálogo, en gris, no manejan dinero y solo se recorren en los escenarios.</p></aside>
 </section>
 
-<section class="slide" id="tecnicas" data-sec="55">
+<section class="slide" id="tecnicas" data-sec="40">
 <div class="stage"><div class="band"></div><p class="section">B · Cómo los probamos</p>
 <h2>24 requisitos, 48 casos, cuatro técnicas</h2>
 <div class="body split" style="gap:56px">
@@ -112,11 +131,29 @@ table{border-collapse:collapse;width:100%;text-align:left;font-size:25px;line-he
 <div class="tags"><span>Playwright</span><span>TypeScript</span><span>Page Objects</span><span>Esperas por estado visible</span></div>
 </div>
 </div>
-<footer class="fin"><span>Informe §§4–5</span><span>03 / 07</span></footer>
-</div><aside class="notes"><p><b>Expositor 1.</b> Para probarlos sacamos 24 requisitos de los contratos y criterios de aceptación del proyecto, y diseñamos 48 casos con cuatro técnicas. Valores límite: por ejemplo, cero y cinco entradas se rechazan, de una a cuatro se aceptan. Tabla de decisión para iniciar pago, con seis reglas según el estado de la orden y de la pasarela. Transición de estados, para que la orden y el pago solo cambien como permite el modelo. Y límites en el tiempo para la expiración.</p><p>39 casos van por API, que es rápida y da amplitud, y 9 por la interfaz, incluidos dos escenarios de punta a punta: una compra completa hasta el límite de cuatro, y dos compradores compitiendo mientras una reserva vence. Todo está automatizado con Playwright y TypeScript, con Page Objects y esperas sobre estados visibles, nunca tiempos fijos.</p></aside>
+<footer class="fin"><span>Informe §§4–5</span><span>03 / 08</span></footer>
+</div><aside class="notes"><p><b>Expositor 1.</b> De los contratos y criterios de aceptación sacamos 24 requisitos y diseñamos 48 casos con cuatro técnicas: valores límite, como cero y cinco entradas que se rechazan; tabla de decisión para iniciar pago; transición de estados para la orden y el pago; y límites en el tiempo para la expiración. 39 casos van por API, que da amplitud, y 9 por la interfaz, incluidos dos escenarios de punta a punta. Usamos Playwright con Page Objects y esperas sobre estados visibles.</p></aside>
 </section>
 
-<section class="slide" id="proceso" data-sec="45">
+<section class="slide" id="cursos" data-sec="30">
+<div class="stage"><div class="band"></div><p class="section">B · Un flujo por dentro</p>
+<h2>Reserva: un curso principal y sus excepciones</h2>
+<div class="courses">
+<div class="root c2"><span class="k">F2</span><span class="n">El comprador reserva</span></div>
+<p class="clabel ok-l">Curso principal</p>
+<div class="cond okb">Cantidad y cupo válidos</div><div class="resc okc">201 · orden creada</div><div class="tline"><code>TC-F2-01</code><span>@F2</span><span class="hl">@FR-06</span></div>
+<p class="clabel ko-l">Cursos de excepción · el cupo no cambia</p>
+<div class="cond kob">Cantidad 0</div><div class="resc koc">422 · dato inválido</div><div class="tline"><code>TC-F2-02</code><span>@F2</span><span class="hl">@FR-07</span></div>
+<div class="cond kob">Pide 4 y quedan 3</div><div class="resc koc">409 · agotado</div><div class="tline"><code>TC-F2-06</code><span>@F2</span><span class="hl">@FR-08</span></div>
+<div class="cond kob">Pide 5 entradas</div><div class="resc koc">409 · supera el límite</div><div class="tline"><code>TC-F2-08</code><span>@F2</span><span class="hl">@FR-09</span></div>
+<div class="cond kob">Ya tiene una reserva activa</div><div class="resc koc">409 · reserva existente</div><div class="tline"><code>TC-F2-12</code><span>@F2</span><span class="hl">@FR-10</span></div>
+</div>
+<p class="cnote">La etiqueta <b class="blue">@FR</b> une cada prueba con su requisito. Con ellas se arma la matriz de trazabilidad.</p>
+<footer class="fin"><span>Informe §4 · F2 Reserva</span><span>04 / 08</span></footer>
+</div><aside class="notes"><p><b>Expositor 1.</b> Así se ve un flujo por dentro, en este caso la reserva. El curso principal es una reserva válida, que crea la orden. Los cursos de excepción son una cantidad inválida, pedir más de lo que queda, superar el límite de cuatro o tener ya una reserva activa: cada uno debe dar su error y no tocar el cupo. Cada prueba lleva la etiqueta del requisito que verifica; con esas etiquetas armamos la matriz.</p></aside>
+</section>
+
+<section class="slide" id="proceso" data-sec="35">
 <div class="stage"><div class="band"></div><p class="section">E · Cómo fue el proceso</p>
 <h2>Del despliegue a la matriz de trazabilidad</h2>
 <div class="pipe">
@@ -134,11 +171,11 @@ table{border-collapse:collapse;width:100%;text-align:left;font-size:25px;line-he
 <div><b>Sector</b>propio por caso límite</div>
 <div><b>Lectura previa</b>como referencia</div>
 </div>
-<footer class="fin"><span>Informe §5 · Protocolo P0–P4</span><span>04 / 07</span></footer>
-</div><aside class="notes"><p><b>Expositor 1.</b> Así fue el proceso. Con un solo comando encendemos el entorno en GCP y sembramos los datos de prueba. Un control verifica que la versión desplegada sea la correcta. Luego GitHub Actions corre la suite con la pasarela normal y, aparte y en serie, corremos los casos de falla de la pasarela, porque ese modo afecta a todo el sistema. Unimos los dos resultados en la matriz de trazabilidad. Al final apagamos el entorno y comprobamos que las pruebas salen inconclusas, no fallidas.</p><p>Para que las pruebas no se pisen, cada corrida tiene sus propios eventos, cada prueba su propio comprador, y comparamos siempre contra la disponibilidad leída antes. Ahora mi compañero presenta los resultados.</p></aside>
+<footer class="fin"><span>Informe §5 · Protocolo P0–P4</span><span>05 / 08</span></footer>
+</div><aside class="notes"><p><b>Expositor 1.</b> El proceso: un comando enciende el entorno en GCP y siembra los datos, y un control verifica la versión. GitHub Actions corre la suite con la pasarela normal y, aparte y en serie, corremos las fallas de la pasarela, porque afectan a todo el sistema. Unimos los resultados y, al apagar el entorno, las pruebas salen inconclusas, no fallidas. Cada corrida y cada prueba usan sus propios datos. Ahora mi compañero presenta los resultados.</p></aside>
 </section>
 
-<section class="slide" id="resultados" data-sec="35">
+<section class="slide" id="resultados" data-sec="40">
 <div class="stage"><div class="band"></div><p class="section">D · Resultados</p>
 <h2>46 de 50 pruebas pasaron</h2>
 <div class="res">
@@ -146,21 +183,22 @@ table{border-collapse:collapse;width:100%;text-align:left;font-size:25px;line-he
 <ul class="leg"><li style="--dot:var(--green)">46 pasan</li><li style="--dot:var(--red)">2 fallan</li><li style="--dot:#e08a1e">2 fallo esperado (XFAIL)</li></ul></div>
 <div><div class="donut" style="background:conic-gradient(var(--green) 0 83.33%,var(--red) 83.33% 100%)"><div class="hole"><strong>20/24</strong><span>requisitos</span></div></div>
 <ul class="leg"><li style="--dot:var(--green)">20 cumplen</li><li style="--dot:var(--red)">4 fallan</li><li style="--dot:#c9ced6">0 sin verificar</li></ul></div>
-<div class="fbars" aria-label="Resultado por funcionalidad">
-<div><span>F1 Espera</span><span class="fb" style="width:43.75%"><i class="g" style="flex:6"></i><i class="o" style="flex:1"></i></span><span class="t">7</span></div>
-<div><span>F2 Reserva</span><span class="fb" style="width:100%"><i class="g" style="flex:14"></i><i class="o" style="flex:1"></i><i class="r" style="flex:1"></i></span><span class="t">16</span></div>
-<div><span>F3 Pago</span><span class="fb" style="width:50%"><i class="g" style="flex:8"></i></span><span class="t">8</span></div>
-<div><span>F4 Resultado</span><span class="fb" style="width:68.75%"><i class="g" style="flex:10"></i><i class="r" style="flex:1"></i></span><span class="t">11</span></div>
-<div><span>F5 Expiración</span><span class="fb" style="width:25%"><i class="g" style="flex:4"></i></span><span class="t">4</span></div>
-<div><span>Escenarios</span><span class="fb" style="width:12.5%"><i class="g" style="flex:2"></i></span><span class="t">2</span></div>
-<div><span>Smoke</span><span class="fb" style="width:12.5%"><i class="g" style="flex:2"></i></span><span class="t">2</span></div>
+<div class="trace">
+<p class="metric-label">Matriz de trazabilidad · ejemplo</p>
+<p class="cap" style="margin-top:4px">El reporte agrupa las pruebas por su etiqueta <b class="blue">@FR-07</b>:</p>
+<div class="trow">
+<div class="fr">FR-07<small>Cantidad inválida: 422</small></div>
+<div class="tcs"><span class="tc okc">F2-02 · q = 0<b>PASS</b></span><span class="tc okc">F2-03 · q = 1.5<b>PASS</b></span><span class="tc koc">F2-04 · q = 2³¹<b>FAIL</b></span></div>
+<div class="verd">FALLA<small>DEF-01</small></div>
+</div>
+<p class="cap"><b>Un solo caso en rojo basta para que el requisito falle.</b></p>
 </div>
 </div>
-<footer class="fin"><span>Informe §§5–6 · Corrida oficial P1 + P2</span><span>05 / 07</span></footer>
-</div><aside class="notes"><p><b>Expositor 2.</b> De 50 pruebas automatizadas, 46 pasaron, 2 fallaron y 2 fallaron de forma esperada, porque el defecto ya estaba registrado. En requisitos, los 24 tienen veredicto: 20 cumplen y 4 fallan. Como ven en las barras, las fallas están en sala de espera, reserva y resultado del pago; iniciar pago, expiración y los dos escenarios pasaron completos.</p></aside>
+<footer class="fin"><span>Informe §§5–6 · Corrida oficial P1 + P2</span><span>06 / 08</span></footer>
+</div><aside class="notes"><p><b>Expositor 2.</b> De 50 pruebas, 46 pasaron, 2 fallaron y 2 fallaron de forma esperada, porque el defecto ya estaba registrado. De 24 requisitos, 20 cumplen y 4 fallan.</p><p>Este es un ejemplo de la matriz: el reporte agrupa por la etiqueta FR-07 las tres pruebas de cantidad inválida. Cero y decimal pasan, pero dos a la treinta y uno da error 500. Basta un caso en rojo para que el requisito falle.</p></aside>
 </section>
 
-<section class="slide" id="defectos" data-sec="65">
+<section class="slide" id="defectos" data-sec="50">
 <div class="stage"><div class="band"></div><p class="section">D · Defectos encontrados</p>
 <h2>Un pago rechazado terminó en orden pagada <span class="pill">DEF-04 · Alta</span></h2>
 <div class="story">
@@ -175,125 +213,36 @@ table{border-collapse:collapse;width:100%;text-align:left;font-size:25px;line-he
 <div class="dcard"><span class="pill m">Media</span><h3>DEF-03</h3><p>Al vencer el pase, la pantalla no vuelve sola a la fila.</p></div>
 <div class="dcard"><span class="pill m">Media</span><h3>DEF-05</h3><p>Con dos pestañas, se reserva con el pase de otro comprador. Exploratoria.</p></div>
 </div>
-<footer class="fin"><span>Informe §7 · Reproducibles por UI o API</span><span>06 / 07</span></footer>
-</div><aside class="notes"><p><b>Expositor 2.</b> El defecto más grave es este. Un comprador reserva y en el pago elige rechazar. El pago queda rechazado y, según la máquina de estados del proyecto, ese estado es final. Después la pasarela envía una aprobación firmada para ese mismo pago, y la orden pasa a pagada. Es decir, una orden queda pagada con un pago rechazado.</p><p>El otro de prioridad alta: los eventos que crea el organizador no se pueden reservar, por un formato de identificador que el servicio de órdenes rechaza. Los demás son de prioridad media: una cantidad enorme devuelve error 500 en vez de 422, la pantalla no vuelve sola a la fila cuando vence el pase, y en la sesión exploratoria vimos que con dos pestañas se puede reservar con el pase de otro comprador.</p></aside>
+<footer class="fin"><span>Informe §7 · Reproducibles por UI o API</span><span>07 / 08</span></footer>
+</div><aside class="notes"><p><b>Expositor 2.</b> El defecto más grave es este. Un comprador reserva y en el pago elige rechazar. El pago queda rechazado y, según la máquina de estados del proyecto, ese estado es final. Después la pasarela envía una aprobación firmada para ese mismo pago, y la orden pasa a pagada. Es decir, una orden queda pagada con un pago rechazado.</p><p>El otro de prioridad alta: los eventos que crea el organizador no se pueden reservar. Los demás, de prioridad media, están en las tarjetas: el error 500 que ya vimos, la pantalla que no vuelve sola a la fila y una reserva con el pase de otro comprador.</p></aside>
 </section>
 
-<section class="slide" id="fuera" data-sec="45">
+<section class="slide" id="fuera" data-sec="60">
 <div class="stage"><div class="band"></div><p class="section">C · Qué quedó por fuera</p>
 <h2>Lo que no verificamos, y por qué</h2>
-<div class="out">
-<div class="card off"><span class="tag">No seleccionado</span><h3>Login, catálogo y Mis órdenes</h3><p class="cap">Impacto medio, sin dinero. Se recorren en los escenarios.</p></div>
-<div class="card c2"><span class="tag">Fuera de alcance</span><h3>Rendimiento y concurrencia</h3><p class="cap">Son atributos no funcionales.</p></div>
-<div class="card c4"><span class="tag">No observable</span><h3>Un solo evento de orden pagada</h3><p class="cap">Nadie lo consume: no se ve desde afuera.</p></div>
-<div class="card c3"><span class="tag">Sustituto</span><h3>Pasarela de pago real</h3><p class="cap">Usamos el simulador que trae el producto.</p></div>
+<div class="out" style="margin-top:36px">
+<div class="card off" style="min-height:190px"><span class="tag">No seleccionado</span><h3>Login, catálogo y Mis órdenes</h3><p class="cap">Impacto medio, sin dinero. Se recorren en los escenarios.</p></div>
+<div class="card c2" style="min-height:190px"><span class="tag">Fuera de alcance</span><h3>Rendimiento y concurrencia</h3><p class="cap">Son atributos no funcionales.</p></div>
+<div class="card c4" style="min-height:190px"><span class="tag">No observable</span><h3>Un solo evento de orden pagada</h3><p class="cap">Nadie lo consume: no se ve desde afuera.</p></div>
+<div class="card c3" style="min-height:190px"><span class="tag">Sustituto</span><h3>Pasarela de pago real</h3><p class="cap">Usamos el simulador que trae el producto.</p></div>
 </div>
-<div class="thanks"><div class="callout warn"><p><b>Riesgo residual:</b> 7 requisitos con un solo caso y 9 problemas en los requisitos.</p></div><strong>Gracias</strong></div>
-<footer class="fin"><span>Informe §§3, 6–7</span><span>07 / 07</span></footer>
-</div><aside class="notes"><p><b>Expositor 2.</b> Por último, lo que dejamos por fuera. Login, catálogo y Mis órdenes no los seleccionamos por su impacto medio, aunque los recorremos dentro de los escenarios. Rendimiento y concurrencia son atributos no funcionales, fuera del alcance de esta entrega. Que se emita un solo evento de orden pagada no se puede observar, porque ningún servicio lo consume. Y la pasarela es el simulador que trae el producto, no una real.</p><p>Queda riesgo en los siete requisitos que tienen un solo caso y en nueve problemas que encontramos en los propios requisitos, como reglas ambiguas o contradictorias. Gracias, quedamos atentos a sus preguntas.</p></aside>
-</section>
-
-<!-- ============ RESPALDO PARA PREGUNTAS ============ -->
-
-<section class="slide backup" id="r-decision">
-<div class="stage"><div class="band"></div><p class="section">Respaldo · Diseño F3</p><h2>La tabla de decisión cubrió seis reglas de pago</h2>
-<p class="sub">Estado de la orden, modo de la pasarela y falla previa determinan el resultado esperado.</p>
-<div class="body">
-<table class="compact"><thead><tr><th>Regla</th><th>Orden</th><th>PSP</th><th>Falla previa</th><th>Resultado observable</th><th>Caso</th></tr></thead><tbody>
-<tr><td>R1</td><td><code>PENDING_PAYMENT</code></td><td>Normal</td><td>No</td><td>Checkout por el total de la orden</td><td><code>F3-01</code></td></tr>
-<tr><td>R2</td><td><code>PENDING_PAYMENT</code></td><td>Error</td><td>Cualquiera</td><td>503 con <code>correlationId</code>, orden pendiente</td><td><code>F3-04/20</code></td></tr>
-<tr><td>R3</td><td><code>PENDING_PAYMENT</code></td><td>Timeout</td><td>Cualquiera</td><td>503 con <code>correlationId</code>, orden pendiente</td><td><code>F3-05</code></td></tr>
-<tr><td>R4</td><td><code>EXPIRED</code></td><td>Cualquiera</td><td>Cualquiera</td><td>409 <code>RESERVATION_EXPIRED</code></td><td><code>F3-02</code></td></tr>
-<tr><td>R5</td><td><code>PAID</code></td><td>Cualquiera</td><td>Cualquiera</td><td>409 <code>RESERVATION_EXPIRED</code></td><td><code>F3-03</code></td></tr>
-<tr><td>R6</td><td><code>PENDING_PAYMENT</code></td><td>Normal</td><td>Sí</td><td>Un intento nuevo llega al checkout</td><td><code>F3-06</code></td></tr>
-</tbody></table>
-<p class="small muted" style="margin-top:20px">FR-16 se verificó aparte con TC-F3-07 y el registro de solicitudes recibidas por la PSP.</p>
-</div><footer class="fin"><span>Informe §4 · F3</span><span>Respaldo R1</span></footer>
-</div><aside class="notes"><p>Un 503 es el resultado correcto cuando falla la pasarela, siempre que la orden conserve el estado pendiente. Con la PSP recuperada, un intento nuevo debe llegar al checkout. R4 y R5 responden 409 sin importar el modo de la PSP.</p></aside>
-</section>
-
-<section class="slide backup" id="r-escenarios">
-<div class="stage"><div class="band"></div><p class="section">Respaldo · Escenarios por interfaz</p><h2>Los dos recorridos encadenados pasaron</h2>
-<p class="sub">El resultado de cada paso prepara el siguiente y se comprueba desde la frontera.</p>
-<div class="body split even">
-<article class="scenario"><h3>SC-1 · Compra y límite de 4</h3><ol class="step-list">
-<li><span class="step">01</span><span>Login, evento QA y admisión desde la fila.</span></li>
-<li><span class="step">02</span><span>Reserva 3, valida el monto y paga.</span></li>
-<li><span class="step">03</span><span>Confirma <code>PAID</code> en Mis órdenes.</span></li>
-<li><span class="step">04</span><span>Intenta 2 más. Recibe <code>LIMIT_EXCEEDED</code>, conserva el cupo y compra 1.</span></li></ol>
-<p class="small muted"><code>TC-SC1-01</code> · F1, F2, F3 y F4</p></article>
-<article class="scenario"><h3>SC-2 · Contienda y expiración</h3><ol class="step-list">
-<li><span class="step">01</span><span>B elige 4 en un sector de 6 cupos.</span></li>
-<li><span class="step">02</span><span>A reserva 4 y B recibe <code>SOLD_OUT</code> en UI.</span></li>
-<li><span class="step">03</span><span>La reserva de A vence y B vuelve a ver 6.</span></li>
-<li><span class="step">04</span><span>B reserva 4, paga y confirma <code>PAID</code>.</span></li></ol>
-<p class="small muted"><code>TC-SC2-01</code> · F2, F4 y F5</p></article>
-</div><footer class="fin"><span>Informe §4 · Escenarios encadenados</span><span>Respaldo R2</span></footer>
-</div><aside class="notes"><p>SC-1 comprueba el borde acumulado: el límite de 4 depende de pagos anteriores. SC-2 aísla dos compradores y usa el evento TTL30 para ver la recuperación de inventario con el reloj real del servidor.</p></aside>
-</section>
-
-<section class="slide backup" id="r-adecuacion">
-<div class="stage"><div class="band"></div><p class="section">Respaldo · Adecuación</p><h2>Requisitos con veredicto de falla</h2>
-<p class="sub">20 cumplieron, 4 fallaron y ninguno del conjunto seleccionado quedó sin verificar.</p>
-<div class="body split">
-<div><table><thead><tr><th>Requisito</th><th>Caso</th><th>Resultado del FR</th></tr></thead><tbody>
-<tr><td><code>FR-05</code></td><td><code>TC-F1-22</code></td><td class="red">Falla · XFAIL</td></tr>
-<tr><td><code>FR-07</code></td><td><code>TC-F2-04</code></td><td class="red">Falla · FAIL</td></tr>
-<tr><td><code>FR-13</code></td><td><code>TC-F2-15</code></td><td class="red">Falla · XFAIL</td></tr>
-<tr><td><code>FR-20</code></td><td><code>TC-F4-07</code></td><td class="red">Falla · FAIL</td></tr>
-</tbody></table><p class="small muted" style="margin-top:18px">El reporter enlaza etiquetas como <code>@FR-09</code> con los casos y sus veredictos.</p></div>
-<div class="stack"><div class="callout warn"><h3>Siete FR dependen de un solo caso</h3><p class="small">FR-03, 05, 10, 12, 13, 16 y 22. FR-16 se observó en una sola serie y con una instancia de <code>orders</code>.</p></div>
-<div class="rule"><h3>Riesgo residual</h3><p class="small">Login, catálogo y Mis órdenes solo se atraviesan. La emisión única de <code>OrderPaid</code> no tiene un consumidor observable.</p></div></div>
-</div><footer class="fin"><span>Informe §6</span><span>Respaldo R3</span></footer>
-</div><aside class="notes"><p>Un requisito con veredicto de falla sí se probó. FR-07 pasa con cero y con decimal, pero falla con 2³¹: varios casos verdes no compensan la falla de un curso del requisito.</p></aside>
-</section>
-
-<section class="slide backup" id="r-defectos">
-<div class="stage"><div class="band"></div><p class="section">Respaldo · Hallazgos de la suite</p><h2>Esperado frente a observado</h2>
-<p class="sub">Cuatro casos automatizados fallaron. Todos se reproducen por la UI o la API pública.</p>
-<div class="body">
-<table class="defects"><thead><tr><th>Defecto</th><th>Estímulo</th><th>Esperado / observado</th><th>Prioridad</th></tr></thead><tbody>
-<tr><td>DEF-02<span class="detail">FR-13</span></td><td>Reservar en un evento publicado por el organizador</td><td>201 / 422, por el ID UUID v5 que entrega el catálogo</td><td><b class="red">Alta</b><span class="detail">XFAIL</span></td></tr>
-<tr><td>DEF-04<span class="detail">FR-20(c)</span></td><td>Enviar <code>APPROVED</code> firmado después de <code>DECLINED</code></td><td>Orden pendiente / la orden cambia a <code>PAID</code></td><td><b class="red">Alta</b><span class="detail">FAIL</span></td></tr>
-<tr><td>DEF-01<span class="detail">FR-07</span></td><td>Enviar cantidad <code>2³¹</code> al reservar</td><td>422 / 500</td><td><b>Media</b><span class="detail">FAIL</span></td></tr>
-<tr><td>DEF-03<span class="detail">FR-05</span></td><td>Dejar vencer el pase desde la pantalla de compra</td><td>Volver a la fila / aviso con enlace a la fila</td><td><b>Media</b><span class="detail">XFAIL</span></td></tr>
-</tbody></table>
-</div><footer class="fin"><span>Informe §7 · DEF-01 a DEF-04</span><span>Respaldo R4</span></footer>
-</div><aside class="notes"><p>DEF-04 corresponde a TC-C4-11 de D1, ahora visible de punta a punta. DEF-01 es el overflow int4 que ya se vio en D2.</p></aside>
-</section>
-
-<section class="slide backup" id="r-exploracion">
-<div class="stage"><div class="band"></div><p class="section">Respaldo · Exploración</p><h2>Las sesiones exploratorias detectaron un defecto y reglas por precisar</h2>
-<div class="body explore">
-<article class="rule"><h3>EXP-A · Sesión y navegación</h3><p>18 observaciones. Un cambio de comprador entre pestañas permitió reservar con el pase de otra sesión.</p><p class="small"><b>DEF-05</b> quedó documentado sin caso automatizado. Paginación e inicio de sesión requieren precisar su comportamiento.</p></article>
-<article class="rule"><h3>EXP-B · Reserva y pago</h3><p>Las repeticiones conservaron los identificadores. Con la PSP en error, la orden quedó pendiente y se observó el 503.</p><p class="small">La sesión no reveló defectos. Queda por especificar el destino del segundo <code>APPROVED</code> cuando hay dos checkouts.</p></article>
+<div class="circ">
+<div><span class="tag" style="color:var(--orange)">Problema en un requisito · asunción [A]</span><h3>«5 fallos abren el circuito»: ¿llamadas o intentos?</h3><p class="cap">La fuente no lo define. Asumimos llamadas a la pasarela y lo marcamos [A].</p></div>
+<div class="attempts">
+<div><span>Intento 1</span><span class="dots"><i></i><i></i><i></i></span><em>503</em></div>
+<div><span>Intento 2</span><span class="dots"><i></i><i></i></span><em>503</em></div>
+<div class="open"><span>Intento 3+</span><span class="dots"><b>sin llamar</b></span><em>503</em></div>
+<p class="cap"><i class="dotkey"></i> = una llamada a la pasarela · 2 intentos = 5 llamadas</p>
 </div>
-<footer class="fin"><span>Informe §7 · EXP-A y EXP-B</span><span>Respaldo R5</span></footer>
-</div><aside class="notes"><p>EXP-B: el doble clic de reserva y pago conservó los identificadores y la reserva hizo un solo decremento de cupo. Decline mantuvo la orden pendiente.</p></aside>
-</section>
-
-<section class="slide backup" id="r-circuito">
-<div class="stage"><div class="band"></div><p class="section">Respaldo · TC-F3-07</p><h2>El circuito abrió tras 5 llamadas a la PSP</h2>
-<p class="sub">Dos intentos del comprador agotaron ese umbral por los reintentos de la aplicación.</p>
-<div class="body split">
-<table><thead><tr><th>Intento del comprador</th><th class="num">Llamadas a la PSP</th><th>Respuesta del sistema</th></tr></thead><tbody><tr><td>1</td><td class="num">3</td><td>503</td></tr><tr><td>2</td><td class="num">2</td><td>503</td></tr><tr><td>3 a 8</td><td class="num">0</td><td>503</td></tr></tbody></table>
-<div class="stack"><div class="rule"><h3>Observación en la frontera</h3><p class="small">Se cruzaron los <code>correlationId</code> de ocho intentos con las solicitudes que recibió la PSP simulada.</p></div><div class="callout warn"><p class="small"><b>D-18 [A]</b> El enunciado dice cinco fallas consecutivas. El equipo tomó como unidad las llamadas a la PSP.</p></div></div>
-</div><footer class="fin"><span>Informe §§5 y 7 · FR-16</span><span>Respaldo R6</span></footer>
-</div><aside class="notes"><p>El circuito en memoria de orders se infirió por su efecto, sin leer su estado interno. Si la unidad fueran los intentos del comprador, el umbral observado sería dos.</p></aside>
-</section>
-
-<section class="slide backup" id="r-fuentes">
-<div class="stage"><div class="band"></div><p class="section">Respaldo · Fuentes</p><h2>Informe, código y evidencia de ejecución</h2>
-<div class="body split even">
-<div class="stack"><div class="rule"><h3>Entrega del Equipo E</h3><p><a href="https://docs.google.com/document/d/1Zb2mePuuIbjMLOvqnE1kJqMja24Hxd1L_R551W9h-rU/edit?tab=t.0">Informe final team-E-p3</a></p><p class="small muted">§§3–4 requisitos y diseño · §5 ejecución · §§6–7 adecuación y hallazgos.</p></div><div class="rule"><h3>Material de clase</h3><p class="small">Project Delivery 3, Laboratory 3 y las lecturas de la Unidad 4 sobre verificación de sistema.</p></div></div>
-<div class="stack"><div class="rule"><h3>Repositorio y ejecución</h3><p><a href="https://github.com/Arquitectura-en-la-Nube-2026/aforo/tree/35b7cbb">Producto <code>35b7cbb</code></a></p><p><a href="https://github.com/Arquitectura-en-la-Nube-2026/aforo/tree/v1.0.0-p3/quality/p3">Suite <code>v1.0.0-p3</code></a></p><p><a href="https://github.com/Arquitectura-en-la-Nube-2026/aforo/actions/runs/48853710239">Corrida P1 <code>48853710239</code></a></p><p><a href="https://github.com/Arquitectura-en-la-Nube-2026/aforo/blob/v1.0.0-p3/quality/p3/exp-b-juan-jose.md">Registro de EXP-B</a></p></div></div>
-</div><footer class="fin"><span>Aforo · Equipo E</span><span>Respaldo R7</span></footer>
-</div><aside class="notes"><p>Abre el informe para la matriz completa de FR o los pasos de reproducción. Los enlaces requieren internet; la presentación funciona sin conexión.</p></aside>
+<strong class="bye">Gracias</strong>
+</div>
+<footer class="fin"><span>Informe §§3, 6–7</span><span>08 / 08</span></footer>
+</div><aside class="notes"><p><b>Expositor 2.</b> Por último, lo que dejamos fuera. Login, catálogo y Mis órdenes, por su impacto medio; los recorremos en los escenarios. Rendimiento y concurrencia, porque son no funcionales. Que se emita un solo evento de orden pagada no se puede observar, porque nadie lo consume. Y la pasarela es el simulador del producto.</p><p>También encontramos problemas en los requisitos. La regla dice que el circuito se abre tras cinco fallos, pero no dice si son llamadas a la pasarela o intentos del comprador. Como el sistema reintenta por dentro, dos intentos ya suman cinco llamadas. Asumimos llamadas y lo marcamos como asunción. Gracias, quedamos atentos a sus preguntas.</p></aside>
 </section>
 </main>
 <nav class="hud" aria-label="Controles de presentación">
 <button id="prev" type="button" aria-label="Diapositiva anterior" title="Anterior (←)">←</button>
-<output id="count" aria-live="polite">1 / 14</output>
+<output id="count" aria-live="polite">1 / 8</output>
 <button id="next" type="button" aria-label="Diapositiva siguiente" title="Siguiente (→)">→</button>
 <button id="noteBtn" type="button" aria-expanded="false" aria-controls="speaker" title="Notas del orador (N)">Notas</button>
 </nav>
