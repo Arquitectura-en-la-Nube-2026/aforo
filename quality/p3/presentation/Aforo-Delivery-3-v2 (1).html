@@ -78,6 +78,10 @@ table{border-collapse:collapse;width:100%;text-align:left;font-size:25px;line-he
 .resc{font-weight:750}.resc.okc{background:#dff1e6;color:var(--green)}.resc.koc{background:#fbe1e5;color:var(--red)}
 .tline{display:flex;gap:7px;align-items:center;flex-wrap:nowrap}.tline code{font-size:18px;font-weight:700;background:var(--ink);color:white;padding:5px 9px;border-radius:7px}.tline span{font-family:Consolas,monospace;font-size:18px;border:2px solid #c9ced6;border-radius:99px;padding:3px 9px}.tline .hl{border-color:var(--blue);background:#eaf2fd;color:#175fae;font-weight:700}
 .cnote{margin-top:26px;font-size:23px;color:var(--muted)}.cnote b{font-family:Consolas,monospace}
+.lane{border-radius:12px;padding:14px 18px;color:var(--ink)}.l-api{background:#eaf2fd;border-left:6px solid var(--blue)}.l-ui{background:#f5ecfa;border-left:6px solid var(--purple)}
+.lane .lh{display:flex;justify-content:space-between;align-items:center;gap:10px}.lane .lh b{font-size:25px}.lane .lh code{font-size:17px;background:white;padding:3px 8px;border-radius:6px}.lane p{font-size:19px;color:var(--muted);margin-top:6px;line-height:1.3}
+.uigrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.uigrid span{display:flex;justify-content:space-between;align-items:center;background:white;border-left:5px solid var(--accent,var(--ink));border-radius:6px;padding:5px 10px;font-size:17px;font-weight:650}.uigrid span b{font-size:19px;color:var(--accent,var(--ink))}.uigrid .scn{grid-column:1 / span 2;--accent:var(--ink)}
+.toolnote{font-size:19px;color:var(--muted);line-height:1.3}.toolnote b{color:var(--ink)}
 @page{size:16in 9in;margin:0}
 @media print{body{background:white}#deck,.slide{position:static}.slide{display:block;width:16in;height:9in;position:relative;break-after:page;overflow:hidden}.slide:last-child{break-after:auto}.stage{left:0;top:0;transform:scale(.96);transform-origin:top left}.hud,.overlay{display:none!important}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style>
@@ -97,7 +101,7 @@ table{border-collapse:collapse;width:100%;text-align:left;font-size:25px;line-he
 </div><aside class="notes"><p><b>Expositor 1.</b> Buenas tardes, somos el equipo E. Les presentamos cómo verificamos Aforo, nuestra plataforma de venta de entradas, como un sistema completo y desde afuera.</p></aside>
 </section>
 
-<section class="slide" id="flujos" data-sec="35">
+<section class="slide" id="flujos" data-sec="30">
 <div class="stage"><div class="band"></div><p class="section">A · Qué flujos escogimos</p>
 <h2>Cinco flujos de compra, elegidos por riesgo</h2>
 <div class="flow">
@@ -115,24 +119,25 @@ table{border-collapse:collapse;width:100%;text-align:left;font-size:25px;line-he
 </div><aside class="notes"><p><b>Expositor 1.</b> Este es el camino de compra. Escogimos los cinco flujos en color por riesgo: impacto por probabilidad. El impacto sube donde hay dinero o inventario, y la probabilidad donde hay reglas que chocan, procesos asíncronos o un sistema externo. Por eso reserva, con riesgo de sobreventa, y resultado del pago se llevan 27 de los 48 casos. Login y catálogo, en gris, no manejan dinero y solo se recorren en los escenarios.</p></aside>
 </section>
 
-<section class="slide" id="tecnicas" data-sec="40">
+<section class="slide" id="tecnicas" data-sec="45">
 <div class="stage"><div class="band"></div><p class="section">B · Cómo los probamos</p>
 <h2>24 requisitos, 48 casos, cuatro técnicas</h2>
 <div class="body split" style="gap:56px">
 <div class="cards two">
-<div class="card c2"><h3>Valores límite</h3><div class="nline"><span class="ko">0</span><span class="ok">1</span><span class="ok">2</span><span class="ok">3</span><span class="ok">4</span><span class="ko">5</span></div><p class="cap">Entradas por persona: 0 y 5 se rechazan.</p></div>
+<div class="card c2"><h3>Partición y valores límite</h3><div class="nline"><span class="ko">0</span><span class="ok">1</span><span class="ok">2</span><span class="ok">3</span><span class="ok">4</span><span class="ko">5</span></div><p class="cap">Entradas por persona: 0 y 5 se rechazan.</p></div>
 <div class="card c3"><h3>Tabla de decisión</h3><div class="chips"><span class="ok"><small>R1</small>OK</span><span class="ko"><small>R2</small>503</span><span class="ko"><small>R3</small>503</span><span class="wait"><small>R4</small>409</span><span class="wait"><small>R5</small>409</span><span class="ok"><small>R6</small>OK</span></div><p class="cap">Iniciar pago: orden × pasarela × falla previa.</p></div>
 <div class="card c4"><h3>Transición de estados</h3><div class="states"><span class="s">PENDIENTE</span><i></i><span class="s g">PAGADA · VENCIDA</span><span class="s">RECHAZADO</span><i class="never"></i><span class="s r">APROBADO</span></div><p class="cap">Solo los cambios que permite el modelo. Rojo: nunca debe ocurrir.</p></div>
-<div class="card c5"><h3>Límites en el tiempo</h3><div class="tl"><span class="g" style="flex:4">TTL 30 s</span><span class="o" style="flex:3">+60 s</span><span class="r" style="flex:3">VENCIDA</span></div><p class="cap">Antes sigue pendiente; después, el cupo vuelve.</p></div>
+<div class="card c5"><h3>Valores límite en el tiempo</h3><div class="tl"><span class="g" style="flex:4">TTL 30 s</span><span class="o" style="flex:3">+60 s</span><span class="r" style="flex:3">VENCIDA</span></div><p class="cap">Antes sigue pendiente; después, el cupo vuelve.</p></div>
 </div>
-<div class="stack" style="gap:30px">
-<div><div class="sbar"><span style="flex:39;background:var(--blue)">API · 39</span><span style="flex:9;background:var(--purple)">UI · 9</span></div><div class="sblab"><span>Amplitud y rapidez</span><span>Escenarios</span></div></div>
-<div class="stack" style="gap:12px"><div class="sc"><b>SC-1</b><span>Compra completa hasta el límite de 4</span></div><div class="sc"><b>SC-2</b><span>Dos compradores y una reserva que vence</span></div></div>
-<div class="tags"><span>Playwright</span><span>TypeScript</span><span>Page Objects</span><span>Esperas por estado visible</span></div>
+<div class="stack" style="gap:16px">
+<div class="lane l-api"><div class="lh"><b>API · 39 casos</b><code>request</code></div><p>Llama directo a la API pública, como lo haría un programa del comprador.</p></div>
+<div class="lane l-ui"><div class="lh"><b>Interfaz · 9 casos</b><code>navegador</code></div><p>Chrome automático: hace clic, escribe y lee lo que aparece en pantalla.</p>
+<div class="uigrid"><span class="c1">Sala de espera<b>2</b></span><span class="c2">Reserva<b>1</b></span><span class="c3">Iniciar pago<b>1</b></span><span class="c4">Resultado del pago<b>2</b></span><span class="c5">Expiración<b>1</b></span><span class="scn">Escenarios SC-1 y SC-2<b>2</b></span></div></div>
+<p class="toolnote">Ambas con <b>Playwright + TypeScript</b>. Page Objects y esperas por estado visible.</p>
 </div>
 </div>
 <footer class="fin"><span>Informe §§4–5</span><span>03 / 08</span></footer>
-</div><aside class="notes"><p><b>Expositor 1.</b> De los contratos y criterios de aceptación sacamos 24 requisitos y diseñamos 48 casos con cuatro técnicas: valores límite, como cero y cinco entradas que se rechazan; tabla de decisión para iniciar pago; transición de estados para la orden y el pago; y límites en el tiempo para la expiración. 39 casos van por API, que da amplitud, y 9 por la interfaz, incluidos dos escenarios de punta a punta. Usamos Playwright con Page Objects y esperas sobre estados visibles.</p></aside>
+</div><aside class="notes"><p><b>Expositor 1.</b> De los contratos y criterios de aceptación sacamos 24 requisitos y diseñamos 48 casos con cuatro técnicas: partición de equivalencia y valores límite, como cero y cinco entradas que se rechazan; tabla de decisión para iniciar pago; transición de estados para la orden y el pago; y valores límite en el tiempo para la expiración.</p><p>Los casos se ejecutan de dos formas, ambas con Playwright. 39 llaman directo a la API pública, que es rápido y da amplitud. 9 usan un navegador automático que hace clic y lee la pantalla, como un comprador real: cubren lo que solo se ve en la interfaz en cada flujo, más los dos escenarios de punta a punta.</p></aside>
 </section>
 
 <section class="slide" id="cursos" data-sec="30">
