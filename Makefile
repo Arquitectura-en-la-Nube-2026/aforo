@@ -112,6 +112,38 @@ deploy: ## Deploy one unit from main through CI (immutable artifact, blue/green)
 	echo "Deploying $(SERVICE) from main: $$(gh run view $$RUN --json url -q .url)" && \
 	gh run watch "$$RUN" --exit-status
 
+# deploy-all: every unit from main through its CI workflow, in dependency order (D-19 path per
+# unit). Run ids are captured by creation time after a timestamp taken just before the dispatch,
+# not as "the latest run", so a concurrent run is never watched by mistake (the polling bug of
+# make deploy). Fails fast on the first failed workflow and prints the total lead time.
+DEPLOY_SERIAL   := service-inventory service-catalog service-orders
+DEPLOY_PARALLEL := service-gateway service-queue web
+DEPLOY_FUNCS    := function-prewarmer function-dlq-monitor function-mock-payment-gateway
+
+.PHONY: deploy-all
+deploy-all: tf-state ## Deploy all 9 units from main in one command (DB services serially, then the rest). Needs make up
+	@[ "$(CUR_ENV_ON)" = true ] || { echo "deploy-all: dev is off (env_on=$(CUR_ENV_ON)); run make up first (migrations and smoke tests need Cloud SQL)"; exit 1; }
+	@set -euo pipefail; T0=$$(date +%s); \
+	dispatch() { \
+	  local wf=$$1 since=$$(( $$(date +%s) - 2 )) id="" i; \
+	  gh workflow run "$$wf.yml" --ref main >/dev/null; \
+	  for i in $$(seq 1 30); do \
+	    id=$$(gh run list --workflow "$$wf.yml" --event workflow_dispatch --branch main --limit 10 \
+	      --json databaseId,createdAt -q "[.[] | select((.createdAt | fromdateiso8601) >= $$since)] | sort_by(.createdAt) | .[0].databaseId // empty"); \
+	    [ -n "$$id" ] && break; sleep 2; \
+	  done; \
+	  [ -n "$$id" ] || { echo "deploy-all: no run of $$wf appeared after the dispatch" >&2; return 1; }; \
+	  echo "deploy-all: $$wf -> $$(gh run view "$$id" --json url -q .url)" >&2; echo "$$id"; \
+	}; \
+	watchrun() { gh run watch "$$1" --exit-status >/dev/null || { echo "deploy-all: FAILED $$2 (run $$1); stopping"; exit 1; }; echo "deploy-all: OK $$2"; }; \
+	for wf in $(DEPLOY_SERIAL); do id=$$(dispatch $$wf); watchrun "$$id" "$$wf"; done; \
+	for group in "$(DEPLOY_PARALLEL)" "$(DEPLOY_FUNCS)"; do \
+	  ids=(); wfs=(); \
+	  for wf in $$group; do ids+=("$$(dispatch $$wf)"); wfs+=("$$wf"); done; \
+	  for i in "$${!ids[@]}"; do watchrun "$${ids[$$i]}" "$${wfs[$$i]}"; done; \
+	done; \
+	T1=$$(date +%s); echo "deploy-all: 9 units deployed from main in $$(( (T1-T0)/60 )) min $$(( (T1-T0)%60 )) s (1 command)"
+
 .PHONY: fault
 fault: tf-state ## Fault injection on the mock payment gateway (Terraform switch, ~1 min): make fault MODE=<none|error|timeout>
 	@case "$(MODE)" in none|error|timeout) ;; *) echo "usage: make fault MODE=<none|error|timeout>"; exit 1;; esac

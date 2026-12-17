@@ -98,6 +98,8 @@ them on (`gh variable set DEPLOY_ON_MERGE --body true`).
 Services with a database smoke-test `/health/ready`, so `make up` before deploying them; if the
 smoke test fails, traffic stays on the previous revision.
 
+`make deploy-all` deploys all nine units from `main` in one command (inventory, catalog and orders serially for their migrations, then gateway, queue and web in parallel, then the three functions in parallel), stops at the first failed workflow and prints the total lead time; run `make up` first.
+
 ## Verify
 
 ```bash
