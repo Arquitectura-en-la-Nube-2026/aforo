@@ -339,3 +339,9 @@ C3 script exists there; the prediction is cited, not used by any script or oracl
 9. **Cool-down** (`c3/cooldown.md`, written because it was absent): `run.cooldownVerified` comes from `lib/p4-run.mjs` (instance count <= min during the
    3 min before t0); an unverified cool-down makes the run INCONCLUSIVE (thresholds.json validity rule, also for GATE).
 10. **Review record:** C3 oracle posted for the lead's independent review (`.handoff/BUS-to-cowork.md`, `REVIEW` entry); counted C3 runs wait for it.
+- 2026-12-17 14:26 -05 | **C1 calibration FAIL `c1-p-cal-r1` and fix (C-11 option c, Code's decision under protocol 72).** Cause: 5 `warm_up` dropped
+  iterations (measure 0; cpuMaxWindow 26.9 %, requests 2000 = planned, peak generator memory 3.01 GB) because `warm_up` started at t=0 together
+  with the 2000-VU `prime` (generator CPU 79 % while VUs parse the tokens). Change (`scripts/c1.js` mechanics only): `warm_up` startTime = PRIME_S
+  (10 s, after the prime ends), so every non-F measure starts at 40 s instead of 30 s (t0 = PRIME_S + WARMUP_S). Measured stimulus (shapes,
+  rates, quantities, warm-up 5 it/s x 30 s) unchanged; the calibration gate keeps the all-drops rule; `c1-p-cal-r1` stays in the index as
+  CAL-FAIL. DRY (Prism, P): 2150 requests, 0 dropped; c1 selftest 27/27. Calibration reruns use rep 2 (`c1-p-cal-r2`; N and R: `-r2` too, same script).

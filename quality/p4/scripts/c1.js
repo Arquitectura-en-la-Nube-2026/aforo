@@ -66,7 +66,7 @@ function pulses(startS, size, label) {
 }
 
 function plan() {
-  const t0 = WARMUP ? WARMUP_S : PRIME_S + 2;
+  const t0 = WARMUP ? PRIME_S + WARMUP_S : PRIME_S + 2;
   if (VARIANT === 'N') return [{ name: 'nominal', pop: 'n', kind: 'rate', startS: t0, rate: NOMINAL_RATE, durationS: NOMINAL_S, arrivals: NOMINAL_RATE * NOMINAL_S }];
   if (VARIANT === 'P' || VARIANT === 'P100' || VARIANT === 'F') return pulses(t0, PULSE_SIZE, 'p');
   if (VARIANT === 'K') {
@@ -130,7 +130,7 @@ if (WARMUP)
     rate: WARMUP_RATE,
     timeUnit: '1s',
     duration: `${WARMUP_S}s`,
-    startTime: '0s',
+    startTime: `${PRIME_S}s`, // after the prime (c1-p-cal-r1: 5 warm-up drops while the 2000-VU prime saturated the generator)
     preAllocatedVUs: 20,
     maxVUs: WARMUP_ARRIVALS,
     gracefulStop: GRACEFUL_STOP,
