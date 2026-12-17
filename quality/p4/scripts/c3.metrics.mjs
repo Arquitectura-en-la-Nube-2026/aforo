@@ -35,6 +35,14 @@
 //   run.googleapis.com/container/startup_latencies, 0 if none) after its first served request, restricted to starts within 60 s
 //   of the first arrival. At least the request that woke the instance counts. Precondition (else S5 and S6 = null): the
 //   prewarmed baseline was observed (>= 1 gateway and queue instance before t0), as the guide requires "verified".
+// - Review 32 (DEVIATIONS section 15): unserved arrivals (generator errors, no buyer row) no longer null S1..S4: they are not
+//   admitted buyers (S3 = (not admitted + unserved) / planned) and right-censored joins in S1; coverage then needs buyer rows
+//   + unserved = planned. S5/S6 extras = instances whose first log line is after the first arrival (never seen before it), at
+//   most (peak instance_count - baseline) of them (monitoring bound; the cap is reported). S6 counts the requests the extra
+//   instances really served (no max(1, ...)) within the MEAN startup latency of the service. t0Check: the run is valid only if
+//   the gateway and queue instance counts during the 3 min before the first arrival never exceeded, and at the first arrival
+//   equal, the prewarm minimum (env.json prewarmer TARGET_SERVICES), and the job started on time (lateStartS <= LATE_START_MAX_S);
+//   p4-run turns a failed t0Check into cooldownVerified=false (INCONCLUSIVE "C3 cool-down not verified") and S5/S6 are null.
 // - Environment facts reported, not judged: lateStartS (wave started after the opening), instances at the first login and at
 //   the first arrival (a rise = the logins scaled out before t0), peak concurrent streams (client side), late arrivals.
 import { isCalibrationPhase, percentile } from '../lib/common.mjs';
@@ -42,6 +50,8 @@ import { isCalibrationPhase, percentile } from '../lib/common.mjs';
 const GATEWAY = 'aforo-gateway';
 const QUEUE = 'aforo-queue';
 const FIRST_MINUTE_MS = 60_000; // thresholds.json C3.S6 metric: "during the first minute"
+const LATE_START_MAX_S = 5; // wave start after salesOpensAt beyond this = the job started late (warm instances, per-task t0)
+const T0_WINDOW_MS = 3 * 60_000; // cool-down window ending at the first arrival (c3/cooldown.md: 3 min)
 const QUEUE_ROUTE = /^\/api\/v1\/queue\/([^/?]+)\/(join|stream)$/;
 
 const iso = (ms) => (Number.isFinite(ms) ? new Date(ms).toISOString() : null);
@@ -125,7 +135,72 @@ export function firstAboveBaseline(monitoring, svc, ms, baseline) {
   return hit ? hit[0] : null;
 }
 
-/** Mean of the startup-latency distribution of a service (ms), or 0 when unavailable. */
+/** Per bucket-end totals of a service's instance_count: Map(endMs -> instances), or null when monitoring is unavailable. */
+export function instanceBuckets(monitoring, svc) {
+  const ts = monitoring?.series?.instance_count;
+  if (!Array.isArray(ts)) return null;
+  const byEnd = new Map();
+  for (const s of ts) {
+    if (s.resource?.labels?.service_name !== svc) continue;
+    for (const p of s.points ?? []) byEnd.set(pointMs(p), (byEnd.get(pointMs(p)) ?? 0) + (pointNum(p) || 0));
+  }
+  return byEnd;
+}
+
+/** Highest instance_count bucket of a service ending after `ms`; null when monitoring is unavailable or has no later bucket. */
+export function peakAfter(monitoring, svc, ms) {
+  const b = instanceBuckets(monitoring, svc);
+  const v = b ? [...b.entries()].filter(([t]) => t > ms).map(([, n]) => n) : [];
+  return v.length ? Math.max(...v) : null;
+}
+
+/** Prewarm minimum per service from env.json (prewarmer TARGET_SERVICES "aforo-gateway:1,aforo-queue:1"), or null. */
+export function prewarmMinimums(env) {
+  for (const r of env?.units?.prewarmer?.revisions ?? []) {
+    const raw = r?.config?.env?.TARGET_SERVICES;
+    if (!raw) continue;
+    const out = {};
+    for (const part of String(raw).split(',')) {
+      const [name, n] = part.split(':');
+      if (name && Number.isInteger(Number(n))) out[name.trim()] = Number(n);
+    }
+    if (out[GATEWAY] !== undefined && out[QUEUE] !== undefined) return out;
+  }
+  return null;
+}
+
+/**
+ * Cool-down verified AT t0 (review 32): over the 3 min before the first arrival the gateway and queue instance counts never
+ * exceed the prewarm minimum and at the first arrival equal it; and the job did not start late. ok=false carries the causes.
+ */
+export function t0Check({ monitoring, env, firstArrival, lateStartS }) {
+  const causes = [];
+  const detail = {};
+  if (Number.isFinite(lateStartS) && lateStartS > LATE_START_MAX_S) causes.push(`job started late: wave start ${round(lateStartS, 1)} s after salesOpensAt (> ${LATE_START_MAX_S} s)`);
+  const mins = prewarmMinimums(env);
+  if (!mins) causes.push('prewarm minimum unknown (env.json prewarmer TARGET_SERVICES)');
+  if (!Number.isFinite(firstArrival)) causes.push('no first arrival');
+  for (const svc of [GATEWAY, QUEUE]) {
+    const b = instanceBuckets(monitoring, svc);
+    if (!b || !Number.isFinite(firstArrival)) {
+      causes.push(`${svc}: instance_count unavailable in monitoring.json`);
+      continue;
+    }
+    const upTo = [...b.entries()].filter(([t]) => t <= firstArrival).sort((a, c) => a[0] - c[0]);
+    const win = upTo.filter(([t]) => t > firstArrival - T0_WINDOW_MS);
+    const atFirst = upTo.length ? upTo.at(-1)[1] : null;
+    const max = win.length ? Math.max(...win.map(([, n]) => n)) : null;
+    detail[svc] = { prewarmMin: mins?.[svc] ?? null, maxInLast3Min: max, atFirstArrival: atFirst, buckets: win.length };
+    if (!win.length) causes.push(`${svc}: no instance_count bucket in the 3 min before the first arrival`);
+    else if (mins && mins[svc] !== undefined) {
+      if (max > mins[svc]) causes.push(`${svc}: ${max} instances in the 3 min before the first arrival > prewarm minimum ${mins[svc]}`);
+      if (atFirst !== mins[svc]) causes.push(`${svc}: ${atFirst} instances at the first arrival != prewarm minimum ${mins[svc]}`);
+    }
+  }
+  return { ok: causes.length === 0, causes, lateStartS: Number.isFinite(lateStartS) ? round(lateStartS, 1) : null, detail };
+}
+
+/** Mean of the startup-latency distribution means of a service (ms), or 0 when unavailable. */
 export function startupMs(monitoring, svc) {
   const ts = monitoring?.series?.startup_latencies;
   if (!Array.isArray(ts)) return 0;
@@ -136,16 +211,18 @@ export function startupMs(monitoring, svc) {
         const m = Number(p.value?.distributionValue?.mean);
         if (Number.isFinite(m)) means.push(m);
       }
-  return means.length ? Math.max(...means) : 0;
+  return means.length ? means.reduce((a, b) => a + b, 0) / means.length : 0;
 }
 
 // ---- measures ---------------------------------------------------------------------------------------------------
 
 const isApp = (r) => r.answeredBy === 'app';
 
-function s1(joins, planned, buyers) {
-  if (joins.length !== planned || buyers.length !== planned) return null;
-  const sample = joins.map((r) => (r.status === 201 ? r.duration_ms : r.timeoutMs));
+function s1(joins, planned, buyers, unserved) {
+  if (joins.length + unserved !== planned || buyers.length + unserved !== planned) return null;
+  const timeoutMs = Math.max(0, ...joins.map((r) => Number(r.timeoutMs) || 0));
+  if (unserved > 0 && !(timeoutMs > 0)) return null; // an unserved arrival is censored at the join timeout, which no row carries
+  const sample = [...joins.map((r) => (r.status === 201 ? r.duration_ms : r.timeoutMs)), ...Array(unserved).fill(timeoutMs)];
   const ok = joins.filter((r) => r.status === 201);
   return {
     value: percentile(sample, 95),
@@ -153,6 +230,7 @@ function s1(joins, planned, buyers) {
       sample: 'join latency of 201; non-201 / no answer = join timeout (right-censored)',
       n: sample.length,
       failedJoins: joins.length - ok.length,
+      unservedCensored: unserved,
       p95Answered201Only: percentile(ok.map((r) => r.duration_ms), 95),
       p50: percentile(sample, 50),
       max: Math.max(...sample),
@@ -178,21 +256,22 @@ function s2({ joins, streams, lines, run }) {
   return { value: server.length, detail };
 }
 
-function s3(buyers, planned) {
-  if (buyers.length !== planned) return null;
+function s3(buyers, planned, unserved) {
+  if (buyers.length + unserved !== planned) return null;
   const lost = buyers.filter((b) => b.outcome !== 'admitted');
-  const byCause = count(lost, (b) => b.cause);
-  const byPhase = count(lost, (b) => b.phase);
+  const byCause = { ...count(lost, (b) => b.cause), ...(unserved ? { unserved_arrival: unserved } : {}) };
+  const byPhase = { ...count(lost, (b) => b.phase), ...(unserved ? { unserved: unserved } : {}) };
   const rejoined = lost.filter((b) => b.rejoin);
   return {
-    value: lost.length / planned,
+    value: (lost.length + unserved) / planned,
     detail: {
       planned,
-      admitted: planned - lost.length,
-      notAdmitted: lost.length,
+      admitted: planned - lost.length - unserved,
+      notAdmitted: lost.length + unserved,
+      unservedArrivals: unserved,
       byCause,
       byPhase,
-      byPhaseCause: count(lost, (b) => `${b.phase}:${b.cause}`),
+      byPhaseCause: { ...count(lost, (b) => `${b.phase}:${b.cause}`), ...(unserved ? { 'unserved:unserved_arrival': unserved } : {}) },
       rejoin: { attempted: rejoined.length, kept: rejoined.filter((b) => b.rejoin.kept).length, notKept: rejoined.filter((b) => !b.rejoin.kept).length, byStatus: count(rejoined, (b) => b.rejoin.status) },
       admittedOnJoin: buyers.filter((b) => b.admittedOnJoin).length,
     },
@@ -210,17 +289,23 @@ function s4(probes, buyers) {
 }
 
 /** S5 and S6 together (same instance bookkeeping). */
-function capacity({ logs, lines, monitoring, firstArrival, loginsStartMs }) {
+function capacity({ logs, lines, monitoring, firstArrival, loginsStartMs, lateCause = null }) {
   const per = {};
   for (const svc of [GATEWAY, QUEUE]) {
     const baseline = instancesAt(monitoring, svc, firstArrival);
     const atLogins = loginsStartMs ? instancesAt(monitoring, svc, loginsStartMs) : null;
     const starts = [...instanceFirstStarts(logs, svc).entries()].sort((a, b) => a[1] - b[1]);
-    per[svc] = { baseline, atLogins, instancesSeen: starts.length, extras: baseline === null ? [] : starts.slice(Math.max(0, baseline)).map(([id, start]) => ({ id, start })), starts };
+    // extras = instances whose first log line is after the first arrival (never seen before it), at most peak - baseline of them
+    const candidates = starts.filter(([, start]) => start > firstArrival).map(([id, start]) => ({ id, start }));
+    const peak = peakAfter(monitoring, svc, firstArrival);
+    const bound = baseline !== null && peak !== null ? Math.max(0, peak - baseline) : null;
+    // surplus candidates are baseline instances that served their first request after the first arrival: those are the EARLIEST ones
+    const extras = baseline === null ? [] : bound === null ? candidates : candidates.slice(Math.max(0, candidates.length - bound));
+    per[svc] = { baseline, atLogins, peak, instancesSeen: starts.length, candidates: candidates.length, cappedByMonitoring: bound !== null && candidates.length > bound, extras, starts };
   }
-  const pre = Object.fromEntries(Object.entries(per).map(([k, v]) => [k, { instancesAtFirstLogin: v.atLogins, instancesAtFirstArrival: v.baseline, instancesWithLogLines: v.instancesSeen }]));
+  const pre = Object.fromEntries(Object.entries(per).map(([k, v]) => [k, { instancesAtFirstLogin: v.atLogins, instancesAtFirstArrival: v.baseline, peakInstances: v.peak, instancesWithLogLines: v.instancesSeen, extraCandidates: v.candidates, cappedByMonitoring: v.cappedByMonitoring }]));
   const prewarm = [GATEWAY, QUEUE].every((s) => per[s].baseline !== null && per[s].baseline >= 1);
-  const cause = !prewarm ? 'prewarmed baseline not observed: need >= 1 gateway and >= 1 queue instance in instance_count before the first arrival (monitoring.json missing or the prewarmer did not warm them)' : null;
+  const cause = lateCause ? lateCause : !prewarm ? 'prewarmed baseline not observed: need >= 1 gateway and >= 1 queue instance in instance_count before the first arrival (monitoring.json missing or the prewarmer did not warm them)' : null;
 
   let S5;
   if (cause) S5 = nul(cause, { pre });
@@ -242,12 +327,12 @@ function capacity({ logs, lines, monitoring, firstArrival, loginsStartMs }) {
     const breakdown = {};
     let total = 0;
     for (const svc of [GATEWAY, QUEUE]) {
-      const window = startupMs(monitoring, svc);
+      const window = startupMs(monitoring, svc); // mean of the observed startup latencies
       let n = 0;
       for (const x of per[svc].extras) {
         if (x.start > firstArrival + FIRST_MINUTE_MS) continue;
         const served = lines.filter((l) => l.svc === svc && l.instance === x.id && l.startMs >= x.start && l.startMs <= x.start + window && l.startMs <= firstArrival + FIRST_MINUTE_MS);
-        n += Math.max(1, served.length); // the request that woke the instance counts even if its line is not among the exported routes
+        n += served.length; // requests this instance really served in its start-up window (no max(1, ...): an extra instance may serve none)
       }
       breakdown[svc] = { extraInstances: per[svc].extras.length, coldStartRequests: n, startupWindowMs: window };
       total += n;
@@ -277,7 +362,7 @@ export function concurrentStreams(streams) {
   return { peak, meanOverSpan: span ? round(area / span, 1) : null, spanS: round(span / 1000, 1) };
 }
 
-export function extract({ summary, series, logs, monitoring, run }) {
+export function extract({ summary, series, logs, monitoring, run, env }) {
   const variant = String(run.variant).toUpperCase();
   if (isCalibrationPhase(run.phase) || variant === 'GATE') return {}; // judged by the calibration rule / scripts/c3-gate.mjs
   const sums = summaries(summary);
@@ -297,8 +382,8 @@ export function extract({ summary, series, logs, monitoring, run }) {
       ? 'no p4_planned_arrivals counter in the task summaries'
       : sums.length !== tasks
         ? `${sums.length} task summaries for ${tasks} tasks: a task did not report`
-        : buyers.length !== planned || joins.length !== planned || unserved > 0
-          ? `buyer rows ${buyers.length} / join rows ${joins.length} / unserved ${unserved} vs planned arrivals ${planned}`
+        : buyers.length + unserved !== planned || joins.length !== buyers.length
+          ? `buyer rows ${buyers.length} + unserved ${unserved} / join rows ${joins.length} vs planned arrivals ${planned}`
           : null;
   const cov = (m) => (coverageCause ? nul(`coverage: ${coverageCause}`, { coverage }) : m);
 
@@ -306,18 +391,22 @@ export function extract({ summary, series, logs, monitoring, run }) {
   const loginsStartMs = facts.length ? Math.min(...facts.map((f) => Date.parse(f.loginsStart)).filter(Number.isFinite)) : null;
   const lines = queueLines(logs, run.eventId);
 
-  const S1 = cov(s1(joins, planned, buyers) ?? nul('rows missing', { coverage }));
+  const S1 = cov(s1(joins, planned, buyers, unserved) ?? nul('rows missing', { coverage }));
   const S2 = cov(s2({ joins, streams, lines, run }));
-  const S3 = cov(s3(buyers, planned) ?? nul('rows missing', { coverage }));
+  const S3 = cov(s3(buyers, planned, unserved) ?? nul('rows missing', { coverage }));
   const S4 = cov(s4(probes, buyers));
+  const lateStartS = facts.length ? Math.max(...facts.map((f) => f.lateStartS ?? 0)) : null;
+  const t0 = t0Check({ monitoring, env, firstArrival, lateStartS });
+  const lateCause = Number.isFinite(lateStartS) && lateStartS > LATE_START_MAX_S ? `INCONCLUSIVE: job started late (${round(lateStartS, 1)} s after salesOpensAt > ${LATE_START_MAX_S} s): per-task t0 and warm instances` : null;
   const cap = Number.isFinite(firstArrival)
-    ? capacity({ logs, lines, monitoring, firstArrival, loginsStartMs })
+    ? capacity({ logs, lines, monitoring, firstArrival, loginsStartMs, lateCause })
     : { S5: nul('no measured arrival'), S6: nul('no measured arrival') };
 
   const environment = {
     variant,
     coverage,
-    lateStartS: facts.length ? Math.max(...facts.map((f) => f.lateStartS ?? 0)) : null,
+    lateStartS,
+    t0Check: t0,
     lateArrivals: facts.reduce((a, f) => a + (f.lateArrivals ?? 0), 0),
     maxLagMs: facts.length ? Math.max(...facts.map((f) => f.maxLagMs ?? 0)) : null,
     firstArrival: iso(firstArrival),

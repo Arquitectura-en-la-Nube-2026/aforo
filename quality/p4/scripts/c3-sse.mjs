@@ -62,7 +62,7 @@ const LOGIN_PACE_MS = 100; // sequential per task: <= 30 concurrent logins in th
 const WAVE_MARGIN_MS = 5_000; // after the logins end / T0 in DRY
 const PROBE_EVERY_MS = 2_000;
 const PROBE_WINDOW_MS = 120_000;
-const SHAPES = {
+export const SHAPES = {
   BASE: [{ ratePerS: 50, buyers: 3000 }],
   FLASH: [
     { ratePerS: 180, buyers: 1800 },

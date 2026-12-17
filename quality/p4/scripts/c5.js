@@ -2,8 +2,10 @@
 // One variant (thresholds.json C5._variants "*": VARIANT=X). The stimulus is the OPERATOR's: during the measure,
 // `make deploy SERVICE=orders` (rollout, 0 -> 100 % in one step) and then the rollback
 // `gcloud run services update-traffic aforo-orders --to-revisions <prev>=100`, each marked with
-// `make p4-mark EVENT=shift_start` / `EVENT=revision_100` (rollout pair first, rollback pair second;
-// DEVIATIONS.md §9). This script only produces the realistic purchase load the guide specifies:
+// marks (rollout pair first, rollback pair second; DEVIATIONS.md §9, review 32 in §15): `make p4-mark EVENT=deploy_start`
+// right before `make deploy` (the D2 baseline ends 10 s before it), `shift_start` from the "Shift traffic" step timestamp
+// (scripts/c5.shift.mjs), `revision_100` when the new revision serves 100 %; the rollback is ONE chained command
+// (RUNBOOK "C5 operator procedure"). This script only produces the realistic purchase load the guide specifies:
 //   open 10 it/s for scenarios.json c5 durationS, as three k6 scenarios = exact 70/20/10 mix:
 //     order   7 it/s  POST /api/v1/orders, one distinct buyer per arrival (real reservation attempt), quantity 1
 //     get     2 it/s  GET /api/v1/orders/{id} by the order's owner (the UI's order poll)

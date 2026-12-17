@@ -356,6 +356,15 @@ async function main() {
     writeFileSync(calFile, JSON.stringify({ ...readJson(calFile, {}), judgedOverAllTasks: c, calibrationFailed: c.calibrationFailed }, null, 2));
     say(`calibration ${c.calibrationFailed ? 'FAILED' : 'PASSED'}${c.reasons?.length ? `: ${c.reasons.join('; ')}` : ''}`);
   }
+  if (scenario === 'c3' && !isCal && up(o.variant) !== 'GATE') {
+    // Review 32: the cool-down is verified AT t0 (monitoring.json: instance counts in the 3 min before the first arrival never above,
+    // and at the first arrival equal to, the prewarm minimum; job not late), on top of the launch-time check, never instead of it.
+    const t0c = m.measures?.S1?.detail?.environment?.t0Check ?? null;
+    run.cooldownLaunch = run.cooldownVerified ?? null;
+    run.t0Check = t0c ?? { ok: false, causes: ['no t0Check from the extractor'] };
+    run.cooldownVerified = run.cooldownVerified === true && run.t0Check.ok === true;
+    say(`cool-down at t0 ${run.t0Check.ok ? 'verified' : `NOT verified: ${run.t0Check.causes.join('; ')}`}`);
+  }
   writeFileSync(path.join(evDir, 'run.json'), JSON.stringify(run, null, 2));
   const v = evaluateRun({ dir: evDir });
   writeFileSync(path.join(evDir, 'verdict.txt'), `${v.lines.join('\n')}\n`);

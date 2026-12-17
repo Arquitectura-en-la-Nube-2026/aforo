@@ -75,11 +75,31 @@ The run itself:
 | Terraform lock | an apply is running | wait; never force-unlock during a window |
 
 ## Declared operator exceptions to "CI owns traffic" (ADR-0004)
-- **C5 rollback.** `gcloud run services update-traffic aforo-orders --to-revisions <prev>=100` (measured D3).
+- **C5 rollback.** `gcloud run services update-traffic aforo-orders --to-revisions <prev>=100` (measured D3), run as ONE chained
+  line so the marks bracket it exactly (see "C5 operator procedure" below).
 - **C3 cool-down between reps.** `gcloud run services update aforo-gateway --min-instances=0`, and the same for
   `aforo-queue`. This works at service level with no new revision, and reproduces the prewarmer revert. Then wait for
   scale-in. `p4-run` records `cooldownVerified` from Cloud Monitoring: instance count ≤ min during the 3 min before t0.
   If it is not verified, the rep is INCONCLUSIVE.
+
+## C5 operator procedure (review 32, DEVIATIONS section 15)
+Both D1 windows and the baseline are cut from the marks, so the order and the timing matter. `RUN` = the run id in `quality/p4/.run/current`.
+Load starts at the end of the generator's warm-up (`c5 measure start` line in the job log); the TTL (480 s) bounds the whole manoeuvre:
+every window must end before measureStart + 480 s (reservation expiries start then and add load), so deploy and rollback are done
+inside the first ~7 min of the measure, with >= 200 baseline POSTs (>= 60 s of load at 7 POST/s needs about 30 s; start the deploy at
+measureStart + 90 s or later).
+1. After >= 90 s of load: `make p4-mark EVENT=deploy_start && make deploy SERVICE=orders` (the mark goes right before the command;
+   migrate, no-traffic revision and smoke run under load and are NOT part of the baseline: it ends at deploy_start - 10 s).
+2. When `make deploy` returns, take the shift from CI: `node quality/p4/scripts/c5.shift.mjs <gh run id>` prints
+   `make p4-mark EVENT=shift_start T=<step "Shift traffic" startedAt>`; add `--mark` to run it. `make deploy` prints the run id in the
+   URL ("Deploying orders from main: .../actions/runs/<id>"). The `T=` timestamp is the CI step start, not the laptop clock.
+3. `make p4-mark EVENT=revision_100` as soon as the new revision serves 100 % (the end of the shift step), then wait >= 60 s.
+4. Rollback, ONE line (the marks are written before and right after the traffic update, in the same shell command):
+   `make p4-mark EVENT=shift_start && gcloud run services update-traffic aforo-orders --project aforo-teamf --region southamerica-east1 --to-revisions <prev>=100 --quiet && make p4-mark EVENT=revision_100`
+   Never type the three commands separately. The rollback window ends 60 s after the second mark and must still be before
+   measureStart + 480 s, so keep rollout and rollback within the first ~7 min of the 15 min measure.
+Missing `deploy_start` -> D2 null (INCOMPLETE); baseline < 200 POSTs or < 60 s -> D2 null; a window ending after measureStart + ttlSec ->
+D2 null (`ttlConfounded`); warm-up creating < 90 % of its 150 orders -> D1/D2 null unless a violation is already visible.
 
 ## Plan B (Thu 09:00 trigger: no valid measured run)
 - k6 runs on GitHub Actions runners **without** GCP credentials (`grafana/setup-k6-action`, k6 0.55.0), using the same

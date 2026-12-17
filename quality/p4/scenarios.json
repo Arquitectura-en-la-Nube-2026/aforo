@@ -64,11 +64,11 @@
     "BASE": { "calibrationRequired": true, "calibratedBy": ["BASE"] },
     "FLASH": { "calibrationRequired": true, "calibratedBy": ["FLASH"] },
     "GATE": {
-      "_comment": "IP rate-limit gate smoke (tasks/cristian.md section 2): 30 tasks x 30 s, sale already open, gate.buyersPerTask joins per task (join + stream). Run as REP=0 (never a counted rep, so no calibration gate); scripts/c3-gate.mjs reads the evidence folder.",
+      "_comment": "IP rate-limit gate smoke (tasks/cristian.md section 2, review 32): 30 tasks x 60 s, sale already open, gate.buyersPerTask buyers per task (join + stream = 2 requests each). 30 x 102 = 3,060 buyers = 6,120 requests in 60 s >= (quota 60 + 1) x requiredIps 100 = 6,100 (scripts/c3-gate.mjs asserts it from env.json). Run as REP=0 (never a counted rep, so no calibration gate); scripts/c3-gate.mjs reads the evidence folder.",
       "seed": { "capacity": 5000, "ttlSec": 480, "maxPerPerson": 4, "salesStartOffsetSec": -60 },
       "tasks": 30,
-      "durationS": 30,
-      "gate": { "buyersPerTask": 10 }
+      "durationS": 60,
+      "gate": { "buyersPerTask": 102 }
     },
     "C3P": {
       "script": "scripts/c3p.js",
@@ -112,7 +112,13 @@
       "durationS": 900,
       "oracleDelayS": 0,
       "psp": false,
-      "warmup": true
+      "warmup": true,
+      "validity": {
+        "_comment": "Run-shape rules of the extractor (review 32, DEVIATIONS section 15); not thresholds: thresholds.json is untouched.",
+        "baselineMinN": 200,
+        "baselineMinSpanS": 60,
+        "warmUp": { "requests": 150, "minShare": 0.9 }
+      }
     }
   }
 }

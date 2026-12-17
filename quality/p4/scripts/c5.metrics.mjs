@@ -27,8 +27,20 @@
 // - D3 = rollback revision_100 - rollback shift_start (s), operator marks (command -> previous revision 100 %).
 //   Log cross-check in the detail: the last orders line served by the changed revision after the rollback
 //   shift_start (a lower bound of when the previous revision really held 100 %).
+// - Review 32 (DEVIATIONS section 15): `deploy_start` mark = the moment `make deploy` starts (migrate, no-traffic revision and
+//   smoke run under load BEFORE the shift). The D2 baseline ends at deploy_start - 10 s (no deploy_start -> D2 null);
+//   shift_start comes from the "Shift traffic" step timestamp of `gh run view --json jobs` (scripts/c5.shift.mjs).
+//   D2 sample = 201 POST /orders + failed POSTs (status 0 / 429 / 5xx at their measured duration). Baseline needs
+//   n >= validity.baselineMinN and span >= validity.baselineMinSpanS (scenarios.json c5), else D2 null. Both windows
+//   must end before measureStart + seed.ttlSec (reservation expiries add load), else D2 null (ttlConfounded). The warm-up
+//   must have created >= validity.warmUp.minShare of validity.warmUp.requests orders, else the run is not ready (D1/D2 null
+//   unless a violation is already visible). A violation (D1 > threshold, ratio > threshold) in either window wins over a
+//   null in the other; thresholds are read from thresholds.json, never written here.
 // - Revisions: per orders revision, lines, first/last time, serviceVersion values seen; per window the
 //   revisions that served it. Reps 2-3 must show a NEW serviceVersion (DEVIATIONS.md §9).
+import path from 'node:path';
+import { P4_DIR, readJson, scenarioEntry } from '../lib/common.mjs';
+
 const SHIFT_LEAD_MS = 10_000; // thresholds.json C5.D1 metric: "[traffic shift start - 10 s, …]"
 const SETTLE_MS = 60_000; // thresholds.json C5.D1 metric: "[…, new revision at 100% + 60 s]"
 const ORDERS = 'aforo-orders';
@@ -44,6 +56,9 @@ function p95(values) {
   if (!v.length) return null;
   return v[Math.min(v.length - 1, Math.max(0, Math.ceil(0.95 * v.length) - 1))];
 }
+
+/** D2 sample of a POST /orders row set: 201 answers + failed POSTs (status 0 / 429 / 5xx) at their measured duration. */
+const d2Sample = (orders) => orders.filter((r) => r.status === 201 || isErr(r.status));
 
 function summaries(summary) {
   return Array.isArray(summary) ? summary : summary ? [summary] : [];
@@ -72,11 +87,15 @@ export function phases(timeline) {
   const rbStart = ev.find((e) => e.event === 'rollback_start');
   const rbFull = rbStart ? ev.find((e) => e.event === 'rollback_100' && e.ms >= rbStart.ms) : null;
   const rollout = pairs[0] ?? null;
+  // deploy_start: the last one at/before the rollout shift_start (the operator marks it right before `make deploy`)
+  const deploys = ev.filter((e) => e.event === 'deploy_start' && (!rollout || e.ms <= rollout.shift));
+  const deployStart = deploys.length ? deploys[deploys.length - 1].ms : null;
   const rollback = rbStart ? { shift: rbStart.ms, full: rbFull ? rbFull.ms : null } : pairs[1] ?? null;
   return {
     rollout,
     rollback,
-    marks: ev.filter((e) => /shift_start|revision_100|rollback_/.test(e.event)).map((e) => ({ t: iso(e.ms), event: e.event, source: e.source })),
+    deployStart,
+    marks: ev.filter((e) => /deploy_start|shift_start|revision_100|rollback_/.test(e.event)).map((e) => ({ t: iso(e.ms), event: e.event, source: e.source })),
     extraPairs: Math.max(0, pairs.length - (rbStart ? 1 : 2)),
   };
 }
@@ -118,7 +137,7 @@ function revisionSummary(lines) {
   return out;
 }
 
-function windowFacts(name, ph, rows, baseline, dropped, span, lines, changedRevisions) {
+function windowFacts(name, ph, rows, baseline, dropped, span, lines, changedRevisions, ttlLimitMs) {
   if (!ph) return { D1: null, ratio: null, detail: { cause: `no ${name} marks (shift_start, revision_100) in timeline.csv` } };
   if (!Number.isFinite(ph.full)) return { D1: null, ratio: null, detail: { shiftStart: iso(ph.shift), cause: `${name}: no revision_100 mark after its shift_start` } };
   const from = ph.shift - SHIFT_LEAD_MS;
@@ -128,7 +147,8 @@ function windowFacts(name, ph, rows, baseline, dropped, span, lines, changedRevi
   const failed = inWin.filter((r) => isErr(r.status));
   const failedByClass = Object.fromEntries(CLASSES.map((c) => [c, byStatus(failed.filter((r) => r.pop === c))]));
   const orders = inWin.filter((r) => r.pop === 'order');
-  const p201 = p95(orders.filter((r) => r.status === 201).map((r) => r.duration_ms));
+  const sample = d2Sample(orders);
+  const p201 = p95(sample.map((r) => r.duration_ms));
   const pAns = p95(orders.filter((r) => isAnswered(r.status)).map((r) => r.duration_ms));
   const ratio = p201 !== null && baseline.p201 ? p201 / baseline.p201 : null;
   const ratioAnswered = pAns !== null && baseline.pAnswered ? pAns / baseline.pAnswered : null;
@@ -142,20 +162,42 @@ function windowFacts(name, ph, rows, baseline, dropped, span, lines, changedRevi
     unservedArrivalsCounted: dropped,
     failedByClassStatus: failedByClass,
     postOrdersByStatus: byStatus(orders),
-    p95PostOrders201Ms: round(p201),
+    d2SampleSize: sample.length,
+    p95PostOrdersSampleMs: round(p201),
     p95PostOrdersAnsweredMs: round(pAns),
-    ratio201: round(ratio),
+    ratioSample: round(ratio),
     ratioAllAnswered: round(ratioAnswered),
     ordersRevisionsInWindow: revisionSummary(wl),
     changedRevisionLines: wl.filter((l) => changedRevisions.has(l.revision ?? l.serviceVersion)).length,
   };
+  const ttlConfounded = ttlLimitMs !== null && to >= ttlLimitMs;
+  detail.ttlConfounded = ttlConfounded;
   if (!covered) detail.cause = `${name} window not fully covered by measured load (load ${iso(span.from)} .. ${iso(span.to)})`;
-  else if (ratio === null)
-    detail.ratioCause = baseline.p201 ? `no 201 POST /orders in the ${name} window` : 'no 201 POST /orders in the pre-change baseline';
-  return { D1: covered ? failed.length + dropped : null, ratio: covered ? ratio : null, detail };
+  else if (ttlConfounded) detail.ratioCause = `${name} window ends ${iso(to)}, not before measureStart + ttlSec (${iso(ttlLimitMs)}): reservation expiries add load (ttlConfounded)`;
+  else if (baseline.cause) detail.ratioCause = baseline.cause;
+  else if (ratio === null) detail.ratioCause = `no POST /orders sample in the ${name} window`;
+  return { D1: covered ? failed.length + dropped : null, ratio: covered && !ttlConfounded ? ratio : null, detail };
 }
 
-export function extract({ summary, series = [], timeline = [], logs = [] }) {
+/** Run-shape rules from scenarios.json (c5.validity, seed.ttlSec) and the C5 limits from thresholds.json (read-only). */
+function loadConfig(run) {
+  const entry = scenarioEntry(readJson(path.join(P4_DIR, 'scenarios.json')), 'c5', run?.variant ?? 'X');
+  const t = readJson(path.join(P4_DIR, 'thresholds.json')).scenarios.C5;
+  return { validity: entry.validity, ttlSec: entry.seed?.ttlSec, limits: { D1: t.D1.value, D2: t.D2.value } };
+}
+
+/** Worst value wins: any value above the limit is the result; otherwise null if one is unknown or `invalid`, else the max. */
+export function combine(values, limit, invalid = null) {
+  const known = values.filter((v) => v !== null && v !== undefined && Number.isFinite(v));
+  const over = known.filter((v) => v > limit);
+  if (over.length) return Math.max(...over);
+  if (invalid || known.length < values.length || !known.length) return null;
+  return Math.max(...known);
+}
+
+export function extract({ summary, series = [], timeline = [], logs = [], run = null, config = null }) {
+  const cfg = config ?? loadConfig(run);
+  const v = cfg.validity ?? {};
   const rows = series
     .filter((r) => r.scenario === 'measure')
     .map((r) => {
@@ -167,29 +209,48 @@ export function extract({ summary, series = [], timeline = [], logs = [] }) {
   const span = rows.length ? { from: Math.min(...rows.map((r) => r.start)), to: Math.max(...rows.map((r) => r.end)) } : { from: null, to: null };
   const ph = phases(timeline);
   const lines = ordersLines(logs);
+  // reservation expiries start at measureStart + ttlSec and add load: a window ending later is not comparable to the baseline
+  const ttlLimitMs = span.from !== null && Number(cfg.ttlSec) > 0 ? span.from + Number(cfg.ttlSec) * 1000 : null;
+
+  // Warm-up readiness (validity.warmUp): orders created by the warm-up POSTs
+  const warmCreated = series.filter((r) => r.scenario === 'warm_up' && Number(r.status) === 201).length;
+  const warmPlanned = Number(v.warmUp?.requests);
+  const warmNeeded = warmPlanned * Number(v.warmUp?.minShare);
+  const notReady = Number.isFinite(warmNeeded) && warmCreated < warmNeeded ? `warm-up created ${warmCreated} orders < ${warmNeeded} (${v.warmUp.minShare} x ${warmPlanned})` : null;
 
   // Changed revision(s) = those whose order_created lines carry serviceVersion (only the new code writes it).
   const changedRevisions = new Set(lines.filter((l) => l.serviceVersion).map((l) => l.revision ?? l.serviceVersion));
 
-  const baseEnd = ph.rollout ? ph.rollout.shift - SHIFT_LEAD_MS : null;
-  const baseRows = baseEnd === null ? [] : rows.filter((r) => r.pop === 'order' && r.end < baseEnd);
+  // Baseline = load before `make deploy` started (migrate / no-traffic revision / smoke already run under load) - 10 s.
+  const baseEnd = ph.deployStart !== null ? ph.deployStart - SHIFT_LEAD_MS : null;
+  const baseRows = baseEnd === null ? [] : d2Sample(rows.filter((r) => r.pop === 'order' && r.end < baseEnd));
+  const baseAnswered = baseEnd === null ? [] : rows.filter((r) => r.pop === 'order' && r.end < baseEnd);
+  const baseSpanS = baseEnd !== null && span.from !== null ? (baseEnd - span.from) / 1000 : null;
+  let baseCause = null;
+  if (ph.deployStart === null) baseCause = 'no deploy_start mark in timeline.csv (make p4-mark EVENT=deploy_start right before make deploy): baseline end unknown';
+  else if (!Number.isFinite(Number(v.baselineMinN)) || !Number.isFinite(Number(v.baselineMinSpanS))) baseCause = 'scenarios.json c5 validity.baselineMinN / baselineMinSpanS missing';
+  else if (baseRows.length < Number(v.baselineMinN)) baseCause = `baseline has ${baseRows.length} POST /orders samples < ${v.baselineMinN}`;
+  else if (!(baseSpanS >= Number(v.baselineMinSpanS))) baseCause = `baseline spans ${round(baseSpanS)} s < ${v.baselineMinSpanS} s`;
   const baseline = {
-    p201: p95(baseRows.filter((r) => r.status === 201).map((r) => r.duration_ms)),
-    pAnswered: p95(baseRows.filter((r) => isAnswered(r.status)).map((r) => r.duration_ms)),
+    cause: baseCause,
+    p201: baseCause ? null : p95(baseRows.map((r) => r.duration_ms)),
+    pAnswered: baseCause ? null : p95(baseAnswered.filter((r) => isAnswered(r.status)).map((r) => r.duration_ms)),
   };
   const baselineDetail = {
     to: iso(baseEnd),
     from: iso(span.from),
-    spanS: baseEnd !== null && span.from !== null ? round((baseEnd - span.from) / 1000) : null,
-    postOrdersByStatus: byStatus(baseRows),
-    p95PostOrders201Ms: round(baseline.p201),
-    p95PostOrdersAnsweredMs: round(baseline.pAnswered),
+    deployStart: iso(ph.deployStart),
+    spanS: round(baseSpanS),
+    samples: baseRows.length,
+    postOrdersByStatus: byStatus(baseAnswered),
+    p95PostOrdersSampleMs: round(p95(baseRows.map((r) => r.duration_ms))),
+    p95PostOrdersAnsweredMs: round(p95(baseAnswered.filter((r) => isAnswered(r.status)).map((r) => r.duration_ms))),
+    ...(baseCause ? { cause: baseCause } : {}),
   };
 
-  const ro = windowFacts('rollout', ph.rollout, rows, baseline, dropped, span, lines, changedRevisions);
-  const rb = windowFacts('rollback', ph.rollback, rows, baseline, dropped, span, lines, changedRevisions);
+  const ro = windowFacts('rollout', ph.rollout, rows, baseline, dropped, span, lines, changedRevisions, ttlLimitMs);
+  const rb = windowFacts('rollback', ph.rollback, rows, baseline, dropped, span, lines, changedRevisions, ttlLimitMs);
 
-  const both = (a, b) => (a === null || b === null ? null : Math.max(a, b));
   const revisions = revisionSummary(lines);
   const changed = [...changedRevisions];
   const afterRollback = ph.rollback ? lines.filter((l) => l.ms >= ph.rollback.shift && changedRevisions.has(l.revision ?? l.serviceVersion)) : [];
@@ -213,10 +274,10 @@ export function extract({ summary, series = [], timeline = [], logs = [] }) {
   const d3 = ph.rollback && Number.isFinite(ph.rollback.full) ? round((ph.rollback.full - ph.rollback.shift) / 1000) : null;
 
   return {
-    D1: { value: both(ro.D1, rb.D1), detail: { rollout: ro.detail, rollback: rb.detail, rolloutD1: ro.D1, rollbackD1: rb.D1, ...common } },
+    D1: { value: combine([ro.D1, rb.D1], cfg.limits.D1, notReady), detail: { ...(notReady ? { notReady } : {}), rollout: ro.detail, rollback: rb.detail, rolloutD1: ro.D1, rollbackD1: rb.D1, ...common } },
     D2: {
-      value: round(both(ro.ratio, rb.ratio)),
-      detail: { baseline: baselineDetail, rolloutRatio201: round(ro.ratio), rollbackRatio201: round(rb.ratio), rolloutRatioAllAnswered: ro.detail.ratioAllAnswered ?? null, rollbackRatioAllAnswered: rb.detail.ratioAllAnswered ?? null },
+      value: round(combine([ro.ratio, rb.ratio], cfg.limits.D2, notReady)),
+      detail: { ...(notReady ? { notReady } : {}), warmUpOrdersCreated: warmCreated, baseline: baselineDetail, rolloutRatioSample: round(ro.ratio), rollbackRatioSample: round(rb.ratio), rolloutRatioAllAnswered: ro.detail.ratioAllAnswered ?? null, rollbackRatioAllAnswered: rb.detail.ratioAllAnswered ?? null },
     },
     D3: {
       value: d3,

@@ -17,3 +17,10 @@ gateway or the queue except the prewarmer and the job's own logins (paced, `scri
 
 After the prewarm, the extractor additionally needs >= 1 gateway and >= 1 queue instance in `monitoring.json` before the first arrival; if the
 prewarmer failed to warm them S5 and S6 are null (INCOMPLETE) and the rep is analysed as a prewarmer finding, not as a C3 PASS or FAIL.
+
+## Verified at t0 (review 32)
+The launch-time check above is kept, and is no longer enough: after the run `p4-run` re-checks the cool-down AT t0 from `monitoring.json`
+(`t0Check` in `run.json`): the gateway and queue instance counts during the 3 min before the first arrival never exceed, and at the
+first arrival equal, the prewarm minimum (env.json prewarmer `TARGET_SERVICES`), and the job started on time (wave start <= 5 s after
+`salesOpensAt`). Otherwise `cooldownVerified=false` (INCONCLUSIVE "C3 cool-down not verified"), S5 and S6 are null, and the rep is
+repeated at most once (`-x2`). A late job start (the oracle wait of up to 900 s can exceed the 660 s lead) is the same case.

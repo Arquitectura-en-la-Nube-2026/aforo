@@ -360,3 +360,47 @@ Decided by Cowork (`.handoff/BUS-to-code.md` W-02, C-06). No counted C5 run exis
    the scenario)` (was `max(10, rate x 10)`) so no VU is initialised mid-rollout; `maxVUs` = arrivals of the scenario, unchanged.
 - 2026-12-17 14:35 -05 | C1 calibration passing: `c1-p-cal-r2` (CAL-PASS: cpuMaxWindow 31.0 %, dropped 0, requests 2000/2000); covers F/P/P100/K<=500. Next: r0 of P as memory test (peak recorded below), then F r1 (warm open: dev not scaled to 0 for a verified cooldown is attempted by p4-run; label per its run record).
 - 2026-12-17 14:45 -05 | **C1-P r0 (`c1-p-base-r0`, conditioning, discarded)**: job exit 0, no OOM, `generatorMemPeakBytes` = 3,006,050,304 (2.8 GiB of 8 GiB), so no TASK_COUNT=2 split for P/P100/F/K<=500 (K750, 3000 VUs, to be watched). r0 verdict (not counted, reported only): M1 FAIL 673 ms, M3 0, M4 0. Next: C1-F r1 (cooldown attempted by p4-run; labelled warm open if `cooldownVerified` is false; no cold-start verdict).
+
+## 15. Review 32 fixes: C5 and C3 oracles (recorded 2026-12-17 14:45 -05, before any counted C3 or C5 run)
+
+Source: `.handoff/reviews/32-c3-c5-challenge.md`, `.handoff/BUS-to-code.md` W-03. Mechanics are Code's (protocol 72); thresholds.json is untouched
+(guard OK), no threshold literal is added (limits are read from thresholds.json; the new run-shape rules live in scenarios.json
+`c5.*.validity` and as named constants), stimulus magnitudes and shapes are unchanged except the GATE smoke volume below, which the review
+requires. Selftests: c1 27/27, c2 42/42, verdict 16/16, c3 47/47 (was 29), c5 18/18 (new `scripts/c5.metrics.selftest.mjs`).
+
+### C5
+1. **BLOCKER, baseline and shift.** New mark `deploy_start` (`make p4-mark EVENT=deploy_start` right before `make deploy`). The D2 baseline is the POSTs
+   that ended before `deploy_start - 10 s` (migrate, no-traffic revision and smoke run under load before the shift); no `deploy_start` -> D2 null with cause.
+   `shift_start` is no longer a hand mark: `scripts/c5.shift.mjs <gh run id>` reads the "Shift traffic" step `startedAt` from `gh run view --json jobs` and
+   prints (or with `--mark` runs) `make p4-mark EVENT=shift_start T=<that timestamp>`. `make p4-mark` gained an optional `T=<UTC ISO>` (validated; default = now, so C1/C2
+   marks are unchanged).
+2. **BLOCKER, rollback.** One chained line `make p4-mark EVENT=shift_start && gcloud run services update-traffic ... --to-revisions <prev>=100 --quiet && make p4-mark EVENT=revision_100`
+   in RUNBOOK "C5 operator procedure". Not a script; the operator pastes one line. D3 stays command -> revision_100 from the marks.
+3. **MAJOR, FAIL wins over null.** `combine()`: any window with D1 > thresholds D1.value, or ratio > thresholds D2.value, is the result; null only if none violates.
+4. **MAJOR, D2 sample.** 201 POSTs plus failed POSTs (status 0 / 429 / 5xx) at their measured duration (the 20 s timeout for status 0), in both the windows and the baseline.
+   Details renamed `*Sample*` (was `*201*`); the all-answered ratio stays as a diagnostic.
+5. **MAJOR, baseline minimum.** `validity.baselineMinN` 200 and `baselineMinSpanS` 60 (scenarios.json c5): else D2 null with cause.
+6. **MAJOR, TTL.** Both windows must end before the first measured request + `seed.ttlSec` (480 s): else D2 null (`ttlConfounded` in the window detail), D1 still evaluated.
+   Consequence for the operator: rollout and rollback both fit in roughly the first 7 min of the 15 min measure (RUNBOOK). The stimulus (rate, mix, duration) is unchanged.
+7. **MAJOR, warm-up.** `validity.warmUp` requests 150, minShare 0.9: fewer than 135 orders created in `scenario=warm_up` -> D1 and D2 null (`notReady`), except that a visible violation still wins.
+8. Capacity 7000 is recorded as OK (>= 6300, section 14).
+9. DRY: k6 0.55.0 against Prism orders :4962 and catalog :4963, 60 s override: 150/150 warm-up orders, 0 dropped.
+
+### C3
+1. **BLOCKER, gate.** `c3-gate.mjs`: requiredIps = ceil(planned buyers x 2 requests / quota) = ceil(3000 x 2 / 60) = 100, planned buyers from c3-sse SHAPES (max of BASE/FLASH),
+   quota from the run's env.json (`RATE_LIMIT_QUEUE_PER_MIN`; missing -> INCOMPLETE). GATE-A iff distinct remote IPs >= required AND the smoke exercised the quota AND 0 x 429 (client rows and
+   gateway request log); otherwise GATE-B; a smoke that sent fewer than (quota + 1) x required requests is INCOMPLETE. The distinct IPs are counted empirically from the Cloud Run request log
+   (the tasks may share egress IPs: the one-line output prints distinct vs required, requests sent, mean/max per IP, 429 counts). Decision stays HUMAN-ONLY.
+2. **BLOCKER, smoke volume (reading).** The review asks "at least 61 req/IP and 0 x 429". A per-IP minimum cannot be arranged when the IP count is unknown, so the smoke sends the volume that
+   makes the quota bind if the IPs are too few (pigeonhole): `scenarios.json` GATE = 30 tasks x 102 buyers = 3,060 buyers = 6,120 requests in 60 s (was 30 x 10 in 30 s), >= (60 + 1) x 100 = 6,100.
+   With fewer than 100 distinct IPs some IP exceeds 60 and the limiter answers 429, so 0 x 429 plus >= 100 distinct IPs is the GATE-A evidence. Costs one more minute of the GATE run.
+3. **MAJOR, unserved.** Unserved arrivals no longer null S1..S4: S3 = (not admitted + unserved) / planned (cause `unserved_arrival`), S1 counts them censored at the join timeout. Coverage is
+   buyer rows + unserved = planned (a missing buyer row beyond that still nulls S1..S4).
+4. **MAJOR, S5/S6 extras.** Extras = instances whose first log line is after the first arrival (never seen before it), capped at (peak instance_count after the first arrival - baseline); when more
+   candidates exist the earliest are dropped (prewarmed idle instances serving their first request). Reported: `extraCandidates`, `cappedByMonitoring`, `peakInstances`.
+5. **MAJOR, S6.** `max(1, ...)` removed (served requests are counted as they are); the start-up window is the MEAN of the service's observed startup latencies (was the max).
+6. **MAJOR, late start.** `lateStartS > 5` s -> S5/S6 null with an INCONCLUSIVE cause and `t0Check.ok=false`. Since thresholds.json `inconclusiveOnlyIf` is frozen, `p4-run` maps a failed `t0Check` to
+   `run.cooldownVerified=false` (the existing cause "C3 cool-down not verified"); the launch value is kept as `run.cooldownLaunch` and the final value is launch AND t0 (never weaker).
+7. **MAJOR, cool-down at t0.** `t0Check` from monitoring.json: gateway and queue instance counts in the 3 min before the first arrival never above, and at the first arrival equal to, the prewarm minimum
+   (env.json prewarmer `TARGET_SERVICES`); missing monitoring or minimum = not verified. See `c3/cooldown.md`.
+8. DRY: c3-sse BASE vs Prism queue :4961, TASK_COUNT=2: 100/100 admitted per task, 0 unserved; extractor runs on the DRY output.

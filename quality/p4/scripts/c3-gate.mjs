@@ -1,22 +1,33 @@
 #!/usr/bin/env node
-// C3 IP rate-limit gate (tasks/cristian.md §2): after the GATE smoke (`make p4-run SCENARIO=c3 VARIANT=GATE PHASE=base REP=0`,
-// 30 tasks x 30 s, sale open) count the DISTINCT client IPs the gateway saw on the queue join/stream routes of the run's
-// event, and recommend:
-//   (a) distinct IPs >= tasks  -> run C3 with the limiter intact (every task is a different IP, like 3,000 real buyers);
-//   (b) otherwise              -> representational equivalence (RATE_LIMIT_QUEUE_PER_MIN raised by Terraform only during C3,
-//                                 declared as a validity threat; default while blocked).
+// C3 IP rate-limit gate (tasks/cristian.md §2; review 32 BLOCKER, DEVIATIONS section 15). After the GATE smoke
+// (`make p4-run SCENARIO=c3 VARIANT=GATE PHASE=base REP=0`) count the DISTINCT client IPs the gateway saw on the queue
+// join/stream routes of the run's event and decide, with the numbers on one line:
+//   GATE-A  distinct IPs >= requiredIps AND the smoke exercised the quota AND 0 x 429 on the queue routes
+//           -> run C3 with the limiter intact;
+//   GATE-B  otherwise (too few distinct IPs, or any 429 during the smoke)
+//           -> representational equivalence (RATE_LIMIT_QUEUE_PER_MIN raised by Terraform only during C3, declared validity
+//              threat; default while blocked).
+// requiredIps = ceil(planned buyers x requests per buyer / RATE_LIMIT_QUEUE_PER_MIN): the real wave is 3,000 buyers, each sends a
+// join and a stream open (>= 2 requests, no retry), and the gateway allows RATE_LIMIT_QUEUE_PER_MIN (60) per client IP per
+// minute, so the whole wave needs >= 100 distinct IPs (a task of 100 buyers alone is 200 requests/min). The quota is read from the
+// run's env.json (the served gateway config), the buyers from c3-sse SHAPES: no literal here. Cloud Run job tasks may share
+// egress IPs: the count is empirical, never assumed from the task number.
+// The smoke must exercise the quota: it sends >= (quota + 1) x requiredIps requests in one minute (scenarios.json GATE), so with
+// fewer than requiredIps distinct IPs some IP would exceed the quota and show 429 (pigeonhole). A smoke that sent less is
+// INCOMPLETE, not GATE-A.
 // The decision is HUMAN-ONLY (Julián); this tool only reports. The count needs a client IP, which exists only in the Cloud
 // Run request log (httpRequest.remoteIp), NOT in the application lines that p4-run exports into logs.ndjson (they carry no IP).
 // So the tool looks for remoteIp in logs.ndjson and in an optional second export, and when there is none it prints the
 // read-only export command for the operator (it never runs gcloud) and exits 3 (INCOMPLETE).
 //   node quality/p4/scripts/c3-gate.mjs quality/p4/evidence/c3-gate-base-r0 [--requests <file.ndjson|.json>]
-// No threshold literals: the number of IPs required is the number of tasks of the run (run.json).
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { readJson, readNdjson, readTaskNdjson } from '../lib/common.mjs';
+import { SHAPES } from './c3-sse.mjs';
 
 const GATEWAY = 'aforo-gateway';
+const REQUESTS_PER_BUYER = 2; // one join + one stream open per buyer, one attempt, no retry (c3-sse.mjs)
 const QUEUE_URL = (eventId) => new RegExp(`/api/v1/queue/${eventId}/(join|stream)(\\?|$)`);
 
 /** Entries (Cloud Logging JSON) -> [{ ip, route, ms }] for the gateway's queue routes of the event. */
@@ -30,7 +41,7 @@ export function gatewayClientIps(entries, eventId) {
     const url = e.httpRequest?.requestUrl ?? e.jsonPayload?.route ?? '';
     const m = re.exec(String(url).replace(/^https?:\/\/[^/]+/, ''));
     if (!ip || !m) continue;
-    out.push({ ip, route: m[1], ms: Date.parse(e.timestamp ?? e.httpRequest?.requestTime ?? '') });
+    out.push({ ip, route: m[1], status: Number(e.httpRequest?.status ?? e.jsonPayload?.status ?? 0), ms: Date.parse(e.timestamp ?? e.httpRequest?.requestTime ?? '') });
   }
   return out;
 }
@@ -41,30 +52,58 @@ export function exportCommand({ project, eventId, startIso, endIso, out }) {
   return `gcloud logging read '${filter}' --project ${project} --format=json --order=asc --limit=1000000 > ${out}`;
 }
 
-export function decide({ run, logEntries, requestEntries = [], series = [] }) {
-  const tasks = Number(run.tasks);
+/** Quota per client IP per minute of the gateway as served (env.json), or null. Lowest value over the revisions: conservative. */
+export function quotaOf(env) {
+  const v = (env?.units?.gateway?.revisions ?? []).map((r) => Number(r?.config?.env?.RATE_LIMIT_QUEUE_PER_MIN)).filter((n) => Number.isFinite(n) && n > 0);
+  return v.length ? Math.min(...v) : null;
+}
+
+/** Buyers of the real C3 wave (BASE and FLASH are both 3,000): the largest of the variants. */
+export const plannedBuyers = (shapes = SHAPES) => Math.max(...Object.values(shapes).map((phases) => phases.reduce((a, p) => a + p.buyers, 0)));
+
+export const requiredIps = (buyers, quota, perBuyer = REQUESTS_PER_BUYER) => Math.ceil((buyers * perBuyer) / quota);
+
+export function decide({ run, env, logEntries, requestEntries = [], series = [], shapes = SHAPES }) {
   const hits = gatewayClientIps([...logEntries, ...requestEntries], run.eventId);
   const perIp = {};
   for (const h of hits) perIp[h.ip] = (perIp[h.ip] ?? 0) + 1;
   const distinct = Object.keys(perIp).length;
-  const rateLimited = series.filter((r) => r.pop === 'join' || r.pop === 'stream').filter((r) => r.status === 429);
+  const quota = quotaOf(env);
+  const buyers = plannedBuyers(shapes);
+  const required = quota ? requiredIps(buyers, quota) : null;
+  const queueRows = series.filter((r) => r.pop === 'join' || r.pop === 'stream');
+  const sent = queueRows.length;
+  const rateLimited = queueRows.filter((r) => r.status === 429);
+  const logged429 = hits.filter((h) => h.status === 429).length;
+  const needSent = quota && required ? (quota + 1) * required : null;
   const facts = {
     run: run.runId,
-    tasks,
+    tasks: Number(run.tasks),
+    quotaPerIpPerMin: quota,
+    plannedBuyers: buyers,
+    requestsPerBuyer: REQUESTS_PER_BUYER,
+    requiredDistinctIps: required,
     distinctRemoteIps: distinct,
+    requestsSent: sent,
+    requestsSentNeeded: needSent,
     requestsWithIp: hits.length,
+    meanRequestsPerIp: distinct ? Math.round((hits.length / distinct) * 10) / 10 : 0,
     maxRequestsOnOneIp: Object.values(perIp).length ? Math.max(...Object.values(perIp)) : 0,
     clientSide429: rateLimited.length,
+    gatewayLog429: logged429,
     clientSide429ByAnswer: rateLimited.reduce((a, r) => ({ ...a, [`${r.answeredBy ?? '?'}:${r.code ?? ''}`]: (a[`${r.answeredBy ?? '?'}:${r.code ?? ''}`] ?? 0) + 1 }), {}),
     cooldownVerified: run.cooldownVerified ?? null,
   };
+  if (!quota) return { verdict: 'INCOMPLETE', recommendation: null, facts, reason: 'RATE_LIMIT_QUEUE_PER_MIN not found in env.json (units.gateway.revisions[].config.env)' };
   if (!hits.length) return { verdict: 'INCOMPLETE', recommendation: null, facts, reason: 'no log entry carries a client IP (httpRequest.remoteIp) on the queue routes of this event' };
-  const a = distinct >= tasks;
+  const numbers = `${distinct} distinct IPs vs ${required} required (ceil(${buyers} x ${REQUESTS_PER_BUYER} / ${quota})); ${sent} requests sent (>= ${needSent} needed), ${facts.meanRequestsPerIp} per IP on average, max ${facts.maxRequestsOnOneIp} on one IP; 429: ${rateLimited.length} client / ${logged429} gateway log`;
+  if (sent < needSent) return { verdict: 'INCOMPLETE', recommendation: null, facts, reason: `the smoke sent ${sent} < ${needSent} requests: it cannot exercise the quota (${numbers})` };
+  const a = distinct >= required && rateLimited.length === 0 && logged429 === 0;
   return {
     verdict: a ? 'GATE-A' : 'GATE-B',
-    recommendation: a ? '(a) run C3 with the limiter intact: every task reaches the gateway from its own IP' : '(b) representational equivalence: RATE_LIMIT_QUEUE_PER_MIN raised by Terraform only during C3 (declared validity threat; limiter verified in C4)',
+    recommendation: a ? '(a) run C3 with the limiter intact: the egress IPs carry the wave under the per-IP quota' : '(b) representational equivalence: RATE_LIMIT_QUEUE_PER_MIN raised by Terraform only during C3 (declared validity threat; limiter verified in C4)',
     facts,
-    reason: a ? `${distinct} distinct IPs >= ${tasks} tasks` : `${distinct} distinct IPs < ${tasks} tasks: tasks share egress IPs, the per-IP quota would throttle modelled buyers`,
+    reason: a ? numbers : `${distinct < required ? 'tasks share egress IPs (too few distinct IPs); ' : ''}${rateLimited.length + logged429 > 0 ? 'the limiter throttled the smoke; ' : ''}${numbers}`,
   };
 }
 
@@ -82,7 +121,7 @@ function main(argv) {
     const text = readFileSync(argv[ri + 1], 'utf8').trim();
     requestEntries = text.startsWith('[') ? JSON.parse(text) : text.split('\n').filter(Boolean).map((l) => JSON.parse(l));
   }
-  const res = decide({ run, logEntries, requestEntries, series: readTaskNdjson(dir, 'series') });
+  const res = decide({ run, env: readJson(path.join(dir, 'env.json'), {}), logEntries, requestEntries, series: readTaskNdjson(dir, 'series') });
   console.log(JSON.stringify(res.facts, null, 2));
   if (res.verdict === 'INCOMPLETE') {
     const project = process.env.PROJECT || 'aforo-teamf';

@@ -300,10 +300,10 @@ p4-commit-evidence: ## Owner: commit + push new evidence folders (never during a
 	  echo "p4-commit-evidence: committed and pushed $$FIRST..$$LAST"
 
 .PHONY: p4-mark
-p4-mark: ## Owner: operator mark of the current run: make p4-mark EVENT=fault_start|fault_end|shift_start|revision_100
-	$(if $(EVENT),,$(error usage: make p4-mark EVENT=<fault_start|fault_end|shift_start|revision_100|...>))
+p4-mark: ## Owner: operator mark of the current run: make p4-mark EVENT=fault_start|fault_end|shift_start|revision_100|deploy_start [T=<UTC ISO>]
+	$(if $(EVENT),,$(error usage: make p4-mark EVENT=<fault_start|fault_end|shift_start|revision_100|deploy_start|...> [T=<UTC ISO, e.g. a gh step timestamp>]))
 	@RUN=$$(cat quality/p4/.run/current 2>/dev/null) && test -n "$$RUN" || { echo "p4-mark: no current run (quality/p4/.run/current)"; exit 1; }; \
-	  T=$$(date -u +%Y-%m-%dT%H:%M:%S.000Z); \
+	  T="$(T)"; if [ -z "$$T" ]; then T=$$(date -u +%Y-%m-%dT%H:%M:%S.000Z); else echo "$$T" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$$' || { echo "p4-mark: T must be UTC ISO ending in Z"; exit 1; }; fi; \
 	  gcloud logging write p4-marks "{\"run_id\":\"$$RUN\",\"event\":\"$(EVENT)\",\"t\":\"$$T\"}" --payload-type=json --project $(PROJECT) && \
 	  echo "p4-mark: $$RUN $(EVENT) $$T"
 
