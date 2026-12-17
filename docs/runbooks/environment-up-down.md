@@ -98,7 +98,7 @@ them on (`gh variable set DEPLOY_ON_MERGE --body true`).
 Services with a database smoke-test `/health/ready`, so `make up` before deploying them; if the
 smoke test fails, traffic stays on the previous revision.
 
-`make deploy-all` deploys all nine units from `main` in one command (inventory, catalog and orders serially for their migrations, then gateway, queue and web in parallel, then the three functions in parallel), stops at the first failed workflow and prints the total lead time; run `make up` first. On a failure only the target stops: runs already dispatched in a parallel group keep deploying (check them in Actions), and failures are reported in list order.
+`make deploy-all` deploys all nine units from `main` in one command, fully serially in dependency order (inventory, orders, then catalog, queue, then gateway, web, then the functions prewarmer, dlq-monitor and mock-payment-gateway), and prints the total lead time; run `make up` first. Before dispatching each unit it records the revision serving 100 % of its Cloud Run service (`aforo-<name>`; the gen2 functions are Cloud Run services too). It stops at the first failed workflow, sends every unit of that invocation whose traffic moved (the ones already shifted and the failing one) back to its recorded revision with `gcloud run services update-traffic <service> --to-revisions <previous>=100`, prints a rollback summary and exits non-zero. A rollback restores traffic only: migrations already applied by inventory, orders or catalog stay applied (expand / contract, `docs/architecture/build-and-deploy.md`).
 
 ## Verify
 
