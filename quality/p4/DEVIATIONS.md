@@ -103,6 +103,15 @@ recorded here.
   the calibration rule (§10 items 4–5), it has no `p4_planned_arrivals`, and it ran against `/health/live` (re-extraction with
   the fixed code: `CAL-FAIL`, "planned arrivals unknown"). A new calibration run is required.
 
+- 2026-12-17 15:55 -05 | **Security scans covered from Julián's side** (brief 67 package 2.6, brief 68 §2): the scan workflow and the candidates
+  builder were written here because nothing was available on `origin/quality/p4-daniel` at this time. Files:
+  `.github/workflows/p4-security-scans.yml` (Semgrep 1.190.0, Trivy v0.77.0 fs/config/image of `gateway` and `orders` built in CI,
+  npm audit prod and full, ZAP 2.17.1 baseline against the two public URLs; no `id-token`, no WIF, no secrets, `contents: read`,
+  actions pinned to commit SHAs; triggers: `workflow_dispatch` and push to `quality/p4`/`quality/p4-daniel` limited to
+  the workflow and builder paths) and `quality/p4/security/build-candidates.mjs` (+ placeholder `candidates.md`, regenerated from a run).
+  Linted with actionlint 1.7.12 and a builder selftest on synthetic input; the workflow has not been run on GitHub. If a
+  member version appears later, the two are compared and one is recorded here.
+
 ## 7. Independent oracle reviews (lead's side) and optional member reviews
 
 (none yet — format: `YYYY-MM-DD HH:MM | scenario | reviewer (lead's side / member) | sha | outcome | pre-review runs affected | note`)

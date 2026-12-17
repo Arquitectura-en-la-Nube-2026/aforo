@@ -1,0 +1,264 @@
+name: p4-security-scans
+
+# Quality P4, scenario C4 (measure X4): SAST, SCA, container and passive DAST candidates for triage.
+# No GCP credentials of any kind: no id-token, no WIF, no secrets, read-only token. (The github-ci
+# service account is project Owner and WIF only checks the repository, so a workflow that used it on
+# any branch would run as Owner. This one does not.)
+#
+# Triggers: push to quality/p4 or quality/p4-daniel that touches this workflow or the candidates
+# builder, and workflow_dispatch (needs the workflow on the default branch to appear in the UI).
+# Tools are pinned: Semgrep 1.190.0 (pip), Trivy v0.77.0 (via trivy-action, pinned by SHA), OWASP ZAP
+# 2.17.1 (container tag), npm audit (the npm of Node 24). Actions are pinned to full commit SHAs.
+# Tool findings never fail the job; only an unexpected workflow error does. Output: one artifact per
+# tool (json/html), per-tool counts in each job summary, and quality/p4/security/candidates.md built
+# by quality/p4/security/build-candidates.mjs from those artifacts (no verdicts: Sergio triages).
+
+on:
+  push:
+    branches: ['quality/p4', 'quality/p4-daniel']
+    paths:
+      - '.github/workflows/p4-security-scans.yml'
+      - 'quality/p4/security/build-candidates.mjs'
+  workflow_dispatch:
+    inputs:
+      run_zap:
+        description: 'Run the ZAP baseline against the public URLs (needs the dev environment on)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: p4-security-scans
+  cancel-in-progress: false
+
+env:
+  SEMGREP_VERSION: '1.190.0'
+  TRIVY_VERSION: 'v0.77.0'
+  ZAP_IMAGE: 'ghcr.io/zaproxy/zaproxy:2.17.1'
+  WEB_URL: 'https://aforo-web-131072608617.southamerica-east1.run.app'
+  GATEWAY_URL: 'https://aforo-gateway-131072608617.southamerica-east1.run.app'
+
+jobs:
+  semgrep:
+    name: Semgrep (SAST)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Run Semgrep
+        run: |
+          mkdir -p out
+          python3 -m pip install --quiet "semgrep==${SEMGREP_VERSION}"
+          semgrep scan --metrics=off --disable-version-check \
+            --config p/ci --config p/nodejsscan --config p/typescript \
+            --json --output out/semgrep.json \
+            services functions packages apps || echo "semgrep exited $? (findings or tool error; see output)"
+          test -s out/semgrep.json || echo '{"results":[],"errors":["no output"]}' > out/semgrep.json
+      - name: Summary
+        run: |
+          {
+            echo "### Semgrep ${SEMGREP_VERSION} (p/ci, p/nodejsscan, p/typescript)"
+            node -e '
+              const r = JSON.parse(require("fs").readFileSync("out/semgrep.json","utf8"));
+              const c = {};
+              for (const x of r.results || []) c[x.extra.severity] = (c[x.extra.severity] || 0) + 1;
+              console.log("results: " + JSON.stringify(c) + ", errors: " + (r.errors || []).length);'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: scan-semgrep
+          path: out/
+          if-no-files-found: error
+
+  trivy-fs:
+    name: Trivy fs and config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Trivy fs (vulnerabilities, secrets, misconfig) over the repo
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: ${{ env.TRIVY_VERSION }}
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret,misconfig
+          format: json
+          output: out/trivy-fs.json
+          exit-code: '0'
+      - name: Trivy config over infra/
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: ${{ env.TRIVY_VERSION }}
+          scan-type: config
+          scan-ref: infra
+          format: json
+          output: out/trivy-config.json
+          exit-code: '0'
+      - name: Summary
+        run: |
+          {
+            echo "### Trivy ${TRIVY_VERSION} (fs over repo, config over infra/)"
+            for f in out/trivy-fs.json out/trivy-config.json; do
+              node -e '
+                const f = process.argv[1];
+                const r = JSON.parse(require("fs").readFileSync(f,"utf8"));
+                const c = {};
+                for (const t of r.Results || [])
+                  for (const k of ["Vulnerabilities","Secrets","Misconfigurations"])
+                    for (const x of t[k] || []) { const key = k + ":" + x.Severity; c[key] = (c[key] || 0) + 1; }
+                console.log("- " + f + ": " + JSON.stringify(c));' "$f"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: scan-trivy-fs
+          path: out/
+          if-no-files-found: error
+
+  trivy-image:
+    name: Trivy image (${{ matrix.service }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [gateway, orders]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      # Built here from the Dockerfile of this SHA (repo root as context, like _service.yml).
+      # Nothing is pulled from Artifact Registry.
+      - name: Build image
+        run: docker build -f "services/${{ matrix.service }}/Dockerfile" -t "${{ matrix.service }}:scan" .
+      - name: Trivy image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: ${{ env.TRIVY_VERSION }}
+          scan-type: image
+          image-ref: ${{ matrix.service }}:scan
+          scanners: vuln,secret
+          format: json
+          output: out/trivy-image-${{ matrix.service }}.json
+          exit-code: '0'
+      - name: Summary
+        run: |
+          {
+            echo "### Trivy ${TRIVY_VERSION} image ${{ matrix.service }}:scan (built from ${GITHUB_SHA})"
+            node -e '
+              const r = JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));
+              const c = {};
+              for (const t of r.Results || [])
+                for (const k of ["Vulnerabilities","Secrets"])
+                  for (const x of t[k] || []) { const key = k + ":" + x.Severity; c[key] = (c[key] || 0) + 1; }
+              console.log(JSON.stringify(c));' "out/trivy-image-${{ matrix.service }}.json"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: scan-trivy-image-${{ matrix.service }}
+          path: out/
+          if-no-files-found: error
+
+  npm-audit:
+    name: npm audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+      # npm audit exits non-zero when it finds anything; the findings are the output, not a failure.
+      - name: Audit (production only, then full to separate dev-only)
+        run: |
+          mkdir -p out
+          npm audit --omit=dev --json > out/npm-audit-prod.json || true
+          npm audit --json > out/npm-audit-full.json || true
+          echo "npm $(npm -v)" > out/npm-version.txt
+      - name: Summary
+        run: |
+          {
+            echo "### npm audit ($(npm -v))"
+            for f in out/npm-audit-prod.json out/npm-audit-full.json; do
+              node -e '
+                const r = JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));
+                console.log("- " + process.argv[1] + ": " + JSON.stringify((r.metadata || {}).vulnerabilities || r.error || {}));' "$f"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: scan-npm-audit
+          path: out/
+          if-no-files-found: error
+
+  zap:
+    name: ZAP baseline (${{ matrix.target }})
+    # Passive baseline against the public URLs only; push runs always try, dispatch can opt out.
+    if: github.event_name == 'push' || inputs.run_zap
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [web, gateway]
+    steps:
+      - name: Baseline scan
+        run: |
+          mkdir -p out && chmod 777 out
+          if [ "${{ matrix.target }}" = web ]; then URL="$WEB_URL"; else URL="$GATEWAY_URL"; fi
+          CODE=$(curl -s -o /dev/null -m 20 -w '%{http_code}' "$URL/" || true)
+          echo "reachability ${URL}: HTTP ${CODE:-000}"
+          if [ -z "$CODE" ] || [ "$CODE" = 000 ] || [ "$CODE" -ge 502 ]; then
+            echo "not reachable (HTTP ${CODE:-000}); environment off or unhealthy" | tee "out/zap-${{ matrix.target }}.unreachable"
+            echo "### ZAP ${{ matrix.target }}: not reachable (HTTP ${CODE:-000}); re-run during the dev window" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # -I: do not fail on warnings; the report is the output. -m 3: spider for at most 3 minutes.
+          docker run --rm -v "$PWD/out:/zap/wrk:rw" "$ZAP_IMAGE" zap-baseline.py \
+            -t "$URL" -J "zap-${{ matrix.target }}.json" -r "zap-${{ matrix.target }}.html" -m 3 -I || echo "zap exited $?"
+          {
+            echo "### ZAP baseline ${{ matrix.target }} (${ZAP_IMAGE}) against ${URL}"
+            node -e '
+              const f = process.argv[1];
+              if (!require("fs").existsSync(f)) { console.log("no report written"); process.exit(0); }
+              const r = JSON.parse(require("fs").readFileSync(f,"utf8"));
+              const c = {};
+              for (const s of r.site || []) for (const a of s.alerts || []) c[a.riskdesc] = (c[a.riskdesc] || 0) + 1;
+              console.log(JSON.stringify(c));' "out/zap-${{ matrix.target }}.json"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: scan-zap-${{ matrix.target }}
+          path: out/
+          if-no-files-found: warn
+
+  candidates:
+    name: Build candidates.md
+    needs: [semgrep, trivy-fs, trivy-image, npm-audit, zap]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: scan-*
+          path: scans
+      - name: Build pre-triage list
+        run: |
+          node quality/p4/security/build-candidates.mjs scans out/candidates.md \
+            --sha "$GITHUB_SHA" --run "$GITHUB_RUN_ID"
+          cat out/candidates.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: candidates
+          path: out/candidates.md
+          if-no-files-found: error
