@@ -113,9 +113,10 @@ deploy: ## Deploy one unit from main through CI (immutable artifact, blue/green)
 	gh run watch "$$RUN" --exit-status
 
 # deploy-all: every unit from main through its CI workflow, in dependency order (D-19 path per
-# unit). Run ids are captured by creation time after a timestamp taken just before the dispatch,
-# not as "the latest run", so a concurrent run is never watched by mistake (the polling bug of
-# make deploy). Fails fast on the first failed workflow and prints the total lead time.
+# unit). Before each dispatch the highest existing run id of that workflow is recorded; the run
+# watched is the lowest id above it (no local clock, not "the latest run"), so a concurrent run is
+# never watched by mistake (the polling bug of make deploy). Fails fast on the first failed
+# workflow and prints the total lead time.
 DEPLOY_SERIAL   := service-inventory service-catalog service-orders
 DEPLOY_PARALLEL := service-gateway service-queue web
 DEPLOY_FUNCS    := function-prewarmer function-dlq-monitor function-mock-payment-gateway
@@ -125,11 +126,13 @@ deploy-all: tf-state ## Deploy all 9 units from main in one command (DB services
 	@[ "$(CUR_ENV_ON)" = true ] || { echo "deploy-all: dev is off (env_on=$(CUR_ENV_ON)); run make up first (migrations and smoke tests need Cloud SQL)"; exit 1; }
 	@set -euo pipefail; T0=$$(date +%s); \
 	dispatch() { \
-	  local wf=$$1 since=$$(( $$(date +%s) - 2 )) id="" i; \
+	  local wf=$$1 last id="" i; \
+	  last=$$(gh run list --workflow "$$wf.yml" --event workflow_dispatch --branch main --limit 20 \
+	    --json databaseId -q '[.[].databaseId] | max // 0'); \
 	  gh workflow run "$$wf.yml" --ref main >/dev/null; \
 	  for i in $$(seq 1 30); do \
 	    id=$$(gh run list --workflow "$$wf.yml" --event workflow_dispatch --branch main --limit 10 \
-	      --json databaseId,createdAt -q "[.[] | select((.createdAt | fromdateiso8601) >= $$since)] | sort_by(.createdAt) | .[0].databaseId // empty"); \
+	      --json databaseId -q "[.[].databaseId | select(. > $${last:-0})] | min // empty"); \
 	    [ -n "$$id" ] && break; sleep 2; \
 	  done; \
 	  [ -n "$$id" ] || { echo "deploy-all: no run of $$wf appeared after the dispatch" >&2; return 1; }; \
