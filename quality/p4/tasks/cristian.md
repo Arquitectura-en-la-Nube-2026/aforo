@@ -1,31 +1,67 @@
-# P4 — C3 Waiting-room scalability (+ C3'), C5 script and analysis, C6 backup · Cristian
+# P4 — C3 prediction (Little's law) + C3/C5 analysis draft · Cristian
 
-**Branch:** `quality/p4-cristian` (from `origin/quality/p4`) → PR to `quality/p4` (Julián reviews).
-T4 (only if C3 has a measured FAIL): `cristian/gateway-resources` Terraform diff, Julián applies.
-**Backup:** you take over C6 if Juan José misses the **Thu 12:00** checkpoint. **Conventions:** [`../README.md`](../README.md).
+**Branch:** `quality/p4-cristian` (from `origin/quality/p4`) → PR to `quality/p4`. Julián reviews.
+**Conventions:** [`../README.md`](../README.md).
 
 ## Assignment — Thu 17 Dec
 
-For Thu 17–Fri 18 this section is your assignment; where the plan below differs, this section applies.
-Scripts, runs, extractors and results files of C3 and C5 are produced on `quality/p4` by Claude Code for Julián.
+This section is your assignment. Scripts, runs, extractors and results files of C3 and C5 are Claude Code's for Julián;
+your contributions are the two files below.
 
 **Your contributions** (non-blocking; branch `quality/p4-cristian` from `origin/quality/p4` → PR to `quality/p4`):
-- **`c3/prediction.md`** — Little's law prediction (L = λW) of concurrent streams, base and flash (§2):
-  `quality/p4/c3/prediction.md`, by **Thu 17 Dec 15:00**; it precedes the first C3 run (16:00). If it is not in by
-  15:00, the prediction is written from Julián's side before that run.
+- **`c3/prediction.md`** — Little's law prediction (L = λW) of concurrent streams, base and flash:
+  `quality/p4/c3/prediction.md`, by **Thu 17 Dec 15:00 (Bogotá)**; it precedes the first C3 run
+  (Thu 17 Dec 16:00 (Bogotá)). If it is not in by then, the prediction is written from Julián's side before that run.
 - **Analysis draft for C3 and C5**, from the evidence folders: `quality/p4/results/drafts/C3-C5-cristian.md`, by
-  **Fri 18 Dec 12:00**.
+  **Fri 18 Dec 12:00 (Bogotá)**.
 
 Julián reviews your contribution (PR to `quality/p4`).
 Timeline: [`../README.md`](../README.md) §2 "Thu 17 Dec — timeline and ownership"; review model:
 [`../DEVIATIONS.md`](../DEVIATIONS.md).
 
-## 1. Scope and why
+### Links
+
+- [`../README.md`](../README.md) (conventions, §2 timeline and ownership)
+- [`../thresholds.json`](../thresholds.json) (measure IDs and thresholds — frozen)
+- [`../evidence/INDEX.md`](../evidence/INDEX.md) (one row per run: run-id, verdict, git SHA, thresholds SHA)
+- Scenario spec: [C3 spec](#2-c3--arrival-wave-at-the-opening-e-01)
+- Scenario spec: [C5 spec](#3-c5--deployability-under-load-you-probe--analysis-julián-execution)
+- Scenario list: [`../README.md#1-scenarios`](../README.md#1-scenarios)
+
+### Acceptance criteria for your draft(s)
+
+- Written in **Spanish** (the report is in Spanish); identifiers, IDs and paths stay as they are.
+- **Every claim cites its evidence**: run-id(s) as listed in [`../evidence/INDEX.md`](../evidence/INDEX.md) and the
+  evidence path (`quality/p4/evidence/<run-id>/…`); a claim without a run-id or path is not accepted.
+- Uses the **measure IDs and thresholds of [`../thresholds.json`](../thresholds.json)** exactly (e.g. `C1.M1 ≤ 300 ms`,
+  `C2.R3 ≤ 5.0 s`, `C3.S1`, `C4.X1`, `C5.D1`) and **never changes, re-derives or proposes** a threshold.
+- **Does not issue its own verdicts.** Verdicts (PASS/FAIL/INCONCLUSIVE) come only from the computed results
+  (`INDEX.md`, `results/results-C<n>.md`); the draft gives interpretation and diagnosis only (why, which resource,
+  which tactic the evidence points to, threats to validity).
+
+For C3: `c3/prediction.md` states λ, W and L = λW with units for base and flash, the comparison against the
+240-stream capacity, and is committed **before** Thu 17 Dec 16:00 (Bogotá) (a prediction after the run is not a
+prediction). The C3/C5 draft analyses S1–S6 and D1–D4 from evidence only.
+
+---
+
+## Reference plan (Wed 16 Dec) — superseded by the Assignment above; deliverables, owners and deadlines below do NOT apply
+
+> Kept for context only. The scenario specs (elements, response measures, stimulus/fault/attack/change models)
+> remain the specification of each scenario; thresholds are those of `../thresholds.json`. Everything below
+> about who delivers what, branches, tactics, backups, online windows, checkpoints and deadlines is superseded.
+
+Former header (Wed 16 Dec):
+
+T4 (only if C3 has a measured FAIL): `cristian/gateway-resources` Terraform diff, Julián applies.
+**Backup:** you take over C6 if Juan José misses the **Thu 12:00** checkpoint. **Conventions:** [`../README.md`](../README.md).
+
+### 1. Scope and why
 C3 tests the centrepiece of the architecture (R3, P×I 20): D1 only verified pure formulas. C5 is a mandatory
 design-time scenario whose executor (Julián) has the least time: you own its probe script and its analysis, and you can
 do that during the ~15 min waits of each C3 cool-down.
 
-## 2. C3 — arrival wave at the opening (E-01)
+### 2. C3 — arrival wave at the opening (E-01)
 
 | Element | Content |
 |---|---|
@@ -75,7 +111,7 @@ min after recovery" [REPO E-06]. Script `scripts/c3p.js`.
 3→6, prewarm 2 instances). Re-verify C3 base ×3 after a control run + AC5b ×1 (trade-off). Polling instead of SSE is
 **not** implemented (clashes with the 60/min limit).
 
-## 3. C5 — deployability under load (you: probe + analysis; Julián: execution)
+### 3. C5 — deployability under load (you: probe + analysis; Julián: execution)
 
 | Element | Content |
 |---|---|
@@ -93,7 +129,7 @@ logs. Verdict: PASS ⇔ D1 = 0 ∧ D2 ≤ 1.5 ∧ D3 ≤ 60 (3 reps of rollout +
 C2-C (both change the orders revision). Re-verification if it fails: a perfective change in **inventory** with the
 same load. Expected: unknown (`--to-latest` moves 100 % to a cold revision with max 1; breaker resets).
 
-## 4. Deliverables
+### 4. Deliverables
 | Path | What |
 |---|---|
 | `quality/p4/scripts/c3-sse.mjs`, `c3.metrics.mjs` | Node 24 SSE client, per-buyer record with close reason, task sharding by `TASK_INDEX` |
@@ -106,30 +142,30 @@ same load. Expected: unknown (`--to-latest` moves 100 % to a cold revision with 
 
 Report input (Spanish) in the results files for §5 (commands, reps table, verdicts) and §6 (T4 row if applied).
 
-## 5. Interfaces to the shared base
+### 5. Interfaces to the shared base
 `README.md` §5: script env (`TASK_INDEX`, `TASK_COUNT`, `OUT_DIR`), series format (`series.ndjson`, fields of README
 §4), marks (`timeline.csv`), `lib/verdict.mjs`. `c3-sse.mjs` (Node, not k6) writes `series-<TASK_INDEX>.ndjson` itself
 in that format (plus your per-buyer record); your extractor merges them. Tasks > 0 open no DB/Redis connection (the
 oracle runs in task 0 only). S5/S6 come from `monitoring.json`/`logs.ndjson`, exported by `p4-run` after the job; the
 extractor runs on Julián's machine.
 
-## 6. Assumptions while blocked
+### 6. Assumptions while blocked
 | Missing | Assume | Verified |
 |---|---|---|
 | Gate result | (b) representational equivalence | Thu 14:00 |
 | Cool-down mechanism | `--min-instances=0` service-level + scale-in observed | Thu 14:15 |
 | Job memory per stream | 100 streams per task within 2 GiB (1 vCPU) | calibration Thu 06:30 |
 
-## 7. Checkpoints
+### 7. Checkpoints
 Wed 22:45 `c3-sse.mjs` and `c5.js` run with `DRY=1` · Thu 12:00 be ready to take C6 if needed · Thu 12:30–13:45 C5 runs
 (online) · 13:45 gate · 14:15–17:30 C3 · Thu 23:00 T4 merged only if FAIL · **Fri 15:00** results.
 
-## 8. Acceptance criteria
+### 8. Acceptance criteria
 - Client calibrated (CPU < 70 %, memory per stream measured); 3 independent reps (cool-down verified or INCONCLUSIVE).
 - S3 breakdown by cause and S4 recovery reported; prediction committed before C3.
 - C5: D1 per rep for rollout and rollback, D2 and D3 with medians; gate decision documented.
 
-## 9. Using Claude Code safely
+### 9. Using Claude Code safely
 - Expected values come only from `thresholds.json`; do not tune arrivals until it passes or fails.
 - Do not lower the rate limit or remove streams to "make room"; the only exception (b) is Julián's Terraform change.
 - No `make`, `terraform`, `gcloud` against dev.

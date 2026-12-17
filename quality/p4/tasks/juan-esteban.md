@@ -1,32 +1,71 @@
-# P4 — C1 Performance/scalability, C2 Reliability, tactics T1 + T2 · Juan Esteban (Huertas)
+# P4 — C1/C2 analysis draft (+ optional PR review) · Juan Esteban (Huertas)
 
-**Branch:** `quality/p4-juan-esteban` (from `origin/quality/p4`) → PR to `quality/p4` (Julián reviews).
-**Tactics:** `juan-esteban/deadline-propagation-inventory`, `juan-esteban/deadline-propagation-orders` (from `main`,
-PR to `main`, flag `DEADLINE_PROPAGATION`, default `off`); T2 is a Terraform diff Julián applies.
-**Extra role:** backup operator and backup reviewer — you review Julián's base PRs (Wed 22:30–23:00) and you can run the
-RUNBOOK with Julián on a call if he is unavailable. **Conventions:** [`../README.md`](../README.md).
+**Branch:** `quality/p4-juan-esteban` (from `origin/quality/p4`) → PR to `quality/p4`. Julián reviews.
+**Conventions:** [`../README.md`](../README.md).
 
 ## Assignment — Thu 17 Dec
 
-For Thu 17–Fri 18 this section is your assignment; where the plan below differs, this section applies.
-Scripts, runs, extractors and results files of C1 and C2 are produced on `quality/p4` by Claude Code for Julián.
+This section is your assignment. Scripts, runs, extractors, `diagnosis/c1-queries.md`, the T1/T2 PRs and
+`results/results-C1.md`, `results/results-C2.md` are **not** yours (Claude Code for Julián). You have no online window
+and no backup-operator role.
 
 **Your contributions** (non-blocking; branch `quality/p4-juan-esteban` from `origin/quality/p4` → PR to `quality/p4`):
-- **Analysis draft of the C1/C2 results + tactic diagnosis notes**, written from the evidence folders
-  (`quality/p4/evidence/`) as data appears: `quality/p4/results/drafts/C1-C2-huertas.md`, by **Fri 18 Dec 12:00**.
-- **Optional:** review of the T1/T2 PRs to `main` (and #76, C5 `serviceVersion`) as PR comments, before merge.
-  PR approvals need a human reviewer.
+- **Analysis draft of the C1/C2 results + diagnosis notes for the tactics**, written from the evidence folders
+  (`quality/p4/evidence/`) as data appears: `quality/p4/results/drafts/C1-C2-huertas.md`, by
+  **Fri 18 Dec 12:00 (Bogotá)**.
+- **Optional:** approve PR #76 (C5) before Thu 17 Dec 14:00 (Bogotá); PRs to main need one human reviewer.
+- **Optional:** review the T1/T2 PRs to `main` as PR comments, before merge (opened by Claude Code for Julián by
+  Thu 17 Dec 23:00 (Bogotá)).
 
 Julián reviews your contribution (PR to `quality/p4`).
 Timeline: [`../README.md`](../README.md) §2 "Thu 17 Dec — timeline and ownership"; review model:
 [`../DEVIATIONS.md`](../DEVIATIONS.md).
 
-## 1. Scope and why
+### Links
+
+- [`../README.md`](../README.md) (conventions, §2 timeline and ownership)
+- [`../thresholds.json`](../thresholds.json) (measure IDs and thresholds — frozen)
+- [`../evidence/INDEX.md`](../evidence/INDEX.md) (one row per run: run-id, verdict, git SHA, thresholds SHA)
+- Scenario spec: [C1 spec](#2-c1--reservation-at-the-opening-real-admission-pulses)
+- Scenario spec: [C2 spec](#3-c2--real-faults-under-load-during-the-sale)
+- Scenario list: [`../README.md#1-scenarios`](../README.md#1-scenarios)
+
+### Acceptance criteria for your draft(s)
+
+- Written in **Spanish** (the report is in Spanish); identifiers, IDs and paths stay as they are.
+- **Every claim cites its evidence**: run-id(s) as listed in [`../evidence/INDEX.md`](../evidence/INDEX.md) and the
+  evidence path (`quality/p4/evidence/<run-id>/…`); a claim without a run-id or path is not accepted.
+- Uses the **measure IDs and thresholds of [`../thresholds.json`](../thresholds.json)** exactly (e.g. `C1.M1 ≤ 300 ms`,
+  `C2.R3 ≤ 5.0 s`, `C3.S1`, `C4.X1`, `C5.D1`) and **never changes, re-derives or proposes** a threshold.
+- **Does not issue its own verdicts.** Verdicts (PASS/FAIL/INCONCLUSIVE) come only from the computed results
+  (`INDEX.md`, `results/results-C<n>.md`); the draft gives interpretation and diagnosis only (why, which resource,
+  which tactic the evidence points to, threats to validity).
+
+For C1–C2: diagnosis notes tie each saturation/fault observation to the instrument that shows it (activity samples /
+`wait_event`, platform 429, per-service latency, oracle orphans by population); notes on T1/T2 follow the diagnosis
+tree, without deciding merges.
+
+---
+
+## Reference plan (Wed 16 Dec) — superseded by the Assignment above; deliverables, owners and deadlines below do NOT apply
+
+> Kept for context only. The scenario specs (elements, response measures, stimulus/fault/attack/change models)
+> remain the specification of each scenario; thresholds are those of `../thresholds.json`. Everything below
+> about who delivers what, branches, tactics, backups, online windows, checkpoints and deadlines is superseded.
+
+Former header (Wed 16 Dec):
+
+**Tactics:** `juan-esteban/deadline-propagation-inventory`, `juan-esteban/deadline-propagation-orders` (from `main`,
+PR to `main`, flag `DEADLINE_PROPAGATION`, default `off`); T2 is a Terraform diff Julián applies.
+**Extra role:** backup operator and backup reviewer — you review Julián's base PRs (Wed 22:30–23:00) and you can run the
+RUNBOOK with Julián on a call if he is unavailable. **Conventions:** [`../README.md`](../README.md).
+
+### 1. Scope and why
 C1 and C2 cover the two most critical risks (R1 inventory integrity at the opening, P×I 25; R2/R5/R9 faults during the
 sale) and the D2 feedback (real faults: latency, loss of communication, container termination). The critical path of
 D4 goes through you: first verdicts Thu morning → diagnosis → T1/T2 merged by **Thu 23:00** → re-verification Fri.
 
-## 2. C1 — reservation at the opening (real admission pulses)
+### 2. C1 — reservation at the opening (real admission pulses)
 
 | Element | Content |
 |---|---|
@@ -68,7 +107,7 @@ Diagnosis tree → T2 (fixed before running):
 | inventory pool (pool wait, no lock wait) | *increase resources / introduce concurrency* | inventory `DB_POOL_MAX` 2→4, max 3→4, within `max_connections=25` |
 | row lock (wait_event `Lock` dominant) | sharded counter → **recommendation only** | apply T2 anyway to show it does **not** move the knee (that is the diagnosis evidence) |
 
-## 3. C2 — real faults under load during the sale
+### 3. C2 — real faults under load during the sale
 
 | Element | Content |
 |---|---|
@@ -100,7 +139,7 @@ and inventory commits → orphans likely; Pr: the idempotent retry may heal them
 self-409). B unknown (does `pg` drop broken connections or hand them out dead?). C unknown, PASS plausible (drain on
 SIGTERM declared, never observed under load). D: R5 PASS likely; R6 unknown (orders 1 × 80, no bulkhead).
 
-## 4. Tactics you own
+### 4. Tactics you own
 - **T1** *Detect/prevent faults: timeout* → **deadline propagation + fail fast**. orders sends its remaining budget
   (header, e.g. `X-Request-Deadline`, internal only — check `contracts/conventions.md`; if a header must be added to an
   internal contract, that is a contract PR first); inventory runs `SET LOCAL lock_timeout` / `statement_timeout` within
@@ -114,7 +153,7 @@ SIGTERM declared, never observed under load). D: R5 PASS likely; R6 unknown (ord
   T1 on → C2-A ×3, C2-B ×1, C1-P ×3 (trade-off); T2 on → C1-P ×3, C1-K knee level, C2-A ×1, C2-B ×1; combined
   config → C1-P ×1, C2-A ×1.
 
-## 5. Deliverables
+### 5. Deliverables
 | Path | What |
 |---|---|
 | `quality/p4/scripts/c1.js`, `c1.metrics.mjs` | all variants; `maxVUs ≥ total arrivals`; `measure` vs `warm_up` tags |
@@ -129,12 +168,12 @@ Report text (Spanish; Julián edits into one voice): sections 3–4 of C1 and C2
 reps con mediana [mín–máx]; veredicto por medida") and **§6** (row: escenario / primer veredicto / diagnóstico /
 tactic con categoría y pattern / veredicto después / costo; ≤ 1 paragraph per tactic with trade-offs observed).
 
-## 6. Interfaces to the shared base
+### 6. Interfaces to the shared base
 `README.md` §5. You consume: script env, `lib/k6/aforo.js`, `lib/inject.mjs` (FLT-01, FLT-02), `lib/oracle.mjs`
 (`orphans` with `byPopulation`, `consistency`, `sampleActivity`), `lib/verdict.mjs`. The population of a request must
 be recoverable from its correlation id (e.g. `${CORRELATION_PREFIX}-pr-<uuid>`) so the oracle can attribute orphans.
 
-## 7. Assumptions while blocked
+### 7. Assumptions while blocked
 | Missing | Assume | Verified by Julián |
 |---|---|---|
 | Base not ready | interfaces of `README.md` §5; test with `DRY=1` against Prism | Wed 23:45 |
@@ -142,19 +181,19 @@ be recoverable from its correlation id (e.g. `${CORRELATION_PREFIX}-pr-<uuid>`) 
 | Which resource saturates | prepare both T2 diffs | Thu 11:00 |
 | Header for the deadline not in a contract | propose the contract change in its own PR; T1 can start using the existing timeout config | Thu 20:00 |
 
-## 8. Checkpoints
+### 8. Checkpoints
 Wed 22:45 scripts run with `DRY=1` · Wed 22:30–23:00 review base PRs · Thu 07:15–12:30 your runs (be online) ·
 Thu 11:00 C1 diagnosis · Thu 20:00 T1 PRs open · **Thu 23:00 merged** · Fri 06:45–13:00 re-verification ·
 **Fri 15:00** results files.
 
-## 9. Acceptance criteria
+### 9. Acceptance criteria
 - ≥ 3 valid counted reps per C1 variant (N, P, P100) and per C2 fault A, B (C, D measured with the same `c2.js`).
 - Each verdict line traceable to a run id, git SHA and the `thresholds.json` SHA.
 - Diagnosis backed by evidence (activity samples, platform 429, latency per service), not by opinion.
 - T1 with unit tests (including `off` = old path), P3 regression green with all flags on.
 - Re-verification with the same stimulus/environment/thresholds + trade-off runs of §4.
 
-## 10. Using Claude Code safely
+### 10. Using Claude Code safely
 - Give it this guide, `README.md` and `thresholds.json`. Tell it: the expected values come from `thresholds.json`,
   **never** from current system behaviour; do not tune the stimulus until it passes (or fails).
 - Never disable or work around the breaker, idempotency or rate limit; never change thresholds.
