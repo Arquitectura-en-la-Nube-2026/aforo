@@ -88,3 +88,15 @@ recorded here.
 ## 7. Owner reviews of the oracle
 
 (none yet — format: `YYYY-MM-DD HH:MM | artifact | owner | approved / changes requested | link or note`)
+
+## 8. C1 measure redefinitions (recorded 2026-12-17 08:40 Bogotá, before the first measured C1 run)
+
+Recorded before C1-N r1 (no measured C1 run exists yet). **No threshold value changes**: `thresholds.json` stays as
+tagged at `p4-thresholds`; only how the measures are read from the evidence is made explicit
+(`scripts/c1.metrics.mjs`, 59a1591).
+
+| Measure | Original definition (`tasks/juan-esteban.md` §2) | Definition used | Reason |
+|---|---|---|---|
+| M1 / M2 | "M1 inventory `POST /internal/v1/reservations` p95 (201 only) **≤ 300 ms** [REPO E-02] · M2 same for 409 (report)"; instruments: "inventory/orders `httpRequest.latency` by correlation prefix" | p95 of inventory's own application request log line (`http.request`, `jsonPayload.latencyMs`, route `/internal/v1/reservations`, status 201 for M1, 409 for M2), joined to the run's measured requests by correlation id | Cloud Run request logs (`httpRequest.latency`) carry no correlation id and are not exported by `p4-run`; the inventory request log line is the only server-side latency attributable to the run |
+| M4 | "M4 pool-exhaustion errors / requests **= 0** [E-02]" | numerator = measured `POST /api/v1/orders` answered 5xx or 429, or not answered (status 0), **plus** dropped iterations (unserved arrivals); denominator = measured requests + dropped iterations; reported **unrounded**; class breakdown (`c1_err_*` counters, by status) in the detail | the gateway maps an orders platform 429/503 and an inventory/pool timeout to 500 problem+json `INTERNAL`, so pool exhaustion cannot be separated from other server errors at the client; counting unserved arrivals is the `thresholds.json` `sourceNote` ASSUMPTION |
+| R_recovery | "R recovery: after the last pulse of P, back to 20 it/s × 60 s; p95 vs N (report)" | p95 of the recovery sub-phase (all outcomes) / **median** entry p95 (all outcomes) of the C1-N counted reps (r1..r3) **of the same phase** found in `evidence/` | "vs N" names no statistic; the median of same-phase C1-N reps matches the C1.M6 rule and the aggregate rule (median of counted reps) |
