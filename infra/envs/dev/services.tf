@@ -1,4 +1,6 @@
 # The five services and web (infra/README.md: sizing from ADR-0005, wiring from ADR-0004).
+# gateway, queue, orders and inventory also take the P4 tactic flags of var.p4_flags_json (p4.tf);
+# with the default "{}" their env is unchanged.
 
 data "google_project" "this" {}
 
@@ -67,7 +69,7 @@ module "gateway" {
     REDIS_URL                  = module.memorystore.url
     RATE_LIMIT_QUEUE_PER_MIN   = "60"
     RATE_LIMIT_DEFAULT_PER_MIN = "600"
-  })
+  }, lookup(local.p4_flags, "gateway", {}))
 }
 
 module "catalog" {
@@ -124,7 +126,7 @@ module "queue" {
     ADMISSION_INTERVAL_SECONDS = "5"
     PASS_TTL_SECONDS           = "600"
     SSE_HEARTBEAT_SECONDS      = "15"
-  })
+  }, lookup(local.p4_flags, "queue", {}))
 }
 
 module "orders" {
@@ -160,7 +162,7 @@ module "orders" {
     RETRY_MAX_ATTEMPTS       = "3"
     RETRY_BASE_DELAY_MS      = "200"
     RETRY_MAX_DELAY_MS       = "5000"
-  })
+  }, lookup(local.p4_flags, "orders", {}))
 }
 
 module "inventory" {
@@ -192,5 +194,5 @@ module "inventory" {
     TASKS_QUEUE                   = "reservation-expiry"
     SELF_URL                      = local.run_url.inventory
     TASKS_INVOKER_SERVICE_ACCOUNT = google_service_account.tasks_invoker.email
-  })
+  }, lookup(local.p4_flags, "inventory", {}))
 }
