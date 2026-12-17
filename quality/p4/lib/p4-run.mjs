@@ -10,9 +10,10 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { P4_DIR, REPO_DIR, correlationHex, correlationPrefix, csvField, isCalibrationPhase, isoUtc, readJson, readTimeline, runId as makeRunId, scenarioEntry } from './common.mjs';
+import { P4_DIR, REPO_DIR, correlationHex, correlationPrefix, csvField, isCalibrationPhase, isoUtc, readJson, readNdjson, readTimeline, runId as makeRunId, scenarioEntry } from './common.mjs';
 import { PROJECT, REGION, gcloudJson, instanceCounts, timeSeries, tryGcloudJson } from './gcp.mjs';
 import { computeMetrics } from './metrics.mjs';
+import { applyPlatformMarks, clockOffsetMs, derivePlatformMarksC, derivePlatformMarksD, ordersLines, revisionsSince } from './platform-marks.mjs';
 import { seedEvent, waitAvailability } from './seed.mjs';
 import { evaluateRun, warmOpen } from './verdict.mjs';
 
@@ -73,7 +74,52 @@ async function exportMonitoring(startMs, endMs, out) {
 function operatorMarks(id, startIso) {
   const f = `logName="projects/${PROJECT}/logs/p4-marks" AND jsonPayload.run_id="${id}" AND timestamp>="${new Date(Date.parse(startIso) - 3_600_000).toISOString()}"`;
   const entries = JSON.parse(sh('gcloud', ['logging', 'read', f, '--project', PROJECT, '--format=json', '--order=asc']) || '[]');
-  return entries.map((e) => ({ t: e.jsonPayload?.t ?? e.timestamp, event: e.jsonPayload?.event, source: 'operator p4-mark', detail: '' }));
+  return entries;
+}
+
+/** p4-marks log entries -> timeline rows. The p4-mark detail is kept (brief 71 item 6): every payload field besides
+ *  run_id/event/t, plus the Cloud Logging timestamps of the entry. clock_probe entries are not marks. */
+function marksToRows(entries) {
+  return entries
+    .filter((e) => e.jsonPayload?.event !== 'clock_probe')
+    .map((e) => {
+      const { run_id: _r, event: _e, t: _t, ...rest } = e.jsonPayload ?? {};
+      return {
+        t: e.jsonPayload?.t ?? e.timestamp,
+        event: e.jsonPayload?.event,
+        source: 'operator p4-mark',
+        detail: JSON.stringify({ ...rest, logTimestamp: e.timestamp, receiveTimestamp: e.receiveTimestamp }),
+      };
+    });
+}
+
+/** Writes one probe line (laptop clock, ms) to the p4-marks log; read back after the run for clockOffsetMs. */
+function writeClockProbe(id) {
+  try {
+    const payload = JSON.stringify({ run_id: id, event: 'clock_probe', t: isoUtc() });
+    sh('gcloud', ['logging', 'write', 'p4-marks', payload, '--payload-type=json', '--project', PROJECT]);
+    return true;
+  } catch (error) {
+    say(`WARNING clock probe not written: ${String(error.message).split('\n')[0]}`);
+    return false;
+  }
+}
+
+/** Brief 71 item 10: every run starts with the tactic flag P4_REV at baseline (absent in p4_flags_json). */
+export function p4RevAtBaseline(env) {
+  try {
+    const flags = JSON.parse(env.p4FlagsJson || '{}');
+    return !Object.values(flags ?? {}).some((svc) => svc && Object.prototype.hasOwnProperty.call(svc, 'P4_REV'));
+  } catch {
+    return false;
+  }
+}
+
+/** Brief 71 item 1: A/B run with a provisional atS cannot be a counted rep (atS comes from the c2 r0 loginsS). */
+export function atSProvisionalRefusal(entry, { isCal, rep }) {
+  if (!isCal && Number(rep) >= 1 && entry.fault?.atSProvisional === true)
+    return `fault.atS=${entry.fault.atS} is provisional (scenarios.json atSProvisional): run c2 r0, set atS = ceil(1.3 * loginsS) + 45, record it in DEVIATIONS section 10, drop atSProvisional, push`;
+  return null;
 }
 
 /** C3: gateway and queue instance_count <= their min instances during the 3 min before t0. */
@@ -145,6 +191,10 @@ async function main() {
     say(`calibration ${calibration.runId} (calibrationFailed=false) covers this run`);
   }
   const env = readJson(path.join(RUN_DIR, 'env.json'));
+  if (!p4RevAtBaseline(env))
+    throw new Error(`P4_REV is not at baseline in p4_flags_json (${env.p4FlagsJson}): restore it first (make p4-flag SERVICE=orders NAME=P4_REV VALUE=) before any run (brief 71 item 10)`);
+  const provisional = atSProvisionalRefusal(entry, { isCal, rep: o.rep });
+  if (provisional) throw new Error(provisional);
   // Guard before any side effect: the Terraform placeholder is Google's sample job, which exits 0
   // and would look like a run with no evidence.
   const jobState = env.runnerJobs?.[job];
@@ -219,6 +269,10 @@ async function main() {
   writeFileSync(runJsonTmp, JSON.stringify(run, null, 2));
   sh('gcloud', ['storage', 'cp', runJsonTmp, path.join(RUN_DIR, 'env.json'), `gs://${BUCKET}/${id}/`, '--project', PROJECT]);
   writeFileSync(path.join(RUN_DIR, 'current'), `${id}\n`);
+  // env.json AS OF THE RUN START (brief 71 item 10): C's p4-flag + p4-check ACCEPT_NEW_DIGESTS=1 overwrite .run/env.json mid-run.
+  mkdirSync(evDir, { recursive: true });
+  copyFileSync(path.join(RUN_DIR, 'env.json'), path.join(evDir, 'env.json'));
+  const probed = scenario === 'c2' ? writeClockProbe(id) : false;
 
   // 5. execute the job
   const vars = {
@@ -257,6 +311,8 @@ async function main() {
   // Fallback: never keep runner-internal files in the evidence, whatever the gcloud version does with the flag.
   for (const f of RUNNER_INTERNAL_FILES) rmSync(path.join(evDir, f), { force: true });
 
+  run.preflightWaitS = readJson(path.join(evDir, 'oracle.json'), {}).preflight?.preflightWaitS ?? null; // rep independence wait (brief 71 item 3)
+
   // 6. exports (operator side)
   const startIso = new Date(t0 - 60_000).toISOString();
   const endIso = new Date(t1 + 120_000).toISOString();
@@ -265,13 +321,28 @@ async function main() {
   run.logsIncomplete = !logs.complete;
   if (!logs.complete) say('WARNING logs count not stable after 5 min: logsIncomplete=true (reported, not an INCONCLUSIVE cause)');
   await exportMonitoring(t0 - 5 * 60_000, t1 + 120_000, path.join(evDir, 'monitoring.json'));
-  const marks = operatorMarks(id, run.start);
+  const markEntries = operatorMarks(id, run.start);
   const tl = path.join(evDir, 'timeline.csv');
-  const rows = [...readTimeline(tl), ...marks].sort((a, b) => String(a.t).localeCompare(String(b.t)));
+  let rows = [...readTimeline(tl), ...marksToRows(markEntries)].sort((a, b) => String(a.t).localeCompare(String(b.t)));
+  if (scenario === 'c2') {
+    run.clockOffsetMs = probed ? clockOffsetMs(markEntries) : null; // laptop clock - Cloud Logging receive time (includes the write latency)
+    if (['C', 'D'].includes(up(o.variant))) {
+      // marks from the platform, millisecond resolution (brief 71 item 6); the operator marks stay as operator_fault_*
+      const lines = ordersLines(readNdjson(path.join(evDir, 'logs.ndjson')));
+      const opStart = rows.find((r) => r.event === 'fault_start' && r.source === 'operator p4-mark');
+      let derived;
+      if (up(o.variant) === 'C') {
+        const revs = revisionsSince(tryGcloudJson(['run', 'revisions', 'list', '--service', 'aforo-orders']), Date.parse(run.start) - 60_000);
+        derived = derivePlatformMarksC({ revisions: revs, lines });
+      } else derived = derivePlatformMarksD({ lines, operatorStartMs: opStart ? Date.parse(opStart.t) : NaN, clockOffsetMs: run.clockOffsetMs ?? 0 });
+      rows = applyPlatformMarks(rows, derived);
+      run.platformMarks = { start: derived.start ? isoUtc(derived.start) : null, end: derived.end ? isoUtc(derived.end) : null, cause: derived.cause };
+      say(`platform marks ${JSON.stringify(run.platformMarks)}`);
+    }
+  }
   writeFileSync(tl, `t,event,source,detail\n${rows.map((r) => [r.t, r.event, r.source, r.detail].map(csvField).join(',')).join('\n')}${rows.length ? '\n' : ''}`);
 
-  // 7b. local metrics + verdict
-  copyFileSync(path.join(RUN_DIR, 'env.json'), path.join(evDir, 'env.json'));
+  // 7b. local metrics + verdict (env.json was copied at the run start)
   writeFileSync(path.join(evDir, 'run.json'), JSON.stringify(run, null, 2));
   const m = await computeMetrics(evDir);
   if (m.extractorError) say(`extractor error: ${m.extractorError.split('\n')[0]}`);

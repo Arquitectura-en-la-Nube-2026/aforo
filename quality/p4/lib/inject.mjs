@@ -21,27 +21,34 @@ while true do
 end
 return 1`;
 
-export async function holdRowLock({ sectorId, seconds = 5 }) {
-  const c = await connect({ user: 'p4_injector', database: 'inventory', appName: 'aforo-p4-inject' });
+// Brief 71 item 4: the fault must be VERIFIED. A no-op fault (0 rows locked, 0 backends terminated) throws, so the
+// CLI writes fault_error and no fault_end (the extractor then has no fault: R2 = R3 = null, never a PASS).
+// `deps` exists for the self-test (scripts/c2.metrics.selftest.mjs); production uses the real connection and marks.
+const REAL = { connect, q, mark };
+
+export async function holdRowLock({ sectorId, seconds = 5 }, deps = REAL) {
+  const c = await deps.connect({ user: 'p4_injector', database: 'inventory', appName: 'aforo-p4-inject' });
   try {
-    await q(c, 'inject.sql', 'lock.begin');
-    const rows = await q(c, 'inject.sql', 'lock.sector_for_update', [sectorId]);
-    mark('fault_start', { fault: 'FLT-01', sectorId, rows: rows.length });
+    await deps.q(c, 'inject.sql', 'lock.begin');
+    const rows = await deps.q(c, 'inject.sql', 'lock.sector_for_update', [sectorId]);
+    if (rows.length !== 1) throw new Error(`FLT-01: SELECT ... FOR UPDATE locked ${rows.length} rows of sector ${sectorId} (expected exactly 1): the fault was not applied`);
+    deps.mark('fault_start', { fault: 'FLT-01', sectorId, rows: rows.length });
     await sleep(seconds * 1000);
-    await q(c, 'inject.sql', 'lock.rollback');
-    mark('fault_end', { fault: 'FLT-01' });
+    await deps.q(c, 'inject.sql', 'lock.rollback');
+    deps.mark('fault_end', { fault: 'FLT-01' });
   } finally {
-    await c.end();
+    await c.end(); // also releases the lock when the injector crashes
   }
 }
 
-export async function terminateBackends({ users = ['inventory', 'orders'] }) {
-  const c = await connect({ user: 'p4_injector', database: 'inventory', appName: 'aforo-p4-inject' });
+export async function terminateBackends({ users = ['inventory', 'orders'] }, deps = REAL) {
+  const c = await deps.connect({ user: 'p4_injector', database: 'inventory', appName: 'aforo-p4-inject' });
   try {
-    const t = mark('fault_start', { fault: 'FLT-02', users });
-    const rows = await q(c, 'inject.sql', 'terminate.backends', [users]);
+    const t = deps.mark('fault_start', { fault: 'FLT-02', users });
+    const rows = await deps.q(c, 'inject.sql', 'terminate.backends', [users]);
     const terminated = rows.filter((r) => r.terminated).length;
-    mark('fault_end', { fault: 'FLT-02', terminated, candidates: rows.length, instantaneous: true, startedAt: t });
+    if (terminated === 0) throw new Error(`FLT-02: pg_terminate_backend terminated 0 of ${rows.length} candidate backends of ${users.join(',')}: the fault was not applied`);
+    deps.mark('fault_end', { fault: 'FLT-02', terminated, candidates: rows.length, instantaneous: true, startedAt: t });
     return { terminated, candidates: rows.length };
   } finally {
     await c.end();

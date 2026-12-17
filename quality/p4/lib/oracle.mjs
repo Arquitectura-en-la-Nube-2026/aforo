@@ -140,6 +140,8 @@ export async function orphans({ eventId, byPopulation = {} }) {
     reservations: orphan.length,
     perPopulation,
     ids: orphan.map((r) => r.id),
+    // brief 71 item 8.4: the read must happen before the earliest orphan's expires_at (else it undercounts)
+    earliestExpiresAt: orphan.length ? new Date(Math.min(...orphan.map((r) => new Date(r.expires_at).getTime()))).toISOString() : null,
   };
 }
 
