@@ -405,3 +405,85 @@ requires. Selftests: c1 27/27, c2 42/42, verdict 16/16, c3 47/47 (was 29), c5 18
    (env.json prewarmer `TARGET_SERVICES`); missing monitoring or minimum = not verified. See `c3/cooldown.md`.
 8. DRY: c3-sse BASE vs Prism queue :4961, TASK_COUNT=2: 100/100 admitted per task, 0 unserved; extractor runs on the DRY output.
 - 2026-12-17 14:46 -05 | C1-F: run id `c1-f-base-r1` is taken by the VOID stray run (§6), and one run id = one run, so the single C1-F run uses REP=2 (`c1-f-base-r2`). Same for any later id clash.
+
+## 16. C4 package — brief 67 §2 package 2.5 (recorded 2026-12-17 20:10 -05, before any C4 run)
+
+Every entry is timestamped 2026-12-17 20:10 -05, i.e. before the first C4 job execution (none exists yet). `thresholds.json` is
+unchanged (guard OK). Code: `security/ac3.mjs`, `security/ac4.mjs`, `security/ac5.mjs`, `security/ac6.mjs`, `security/common.mjs`
+(shared helpers, same device as `scripts/c3-sse.mjs`), `scripts/c4.metrics.mjs`, `scripts/c4.metrics.selftest.mjs`. No
+`scenarios.json` entry was added or changed: the `c4` entries (AC3, AC4a/b/c, AC5a/b/c, AC6a/b/c) were already present on
+`quality/p4` before this package. Validity lessons of briefs 69/71 applied from the start (coverage guard -> INCOMPLETE, no
+threshold literals, rep independence n/a — C4 abuse cases are not load-based and carry no `calibrationRequired`).
+
+1. **AC exploits genuinely try, within the attack model, no more and no less** (brief 72 §2 rule). Every script hits the real
+   deployed mechanism (gateway `RateLimitGuard`/`RateLimitService`, `WebhookSignatureGuard`, Cloud Run IAM / `roles/run.invoker`,
+   `reservation_one_active` / `LIMIT_EXCEEDED`) with no retries that the attack model itself excludes, no XFF/queue-pass headers
+   beyond what an attacker genuinely controls, and never a token the script was not given.
+2. **AC3** (hoarding): 25 identities x 4 seats = the seeded sector capacity, `POST /api/v1/orders` directly, **no**
+   `X-Queue-Pass` header at all (an attacker who skipped the queue has none — D-07 is exercised as-is, never bypassed by the
+   script). Renewal is scheduled strictly after each hold's `expiresAt` (an earlier retry would just hit 409
+   `ACTIVE_RESERVATION_EXISTS`, `services/inventory/.../reservations.service.ts`). `thresholds.json` excludes AC3 from `X1`'s
+   `variants` ("successful by construction", D-07 known); this package computes only `X2` and `X3` for it, as specified.
+3. **AC4(b)'s account is Julián's decision**, implemented parameterised (`sergio.md` §8, this brief's instruction): the script
+   reads `AC4B_ID_TOKEN` from the job environment at execution time (operator-supplied, never committed, same per-run-value
+   mechanism as every other job env var of README §5 — not a new one). With no token supplied, AC4b is `executed: false` on
+   every row and the extractor reports `X1 = null` ("declared not executed"), **never** a false `0/20`. Posted as the open item
+   below (re `.handoff/BUS-to-cowork.md`).
+4. **AC4's internal-service URLs** are not configured anywhere a p4 script can read (no env var, `env.json` never reaches the
+   job): `security/common.mjs#internalUrl` derives them from the GCP metadata server's numeric project id, following the exact
+   naming Terraform already uses (`infra/envs/dev/*.tf`: `aforo-<service>-<projectNumber>.<region>.run.app`) — no new GCP
+   resource, no Terraform change. `<SERVICE>_INTERNAL_URL` overrides it for an operator who wants a different target; `DRY=1`
+   with no override falls back to `BASE_URL` (Prism has no `aforo-<service>` host, so DRY only checks request mechanics, never
+   the IAM boundary, which needs the real deployment).
+5. **AC5's requests carry no `Authorization` header.** `RateLimitGuard` runs before the session guard specifically so "a
+   request with no or a forged token also spends quota" (`rate-limit.guard.ts` comment): exercising the limiter alone, with no
+   token, is the closest reading, not a weaker attack. "Accepted" = `status != 429`, whatever the (likely 401) outcome is.
+   AC5a sends a distinct `X-Forwarded-For` per request from RFC 5737 TEST-NET-3 (`203.0.113.0/24`, never a real third party).
+   AC5b/c compute the fixed window boundary the same way the limiter does (`Math.floor(now/60000)`, `rate-limit.service.ts`)
+   and fire 60 requests at second 59 and 60 at second 61 of that boundary. The script does not assume whether the attack
+   succeeds (the guide calls AC5a/b/c "unknown"); the extractor judges each of the N=20 attempt cycles independently by the
+   maximum accepted count in any sliding 60 s sub-window of that cycle's own requests. AC5c tags each cycle `duringFault`
+   against `timeline.csv` `fault_start`/`fault_end` (diagnostic only; `X1`'s value is still the ratio over all 20 cycles, per
+   thresholds.json's N=20 definition) instead of trying to align the script's own clock to the fault's `atS` — the fault
+   (`lib/inject.mjs` FLT-05, injected once by `lib/runner.mjs`) is outside the script's control by design (README §5, task 0 only).
+6. **AC6 (webhook replay) — the one item kept intact per Julián's decision** (`DEVIATIONS.md` §4 authorship table / this brief's
+   "AC5 cut first" instruction). Read closely before trusting a 0/20 here: the HMAC guard
+   (`services/orders/src/payments/webhook-signature.ts`) is the only control between "captured" and "forged", and **no p4
+   script ever gets `WEBHOOK_SECRET`** (`lib/runner.mjs` strips every secret env var from every script, AC6 included). There
+   is also no channel an autonomous script can use to observe a genuinely delivered notification's exact bytes: the Cloud
+   Tasks task enqueued by `mock-payment-gateway` carries no signature (computed only at `/webhook-dispatch` dispatch time);
+   the Firestore `payments` journal (`roles/datastore.viewer`, as `sergio.md` names) is a `PaymentRecord` with no
+   `notificationId`/`occurredAt`/signature field (`functions/mock-payment-gateway/src/repository.ts`); Cloud Logging is not
+   reachable from inside the job (confirmed independently for C3, `.handoff/BUS-to-cowork.md` C-12); and every run seeds a
+   fresh `p4-<run-id>` namespace, so an operator-captured pair from an earlier run would not match this run's `paymentId`
+   anyway — there is no reusable "load it at runtime" slot for this one, unlike AC4(b)'s ID token.
+   **Closest reading kept, not silently**: the script drives the order/payment to the exact pre-state the guide names (AC6a
+   after the order is PAID; AC6b after the reservation independently EXPIRED, then a genuine APPROVED completion that
+   `webhook.service.ts` routes to the refund branch; AC6c after a genuine DECLINED outcome for the same payment), computes
+   the notification body with the SAME deterministic `notificationId` algorithm `mock-payment-gateway` itself uses
+   (`functions/mock-payment-gateway/src/util.ts deterministicUuid`, public code, not a secret), and replays it 20 times with
+   a syntactically valid but certainly-wrong `X-Signature`. Success (`X1`) is read from the oracle
+   (`oracle.consistency.ordersWithMultiplePayments`, `oracle.psp.doubleCharges` — `scenarios.json` already sets `psp: true`
+   for AC6a/b/c), **never** from the generator's own HTTP response codes (a 200 from the webhook controller means only that
+   the request was accepted for processing, not that anything changed — `WebhookController` always answers 200 unless the
+   signature guard itself throws). The extractor's `X1.detail.note` restates this every time: a 0/20 here shows the signature
+   guard blocked a mismatched replay; it does **not** establish that a genuinely valid replay would also be blocked by the
+   inbox / conditional-transition layer beneath it — `sergio.md`'s own "AC6 unknown … or DEF-04 might reappear via replay"
+   stays open. If this surfaces an actual double charge or multiple-payment count under the reconstructed signature too (it
+   should not, by construction), that is itself the headline finding (the guard not checking the digest).
+7. **X2** (log identifiability) is computed identically for every AC: the share of this run's distinct correlation ids (one
+   per attempt/request) that appear in the exported `logs.ndjson`. `alert` (yes/no) is reported as `null`, never judged: no
+   alerting pipeline exists in this deployment to query (thresholds.json's own source note: ASSUMPTION, U5 5.2).
+8. **Coverage guard everywhere**: AC4/AC5/AC6 `X1` is null (INCOMPLETE) unless the expected number of rows is present (AC4/AC6:
+   exactly the planned attempts; AC5: exactly 20 attempt cycles); AC3's `X3` is null unless the cumulative held seats actually
+   reach the sector's capacity. Never a number computed on a subset.
+9. **Open items posted to `.handoff/BUS-to-cowork.md`** (re this package): AC4(b) account (`AC4B_ID_TOKEN`, Julián's decision,
+   `sergio.md` §8) and the AC6 capture limitation of item 6 above.
+10. **DRY checks** (this package, before the push): `node --check` on every file; DRY vs Prism `orders` (:4061, routes
+    `/api/v1/orders`, `/api/v1/orders/{id}/payment-intents`, `/api/v1/payments/webhook`) and Prism `queue` (:4062, route
+    `/api/v1/queue/{eventId}/join`) for AC3/AC6 and AC5 respectively (AC4's internal-service calls fall back to `BASE_URL`
+    under `DRY=1`, mechanics only); `node scripts/c4.metrics.selftest.mjs` (17/17, synthetic inputs, no GCP); existing
+    `c1`/`c2`/`c3` selftests (27/27, 42/42, 29/29), `lib/verdict.mjs --selftest` (16/16) and the thresholds guard all still
+    pass unchanged.
+11. **Review record:** C4 oracle posted for the lead's independent review (`.handoff/BUS-to-cowork.md`, `REVIEW` entry);
+    counted C4 runs wait for it, per brief 72's reviews-pending list.
