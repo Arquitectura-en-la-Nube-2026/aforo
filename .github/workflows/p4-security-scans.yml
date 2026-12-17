@@ -13,18 +13,15 @@ name: p4-security-scans
 # tool (json/html), per-tool counts in each job summary, and quality/p4/security/candidates.md built
 # by quality/p4/security/build-candidates.mjs from those artifacts (no verdicts: Sergio triages).
 
+# Manual trigger only: a push-triggered run would scan the public dev URLs (ZAP) during a measured
+# P4 run and disturb it. The operator dispatches it in a gap between runs.
 on:
-  push:
-    branches: ['quality/p4', 'quality/p4-daniel']
-    paths:
-      - '.github/workflows/p4-security-scans.yml'
-      - 'quality/p4/security/build-candidates.mjs'
   workflow_dispatch:
     inputs:
       run_zap:
         description: 'Run the ZAP baseline against the public URLs (needs the dev environment on)'
         type: boolean
-        default: true
+        default: false
 
 permissions:
   contents: read
