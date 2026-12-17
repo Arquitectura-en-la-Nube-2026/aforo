@@ -23,4 +23,9 @@ describe('config', () => {
     const { DATABASE_URL: _omit, ...rest } = env;
     expect(() => loadConfig(rest)).toThrow('DATABASE_URL');
   });
+
+  it('takes serviceVersion from the Cloud Run revision name, "local" when unset', () => {
+    expect(loadConfig(env).serviceVersion).toBe('local');
+    expect(loadConfig({ ...env, K_REVISION: 'aforo-orders-00042-abc' }).serviceVersion).toBe('aforo-orders-00042-abc');
+  });
 });
