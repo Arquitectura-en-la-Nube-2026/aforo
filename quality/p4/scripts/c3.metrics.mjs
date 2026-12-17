@@ -8,7 +8,7 @@
 // env.json. Validity rules of briefs 69/71 applied from the start: every measure that cannot be computed on complete data is
 // null with a cause (verdict INCOMPLETE), never a number computed on a subset.
 //
-// Readings (closest to the guide; also in DEVIATIONS.md §12):
+// Readings (closest to the guide; also in DEVIATIONS.md §13):
 // - Coverage guard: one `buyer` row and one `join` row per planned arrival (sum of p4_planned_arrivals) and one summary per
 //   task; else S1..S4 = null (a task did not report, or a generator error left an unserved arrival: those are in `unserved`).
 // - S1 = p95 over ALL arrivals of "time to get a position": the join latency of a 201, and for a buyer that got no position
