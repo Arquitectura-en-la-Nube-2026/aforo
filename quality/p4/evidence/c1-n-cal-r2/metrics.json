@@ -1,0 +1,184 @@
+{
+  "runId": "c1-n-cal-r2",
+  "extractor": "scripts/c1.metrics.mjs",
+  "measures": {
+    "M1": {
+      "value": 178,
+      "detail": {
+        "stat": "p95 ms, inventory log latencyMs, 201 + aborted lines censored at 2000 ms (>=)",
+        "lines201": 826,
+        "aborted": 0,
+        "censorMs": 2000,
+        "p95_201_only_ms": 178,
+        "coverage": {
+          "inv201Lines": 826,
+          "k6_201": 826,
+          "inv409Lines": 374,
+          "k6_409": 374
+        },
+        "inventoryByStatus": {
+          "201": 826,
+          "409": 374
+        },
+        "perPulse": {
+          "n": 178
+        },
+        "perPulseNote": "diagnostic only; the verdict uses the overall M1 (DEVIATIONS §10)"
+      }
+    },
+    "M2": {
+      "value": 12,
+      "detail": {
+        "stat": "p95 ms, inventory log latencyMs, 409",
+        "lines409": 374,
+        "coverage": {
+          "inv201Lines": 826,
+          "k6_201": 826,
+          "inv409Lines": 374,
+          "k6_409": 374
+        }
+      }
+    },
+    "M3": {
+      "value": 0,
+      "detail": {
+        "rawOversell": 0,
+        "perSector": [
+          {
+            "sectorId": "f73a9878-1f79-4c1a-b7df-2bca0b6b517b",
+            "capacity": 2000,
+            "available": 0,
+            "reserved": 2000,
+            "oversell": 0,
+            "availabilityDrift": 0
+          }
+        ]
+      }
+    },
+    "M4": {
+      "value": 0,
+      "detail": {
+        "source": "planned - 201 - 409(SOLD_OUT|LIMIT_EXCEEDED)",
+        "errors": 0,
+        "denominator": 1200,
+        "plannedArrivals": 1200,
+        "answered201": 826,
+        "conflict409Expected": 374,
+        "conflict409Unexpected": 0,
+        "droppedMeasure": 0,
+        "droppedAllScenarios": 0,
+        "requests": 1200,
+        "errorClasses": {
+          "internal_upstream": 0,
+          "internal_inventory": 0,
+          "internal_other": 0,
+          "platform": 0,
+          "transport": 0,
+          "other": 0
+        },
+        "byStatus": {
+          "201": 826,
+          "409": 374
+        }
+      }
+    },
+    "M5": {
+      "value": 0,
+      "detail": {
+        "t": "2026-12-17T20:08:13.906Z",
+        "reservations": 0,
+        "measureEnd": "2026-12-17T20:07:12.856Z"
+      }
+    },
+    "M6": {
+      "value": 310.365,
+      "detail": {
+        "stat": "k6 entry p95 ms, 201 only",
+        "p95_409_ms": 153.395,
+        "p95_all_ms": 293.886
+      }
+    },
+    "entry_p95_all_ms": 293.886,
+    "entry_p95_409_ms": 153.395,
+    "coverage": {
+      "inv201Lines": 826,
+      "k6_201": 826,
+      "inv409Lines": 374,
+      "k6_409": 374
+    },
+    "aborted": 0,
+    "requests": 1200,
+    "dropped_iterations": 0,
+    "window": {
+      "from": "2026-12-17T20:06:13.095Z",
+      "to": "2026-12-17T20:07:12.856Z"
+    },
+    "phases": {
+      "n": {
+        "requests": 1200,
+        "byStatus": {
+          "201": 826,
+          "409": 374
+        },
+        "M1": 178,
+        "M2": 12,
+        "M6": 310.365,
+        "p95_409_ms": 153.395,
+        "errors": 0,
+        "aborted": 0,
+        "coverage": {
+          "inv201Lines": 826,
+          "k6_201": 826,
+          "inv409Lines": 374,
+          "k6_409": 374
+        }
+      }
+    },
+    "activity": {
+      "samples": 59,
+      "maxLockWaiters": 0,
+      "maxInventoryActive": 1,
+      "maxInventoryConnections": 2
+    },
+    "consistency": {
+      "buyersWithMultipleActive": 0,
+      "pendingWithoutReservation": 0,
+      "reservationsByStatus": {
+        "ACTIVE": 826
+      },
+      "ordersByStatus": {
+        "PENDING_PAYMENT": 826
+      }
+    },
+    "client_server_divergence": {
+      "p95_k6_2xx_ms": 310.365,
+      "p95_gateway_2xx_ms": 251,
+      "gatewayLines": 826
+    }
+  },
+  "validity": {
+    "generatorCpuPct": 3.8076152304609256,
+    "generatorCpuSource": "max sample inside the measured window",
+    "generatorCpuWindowSamples": 61,
+    "generatorCpuAvgPct": 1.3618121992506227,
+    "generatorCpuMaxSamplePct": 8.81763527054108,
+    "generatorMemPeakBytes": 309690368,
+    "preflightOk": true,
+    "calibrationFailed": false,
+    "droppedIterations": 0,
+    "droppedMeasureIterations": 0,
+    "plannedArrivals": 1200,
+    "seriesRows": 1350,
+    "logsRows": 6750,
+    "logsIncomplete": false,
+    "calibration": {
+      "calibrationFailed": false,
+      "reasons": [],
+      "cpuMaxPct": 3.8076152304609256,
+      "cpuLimitPct": 70,
+      "dropped": 0,
+      "requests": 1200,
+      "planned": 1200
+    }
+  }
+}
