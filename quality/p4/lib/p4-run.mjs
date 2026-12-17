@@ -18,7 +18,10 @@ import { evaluateRun } from './verdict.mjs';
 const BUCKET = process.env.P4_BUCKET || `${PROJECT}-p4-evidence`;
 const EVIDENCE = path.join(P4_DIR, 'evidence');
 const RUN_DIR = path.join(P4_DIR, '.run');
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Files the runner writes to gs://<bucket>/<run-id>/ for its own use; they are not evidence.
+const RUNNER_INTERNAL_FILES = ['bundle.tgz', 'preflight.ok', 'preflight.failed'];
+const RSYNC_EXCLUDE = 'bundle\\.tgz$|preflight\\.(ok|failed)$';
+const sleep = (ms) =>new Promise((r) => setTimeout(r, ms));
 const sh = (cmd, args, opts = {}) => execFileSync(cmd, args, { encoding: 'utf8', cwd: REPO_DIR, maxBuffer: 512 * 1024 * 1024, ...opts });
 const say = (m) => console.log(`p4-run: ${m}`);
 
@@ -181,7 +184,12 @@ async function main() {
 
   // 7a. download (before the exports so the job's timeline exists)
   mkdirSync(evDir, { recursive: true });
-  sh('gcloud', ['storage', 'rsync', `gs://${BUCKET}/${id}/`, evDir, '--exclude=^bundle\\.tgz$|^preflight\\.(ok|failed)$', '--project', PROJECT]);
+  // --exclude is a gcloud list flag: a value that STARTS with '^' is read as the '^DELIM^' alternate-delimiter syntax,
+  // so '^bundle\.tgz$|^preflight…' became just 'preflight…' and bundle.tgz was downloaded (smoke-x-base-r0). No leading
+  // '^': gcloud applies re.match (already anchored) to the object path relative to the source prefix.
+  sh('gcloud', ['storage', 'rsync', `gs://${BUCKET}/${id}/`, evDir, `--exclude=${RSYNC_EXCLUDE}`, '--project', PROJECT]);
+  // Fallback: never keep runner-internal files in the evidence, whatever the gcloud version does with the flag.
+  for (const f of RUNNER_INTERNAL_FILES) rmSync(path.join(evDir, f), { force: true });
 
   // 6. exports (operator side)
   const startIso = new Date(t0 - 60_000).toISOString();
