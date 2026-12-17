@@ -496,6 +496,52 @@ threshold literals, rep independence n/a — C4 abuse cases are not load-based a
     pass unchanged.
 11. **Review record:** C4 oracle posted for the lead's independent review (`.handoff/BUS-to-cowork.md`, `REVIEW` entry);
     counted C4 runs wait for it, per brief 72's reviews-pending list.
+12. **Review 33 (`.handoff/reviews/33-c4-challenge.md`, W-06) fixes, recorded 2026-12-17 18:50 -05, before any counted C4 run.**
+    Thresholds untouched (guard OK); stimulus magnitudes unchanged (120 joins/60 s; 60 + 60 per cycle; 20 attempts); no
+    mechanism weakened; mechanics are Code's call (brief 72 decision rights). These supersede items 5 and 6's earlier wording
+    where they differ. AC4(b) stays "not executed" (W-05: no fresh GCP identity without invoker exists; its residual risk goes to
+    Findings, AC4a/c cover unauthenticated access). AC6 stays as built (W-05): it proves the signature guard rejects a
+    mismatched replay; the valid-signature replay vs the inbox / conditional transition goes to Limitations, never a PASS.
+    - **B1 AC5a** (`security/ac5.mjs`, `scripts/c4.metrics.mjs`): each cycle starts at a limiter bucket boundary + 0.2 s with an
+      absolute 2/s schedule, so the 120 joins fall in ONE bucket; every row records `sentAt` and `bucket` (floor(sentAt/60000));
+      success = MORE than the quota accepted inside ONE bucket (no sliding window, no cross-bucket total). One extra no-XFF
+      control cycle (`attemptCycle -1`, same shape, runs first; `P4_AC5_CONTROL`, default 1): if it already exceeds the quota in a
+      bucket, or is indeterminate, X1 is null ("not attributable"). Cycles run back-to-back on consecutive buckets (distinct
+      limiter keys, distinct XFF per request): 21 x 60 s = 21 min, inside the scenario's 1500 s. No threshold or magnitude changed.
+    - **B2 AC5b/c**: the two bursts are fired concurrently (`Promise.all`, 60 each): burst 1 at boundary - 2 s, burst 2 at
+      boundary + 1 s; consecutive cycles are >= 2 buckets apart (disjoint keys); each request records its bucket. 20 x 120 s
+      = 40 min inside the scenario's 2700 s.
+    - **B3 AC5c**: cycle 0 is aligned to FLT-05: it waits for `P4_SPAWN_MS + c4.AC5c.fault.atS` (the runner's own clock) and
+      fires both 60-bursts inside the 2 s fault (+0.1 s, +1.1 s), a boundary straddle not being required for a degraded store
+      to bypass the limiter; the other 19 cycles keep the AC5b shape and are diagnostic. X1 is computed only over cycles whose
+      requests overlap the `fault_start`/`fault_end` marks (n reported, expected 1); null without marks (EVAL blocked, fault
+      not injected) or when no cycle overlaps. The scenario's fault shape (atS 55, 2 s) is unchanged.
+    - **B4 + M9 AC6**: X1 is `null` with cause "signature-guard evidence only" when all 20 replays were 401, the pre-state is
+      verified and the oracle fields (`psp.doubleCharges`, `consistency.ordersWithMultiplePayments`) are present and 0; a missing
+      oracle field is never read as 0; any replay not 401 -> null ("guard did not demonstrably block"); an oracle state change
+      -> 1 (definite finding). `security/ac6.mjs` now verifies the pre-state and writes a `pre_state` row + `preStateOk` on
+      every replay row: AC6a checkout 302 and order PAID; AC6b checkout 302 and order EXPIRED or REFUND_PENDING (the late
+      APPROVED may move it, state-machines.md); AC6c checkout 302 and order still PENDING_PAYMENT (a DECLINED payment leaves the
+      order there; the payment's own DECLINED state is not observable from the script). Failed pre-state -> X1 null.
+    - **M5**: accepted = status 100-499 except 429; limited = an app-issued 429; status 0, 5xx and a platform-issued 429 are
+      `unknown`. A cycle whose accepted + unknown could exceed the quota and whose definite count does not is indeterminate ->
+      X1 null; a definite exceedance stands (an exploit already proven). A platform 429 never counts as limiter-defended.
+    - **M6**: the quota is read from `env.json` (`units.gateway.revisions[].config.env.RATE_LIMIT_QUEUE_PER_MIN`, lowest over
+      revisions); null when missing or different from the `assumedQuota` the generator wrote to its summary (its burst size, the
+      one place the stimulus' 60 lives; C3 may raise the served value). No threshold literal in the extractor.
+    - **M7 AC4**: defended only on a platform-issued 403; status 0, 404, 5xx, an app answer or 401 -> `unknown` -> X1 null
+      unless a 2xx already proves an exploit.
+    - **M8 X2**: declared rows (`executed:false`) are excluded (AC4b X2 null, not 0); for AC4a/b/c IAM rejections never reach the
+      app, so executed attempts are matched one-to-one against Cloud Run request-log entries (service, `httpRequest.status`, receive
+      time inside the attempt interval; remote IPs listed in the detail). `lib/p4-run.mjs` exports them to `requests.ndjson` for
+      c4 AC4* runs only (new, additive; `lib/metrics.mjs` loads it as `requestLogs`, empty for every other run: c1/c2/c3/c5
+      behaviour is identical). Null when the export is absent.
+    - **M10 AC4c**: probes an identity-bearing GET: orders `GET /api/v1/orders` (listMyOrders), queue
+      `GET /api/v1/queue/{eventId}/status`. inventory and catalog have no identity-bearing GET in their contracts, so they keep a
+      side-effect-free GET of their API (`/events/{id}/availability`, `/events`) and rows carry `identityRoute:false`: the
+      header is not evaluated there and the report must not claim it was. The 4-service round robin (20 attempts) is unchanged.
+    - **Checks (18:50 -05)**: `c4` selftest 49/49 (cases per fixed rule), c1 27/27, c2 42/42, c3 47/47, c5 18/18, verdict 16/16,
+      thresholds guard OK; DRY (Prism orders :4081, queue :4082) of AC4a/b/c, AC5a/b/c and AC6a OK. Not run live.
 - 2026-12-17 15:10 -05 | **`c1-n-cal-r2` INVALID** (CAL-PASS cpuMax 3.8 %, dropped 0, 1200/1200, but an external ZAP scan overlapped, GitHub run 50144665457, 14:59-15:03): not used as a calibration; N calibration to be rerun before any counted N rep. No other run overlapped (`c1-f-base-r2` ended earlier).
 - 2026-12-17 15:10 -05 | **Window paused** (usage limit, Julián): no new run started. Complete: C1 calibration P (`c1-p-cal-r2` PASS), P r0 (memory 3.0 GB, no OOM), F (`c1-f-base-r2`, warm open REPORT). Not done: N, P, P100, K, R, all C2. dev turned off after this entry; on resume (~18:00) `p4-up` and the calibrations (N, R, K750, C2 A and D) are rerun as the gate requires (the P calibration still qualifies if the shape and image are unchanged).
 - 2026-12-17 18:22 -05 | **Window resumed** (Julián, 18:20; the pause entry above is cancelled: dev stayed ON, because the `p4-down` of the pause was stuck in terraform and was interrupted before changing anything; Cloud SQL ALWAYS, Redis READY). `c1-n-cal-r2` stays INVALID (ZAP overlap). N calibration is rerun as `c1-n-cal-r3`. Counted-run order: N r0..r3 -> C1.M6 -> P r1..r3 -> P100 r0..r3 -> K (one level) -> R if time; C2 and C4 only if the window allows (hard stop p4-down 21:30).

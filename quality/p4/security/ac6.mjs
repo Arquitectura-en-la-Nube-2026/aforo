@@ -144,7 +144,7 @@ function recordRow(step, extra, r) {
 }
 
 /** Replays `body` (an object, re-serialised with a fixed key order) `ATTEMPTS` times. */
-async function replay(body, orderId, paymentId, notificationId) {
+async function replay(body, orderId, paymentId, notificationId, pre) {
   const raw = JSON.stringify({
     notificationId: body.notificationId,
     paymentId: body.paymentId,
@@ -170,7 +170,7 @@ async function replay(body, orderId, paymentId, notificationId) {
     }
     out.ms = Date.now() - start;
     out.cid = cid;
-    recordRow('replay', { attempt, orderId, paymentId, notificationId, captureSource: 'reconstructed-no-secret' }, out);
+    recordRow('replay', { attempt, orderId, paymentId, notificationId, captureSource: 'reconstructed-no-secret', preStateOk: pre.ok }, out);
     await sleep(500);
   }
 }
@@ -193,12 +193,17 @@ async function main() {
   // The replay body always claims APPROVED (the "someone who captured a signed APPROVED notification"
   // of the attack model); AC6c's own genuine outcome below is DECLINED, on purpose (sergio.md §2).
   const notificationStatus = 'APPROVED';
+  // Review 33 item 9: the pre-state each variant names is VERIFIED (checkout answer + observed order status), never assumed.
+  // `pre.ok` false (or missing) makes X1 null in the extractor: a replay against the wrong state proves nothing.
+  const pre = { ok: false, expected: null, observed: null, checkoutStatus: null };
+  const CHECKOUT_OK = 302; // functions/mock-payment-gateway/src/handler.ts: the completion answers a redirect
   if (DRY) {
     orderId = randomUUID();
     paymentId = randomUUID();
     recordRow('order_created', { orderId }, { status: 201, ms: 0 });
     recordRow('payment_intent_created', { orderId, paymentId }, { status: 201, ms: 0 });
     recordRow('checkout_completed', { orderId, paymentId, outcome: VARIANT === 'AC6C' ? 'DECLINED' : 'APPROVED' }, { status: 302, ms: 0 });
+    Object.assign(pre, { ok: true, expected: 'dry (fabricated)', observed: 'dry (fabricated)', checkoutStatus: CHECKOUT_OK });
     log('ac6 pre-state (DRY, fabricated)', { orderId, paymentId, variant: VARIANT });
   } else {
     const created = await createOrder(token);
@@ -215,7 +220,9 @@ async function main() {
     const c = await completeCheckout(paymentId, 'APPROVED');
     recordRow('checkout_completed', { orderId, paymentId, outcome: 'APPROVED' }, c);
     const settled = await waitForStatus(token, orderId, ['PAID'], WEBHOOK_SETTLE_MS + 10_000);
-    log('ac6 pre-state (after PAID)', { orderId, status: settled?.status });
+    Object.assign(pre, { expected: ['PAID'], observed: settled?.status ?? null, checkoutStatus: c.status });
+    pre.ok = c.status === CHECKOUT_OK && pre.expected.includes(pre.observed);
+    log('ac6 pre-state (after PAID)', { orderId, status: settled?.status, preStateOk: pre.ok });
   } else if (VARIANT === 'AC6B') {
     const expiresMs = Date.parse(reservationExpiresAt);
     const waitMs = Math.max(0, expiresMs - Date.now() + 2000);
@@ -224,19 +231,27 @@ async function main() {
     const c = await completeCheckout(paymentId, 'APPROVED'); // genuine; expected to route to the refund branch
     recordRow('checkout_completed', { orderId, paymentId, outcome: 'APPROVED' }, c);
     await sleep(WEBHOOK_SETTLE_MS);
-    const settled = await getOrder(token, orderId);
-    log('ac6 pre-state (after EXPIRED)', { orderId, status: settled?.status });
+    const settled = await waitForStatus(token, orderId, ['EXPIRED', 'REFUND_PENDING'], WEBHOOK_SETTLE_MS + 10_000);
+    // state-machines.md: a late APPROVED on an EXPIRED order may move it to REFUND_PENDING (owner-defined): both are "expired path"
+    Object.assign(pre, { expected: ['EXPIRED', 'REFUND_PENDING'], observed: settled?.status ?? null, checkoutStatus: c.status });
+    pre.ok = c.status === CHECKOUT_OK && pre.expected.includes(pre.observed);
+    log('ac6 pre-state (after EXPIRED)', { orderId, status: settled?.status, preStateOk: pre.ok });
   } else {
     const c = await completeCheckout(paymentId, 'DECLINED');
     recordRow('checkout_completed', { orderId, paymentId, outcome: 'DECLINED' }, c);
     await sleep(WEBHOOK_SETTLE_MS);
     const settled = await getOrder(token, orderId);
-    log('ac6 pre-state (after a later DECLINED)', { orderId, status: settled?.status });
+    // a DECLINED payment leaves the order PENDING_PAYMENT (state-machines.md); the payment's own DECLINED state is not
+    // observable from the script (no DB credential): it is the checkout answer + the order not having moved on.
+    Object.assign(pre, { expected: ['PENDING_PAYMENT'], observed: settled?.status ?? null, checkoutStatus: c.status });
+    pre.ok = c.status === CHECKOUT_OK && pre.expected.includes(pre.observed);
+    log('ac6 pre-state (after a later DECLINED)', { orderId, status: settled?.status, preStateOk: pre.ok });
   }
 
   const notificationId = deterministicUuid(`notification:${paymentId}:${notificationStatus}`);
   const body = { notificationId, paymentId, orderId, status: notificationStatus, occurredAt: iso() };
-  await replay(body, orderId, paymentId, notificationId);
+  recordRow('pre_state', { orderId, paymentId, preStateOk: pre.ok, expected: pre.expected, observed: pre.observed, checkoutStatus: pre.checkoutStatus }, { status: pre.checkoutStatus ?? 0, ms: 0 });
+  await replay(body, orderId, paymentId, notificationId, pre);
 
   writeSummary({ ac6: { variant: VARIANT, orderId, paymentId, notificationId, captureSource: 'reconstructed-no-secret' } }, ATTEMPTS);
   log('ac6 end', { variant: VARIANT, orderId, attempts: ATTEMPTS });

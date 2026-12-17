@@ -26,6 +26,7 @@ export function loadEvidence(dir) {
     oracle: readJson(path.join(dir, 'oracle.json'), null),
     timeline,
     logs: readNdjson(path.join(dir, 'logs.ndjson')),
+    requestLogs: readNdjson(path.join(dir, 'requests.ndjson')), // Cloud Run request logs: written for c4 AC4* runs only (empty otherwise)
     monitoring: readJson(path.join(dir, 'monitoring.json'), null),
     generators,
     calibration: readJson(path.join(dir, 'calibration.json'), null),

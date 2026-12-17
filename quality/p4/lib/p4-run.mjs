@@ -34,8 +34,8 @@ function parseArgs(argv) {
   return o;
 }
 
-async function exportLogs(hex, startIso, endIso, out) {
-  const filter = `timestamp>="${startIso}" AND timestamp<="${endIso}" AND jsonPayload.correlationId=~"^${hex}-"`;
+async function exportLogs(hex, startIso, endIso, out, filterOverride = null) {
+  const filter = filterOverride ?? `timestamp>="${startIso}" AND timestamp<="${endIso}" AND jsonPayload.correlationId=~"^${hex}-"`;
   let prev = -1;
   let stableTimes = 0;
   let entries = [];
@@ -318,6 +318,12 @@ async function main() {
   const endIso = new Date(t1 + 120_000).toISOString();
   const logs = await exportLogs(hex, startIso, endIso, path.join(evDir, 'logs.ndjson'));
   run.logs = logs;
+  if (scenario === 'c4' && up(o.variant).startsWith('AC4')) {
+    // Review 33 item 8: Cloud Run IAM rejections never reach the app, so no jsonPayload.correlationId exists for AC4; the
+    // extractor matches the attempts against the platform request log of the four internal services instead.
+    const reqFilter = `logName="projects/${PROJECT}/logs/run.googleapis.com%2Frequests" AND resource.labels.service_name=~"^aforo-(orders|inventory|catalog|queue)$" AND timestamp>="${startIso}" AND timestamp<="${endIso}"`;
+    run.requestLogs = await exportLogs(hex, startIso, endIso, path.join(evDir, 'requests.ndjson'), reqFilter);
+  }
   run.logsIncomplete = !logs.complete;
   if (!logs.complete) say('WARNING logs count not stable after 5 min: logsIncomplete=true (reported, not an INCONCLUSIVE cause)');
   await exportMonitoring(t0 - 5 * 60_000, t1 + 120_000, path.join(evDir, 'monitoring.json'));

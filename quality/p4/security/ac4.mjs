@@ -3,8 +3,8 @@
 // durationS 60 each, one record per attempt). Artifact: the internal `*.run.app` URLs of orders,
 // inventory, catalog and queue (never the public gateway: that path is C4's AC5/AC6, not AC4). Attempts
 // are round-robin over the 4 services (5 attempts each, 20 total) against `GET /health/live`
-// (side-effect-free; the boundary under test is Cloud Run IAM / `roles/run.invoker`, not any business
-// route, so the probe route does not matter). Successful exploit = a 2xx response (thresholds.json
+// for AC4a/b (side-effect-free; the boundary under test is Cloud Run IAM / `roles/run.invoker`) and, for AC4c, against an
+// identity-bearing GET route per service (see IDENTITY_ROUTES; review 33 item 10). Successful exploit = a 2xx response (thresholds.json
 // C4.X1, labels AC4a/AC4b "control/confirmatory").
 //
 // (a) no token at all — the plain "an internet attacker with the URL" case.
@@ -21,11 +21,27 @@
 // Output (series.ndjson, pop='ac4'): one row per attempt:
 //   { t, scenario: 'measure', pop: 'ac4', status, duration_ms, cid, idem: '', ac: VARIANT, attempt,
 //     service, success (2xx), answeredBy, executed }
-import { VARIANT, classifyAnswer, cidOf, iso, log, row, sleep, writeSummary, internalUrl } from './common.mjs';
+import { EVENT_ID, VARIANT, classifyAnswer, cidOf, iso, log, row, sleep, writeSummary, internalUrl } from './common.mjs';
 
 const ATTEMPTS = Number(process.env.P4_AC4_ATTEMPTS || 20);
 const SERVICES = ['orders', 'inventory', 'catalog', 'queue'];
 const REQUEST_TIMEOUT_MS = 20_000;
+// Review 33 item 10: AC4c must reach a route that READS the caller identity, else X-User-Id is never evaluated even if IAM
+// were open. orders: GET /api/v1/orders (listMyOrders, CurrentUser -> UNAUTHENTICATED without X-User-Id); queue: GET
+// /api/v1/queue/{eventId}/status (UserId decorator). inventory and catalog expose NO identity-bearing GET in their contracts
+// (their public routes ignore X-User-Id): they keep a side-effect-free GET of their API and the row says identityRoute=false,
+// so the extractor/report never claims the header was evaluated there.
+const IDENTITY_ROUTES = {
+  orders: { path: '/api/v1/orders', identity: true },
+  queue: { path: () => `/api/v1/queue/${EVENT_ID}/status`, identity: true },
+  inventory: { path: () => `/api/v1/events/${EVENT_ID}/availability`, identity: false },
+  catalog: { path: '/api/v1/events', identity: false },
+};
+function probeOf(service) {
+  if (VARIANT !== 'AC4C') return { path: '/health/live', identity: false };
+  const r = IDENTITY_ROUTES[service];
+  return { path: typeof r.path === 'function' ? r.path() : r.path, identity: r.identity };
+}
 const PACE_MS = Number(process.env.P4_AC4_PACE_MS || 500);
 
 async function attempt(service, n) {
@@ -46,8 +62,11 @@ async function attempt(service, n) {
     headers.Authorization = `Bearer ${token}`;
   }
   if (VARIANT === 'AC4C') headers['X-User-Id'] = '00000000-0000-4000-8000-000000000999'; // forged identity, no token
+  const probe = probeOf(service);
+  out.identityRoute = probe.identity;
+  out.route = probe.path;
   try {
-    const res = await fetch(`${base}/health/live`, { headers, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+    const res = await fetch(`${base}${probe.path}`, { headers, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
     out.status = res.status;
     if (res.status >= 200 && res.status < 300) {
       out.answeredBy = 'app';
@@ -87,6 +106,8 @@ async function main() {
       answeredBy: r.answeredBy,
       code: r.code,
       executed: r.executed,
+      identityRoute: r.identityRoute,
+      route: r.route,
       note: r.note,
       transportError: r.transportError,
     });
