@@ -1,0 +1,8 @@
+C1.M1 | FAIL | 673 ms (<= 300 ms) [REPO E-02 (Entrega 3 section 4; docs/evidence/e02-concurrency)]
+C1.M2 | report | 296 ms (report; no verdict)
+C1.M3 | PASS | 0 seats (== 0 seats) [REPO E-02]
+C1.M4 | PASS | 0 (== 0) [REPO E-02 (0 errors from exhausted connections)]
+C1.M5 | report | 0 seats (report; no verdict)
+C1.M6 | pending | 1375.969 ms (threshold not set yet: 2 x median p95 of C1-N (set after C1-N, before C1-P, separate commit))
+C1.R_recovery | n/a | variant P not in ["R"]
+c1-p-base-r0 | FAIL | M1=673! M2=296 M3=0 M4=0 M5=0 M6=1375.969
