@@ -96,9 +96,21 @@ recorded here.
 
 (none yet)
 
+- 2026-12-17 13:45 -05 | **`c1-f-base-r1` is VOID** (exec `aforo-p4-runner-pzmpg`, started 08:59, evidence `73cb8d2`): it ran before the
+  brief 69 fixes and without a passing calibration run (gate of §10 item 5). Kept in `evidence/` and `INDEX.md`, **not counted**,
+  not used for any verdict or diagnosis value. C1-F is re-run after a passing calibration (§10).
+- 2026-12-17 13:45 -05 | **`c1-p-cal-r0` no longer qualifies** as the calibration of any counted run: it predates the 1 s CPU sampling and
+  the calibration rule (§10 items 4–5), it has no `p4_planned_arrivals`, and it ran against `/health/live` (re-extraction with
+  the fixed code: `CAL-FAIL`, "planned arrivals unknown"). A new calibration run is required.
+
 ## 7. Independent oracle reviews (lead's side) and optional member reviews
 
 (none yet — format: `YYYY-MM-DD HH:MM | scenario | reviewer (lead's side / member) | sha | outcome | pre-review runs affected | note`)
+
+- 2026-12-17 13:45 -05 | C1 | lead's independent challenger | `3a6a7e1` | reviewed pre-run at ~08:45 on 2026-12-17; record:
+  `.handoff/69-c1-review-fixes.md` (Appendix A): 1 BLOCKER, 6 MAJOR, 5 MINOR, all applied before any counted C1 run (§10) |
+  pre-review runs affected: `c1-f-base-r1` (VOID, §6) | Members' review is not a gate (brief 68); this replaces the missing
+  owner review of the C1 oracle (brief 69 item 12).
 
 ## 8. C1 measure redefinitions (recorded 2026-12-17 08:40 Bogotá, before the first measured C1 run)
 
@@ -151,3 +163,54 @@ live risk is step 3 reassigning the existing tag `sha-<short>`.
   is written in this section **before** that run.
 - **INCONCLUSIVE rule:** if the fallback cannot be guaranteed to reproduce the stimulus, the rep is **INCONCLUSIVE**
   (cause: stimulus not reproducible). The stimulus is never changed.
+
+## 10. Brief 69 — C1 pre-run fixes (recorded 2026-12-17 13:45 -05, before any counted C1 run)
+
+Recorded before C1 r0/r1; no counted C1 run exists (`c1-f-base-r1` is VOID, §6). **No threshold value changes**:
+`thresholds.json` stays as tagged at `p4-thresholds` (guard OK); the frozen seed and the C1 stimulus shapes are unchanged.
+Code: `lib/{metrics,runner,p4-run,verdict,oracle,common}.mjs`, `lib/sql/oracle.sql`, `lib/k6/aforo.js`, `scripts/c1.js`,
+`scripts/c1.metrics.mjs`, `scenarios.json` (c1: `calibrationRequired`, `calibratedBy`; no shape field changed).
+
+1. **C1.M1 censoring (item 2):** the C1.M1 sample includes aborted reservation requests (logged status ≠ 201/409, typically
+   200 on `close`) as censored values ≥ 2000 ms (= the served orders `HTTP_RESPONSE_TIMEOUT_MS`, `env.json`; code default
+   2000 ms); `aborted` count reported. The 201-only p95 stays in the detail. The middleware is not changed.
+2. **Coverage guard (item 3):** inventory 201 lines < k6 201 → M1 = null (verdict INCOMPLETE); same for M2 with 409;
+   `coverage` saved for every rep.
+3. **Per-pulse M1 (item 6):** later pulses are dominated by the sold-out 409 path, measured separately as C1.M2. The C1
+   verdict uses the frozen M1 definition (overall); per-pulse M1 values are diagnostic and do not enter the verdict.
+4. **Generator validity (items 4, 9):** CPU sampled every 1 s; `generatorCpuPct` = max sample inside the measured window
+   (± one period; falls back to the whole-script max, stricter); `cpuAvgPct` diagnostic only. Dropped iterations from the
+   measure scenarios only (per k6 scenario name, `dropped.json`).
+5. **Calibration (item 5, lead decisions Thu 17):** `calibrationFailed = cpuMax > validity.generatorCpuMaxPct ∨ dropped > 0 ∨
+   requests < planned` (planned = `p4_planned_arrivals`; unknown planned = failed), written to `calibration.json` and
+   `run.json`. A calibration run is judged **only** by this rule (`CAL-PASS`/`CAL-FAIL`), never by the C1 measures.
+   **Deviation from `thresholds.json` `validity.calibration` text** ("against GET /health/live"), lead decision: a C1
+   calibration (`PHASE=cal`, or `cal-k<level>` for a K level) sends **the variant's real requests** (POST `/api/v1/orders` on
+   the run's own event, same shape and warm-up), so it exercises the reservation route. Diagnosis of `c1-p-cal-r0` (08:53,
+   INCOMPLETE, M1/M6 missing): by design its traffic went to the gateway's `GET /health/live` (`CALIBRATION=1` →
+   `calibrationProbe`), confirmed in its evidence — 2152 `/health/live` + 2150 `/api/v1/auth/login` gateway lines, **0
+   inventory lines, 0 `/api/v1/orders`**, all 2001 measured rows 200 — and `verdict.mjs` then applied the C1 thresholds to a
+   calibration run (no 201 → M1/M6 missing → INCOMPLETE); the divergence check filtered gateway lines on `/api/v1/orders`
+   (none). The log filter itself was correct. Also fixed: the k6 duration-boundary extra iteration was probed (2001 ≠ 2000).
+   **Gate:** `p4-run` refuses a counted C1 run (rep ≥ 1) unless a calibration run with `calibrationFailed === false`, same
+   task count, covers its variant (`scenarios.json` `calibratedBy`: F, P, P100 ← P; K ← P for levels ≤ 500, else
+   `cal-k<level>`; N and R ← their own calibration); the id is stored as `run.calibrationRunId` and shown in `INDEX.md`.
+   Passing calibration run id(s) for the counted runs: _pending operator — filled here before C1 r1_.
+6. **C1-F (item 1, lead decision Thu 17):** a 0-instance cool-down is impossible (Cloud Scheduler housekeeping keeps one
+   instance, ADR-0002). No cool-down wait; orders/inventory instances at t0 recorded (`run.instancesAtT0`); every C1-F run is
+   labelled **"warm open"** in `INDEX.md` and its verdict line and is **not a cold-start verdict**. The gateway availability
+   probe (which calls inventory) is skipped for C1-F; the job waits DB-only for the event projection before its preflight.
+   C1-F timeline shift: _none so far (operator records any shift ≤ 30 min here before r1)_.
+7. **Generator memory (item 7):** r0 doubles as the memory test; the runner records `memPeakBytes` (cgroup peak, else max
+   sample) → `run.generatorMemPeakBytes`. r0 peak memory: _pending operator — filled here before r1; if r0 OOMs, the
+   affected variants are split across 2 tasks and recorded here before r1_.
+8. **M4, R_recovery, k6 stops (items 8, 10, 11):** M4 denominator = planned arrivals; errors = planned − 201 −
+   409(`SOLD_OUT` | `LIMIT_EXCEEDED`) (supersedes the §8 M4 reading). R_recovery compares 409-only on both sides and the C1-N
+   reference skips INCONCLUSIVE reps (supersedes the §8 R_recovery statistic). Every request carries an explicit 20 s
+   timeout and every request-making scenario `gracefulStop: '25s'` (brief: 20 s; 25 s keeps the stop after the 20 s request
+   timeout so no request is cut off unrecorded; > 15 s gateway timeout); the no-request `prime` scenario keeps `0s`.
+9. **Rep independence (brief 71 item 3, applied to C1 here because it lives in the shared runner/oracle):** before the
+   preflight, task 0 polls (DB-only, every 15 s, ≤ 900 s) until no ACTIVE reservation of any event expires within 10 min;
+   remaining > 0 is a preflight cause (INCONCLUSIVE); the wait is `oracle.json` `preflight.preflightWaitS`. Deviation from
+   the brief's "p4-run waits": the operator machine has no DB access, so the wait runs in the job (still DB-only, before any
+   load). Consequence: back-to-back reps wait ~8–10 min for the previous rep's reservations (TTL 480 s) to expire.
