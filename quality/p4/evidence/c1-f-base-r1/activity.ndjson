@@ -1,0 +1,174 @@
+{"t":"2026-12-17T14:01:56.140Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:01:56.140Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:01:57.141Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:01:57.141Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:01:58.142Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:01:58.142Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:01:59.143Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:01:59.143Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:00.143Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:00.143Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:01.144Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:01.144Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:02.145Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:02.145Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:03.150Z","usename":"catalog","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:03.150Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:03.150Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:04.178Z","usename":"catalog","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:04.178Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:04.178Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:05.178Z","usename":"catalog","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:05.178Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:05.178Z","usename":"inventory","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:05.178Z","usename":"orders","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:05.178Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:06.181Z","usename":"catalog","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:06.181Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:06.181Z","usename":"inventory","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:06.181Z","usename":"orders","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:06.181Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:07.182Z","usename":"catalog","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:07.182Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:07.182Z","usename":"inventory","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:07.182Z","usename":"orders","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:07.182Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:08.183Z","usename":"catalog","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:08.183Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:08.183Z","usename":"inventory","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:08.183Z","usename":"orders","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:08.183Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:09.185Z","usename":"catalog","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:09.185Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:09.185Z","usename":"inventory","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:09.185Z","usename":"orders","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:09.185Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:10.185Z","usename":"catalog","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:10.185Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:10.185Z","usename":"inventory","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:10.185Z","usename":"orders","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:10.185Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:11.186Z","usename":"catalog","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:11.186Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:11.186Z","usename":"inventory","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:11.186Z","usename":"orders","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:11.186Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:12.188Z","usename":"catalog","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:12.188Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:12.188Z","usename":"inventory","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:12.188Z","usename":"orders","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:12.188Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:13.189Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:13.189Z","usename":"inventory","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:13.189Z","usename":"orders","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:13.189Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:14.191Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:14.191Z","usename":"inventory","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:14.191Z","usename":"orders","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:14.191Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:15.192Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:15.192Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:16.193Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:16.193Z","usename":"inventory","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:16.193Z","usename":"orders","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":3}
+{"t":"2026-12-17T14:02:16.193Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:17.194Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:17.194Z","usename":"inventory","state":"idle in transaction","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:17.194Z","usename":"orders","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":3}
+{"t":"2026-12-17T14:02:17.194Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:18.195Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:18.195Z","usename":"inventory","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:18.195Z","usename":"inventory","state":"idle in transaction","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:18.195Z","usename":"orders","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":3}
+{"t":"2026-12-17T14:02:18.195Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:19.196Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:19.196Z","usename":"inventory","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:19.196Z","usename":"inventory","state":"idle in transaction","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:19.196Z","usename":"orders","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":3}
+{"t":"2026-12-17T14:02:19.196Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:20.196Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:20.196Z","usename":"inventory","state":"active","wait_event_type":"","wait_event":"","count":1}
+{"t":"2026-12-17T14:02:20.196Z","usename":"inventory","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:20.196Z","usename":"orders","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":3}
+{"t":"2026-12-17T14:02:20.196Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:21.197Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:21.197Z","usename":"inventory","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:21.197Z","usename":"inventory","state":"idle in transaction","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:21.197Z","usename":"orders","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":3}
+{"t":"2026-12-17T14:02:21.197Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:22.198Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:22.198Z","usename":"inventory","state":"idle in transaction","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:22.198Z","usename":"orders","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":3}
+{"t":"2026-12-17T14:02:22.198Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:23.199Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:23.199Z","usename":"inventory","state":"idle in transaction","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:23.199Z","usename":"orders","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":3}
+{"t":"2026-12-17T14:02:23.199Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:24.201Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:24.201Z","usename":"inventory","state":"active","wait_event_type":"","wait_event":"","count":1}
+{"t":"2026-12-17T14:02:24.201Z","usename":"inventory","state":"idle in transaction","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:24.201Z","usename":"orders","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":3}
+{"t":"2026-12-17T14:02:24.201Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:25.201Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:25.201Z","usename":"inventory","state":"idle in transaction","wait_event_type":"","wait_event":"","count":1}
+{"t":"2026-12-17T14:02:25.201Z","usename":"inventory","state":"idle in transaction","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:25.201Z","usename":"orders","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":3}
+{"t":"2026-12-17T14:02:25.201Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:26.202Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:26.202Z","usename":"inventory","state":"active","wait_event_type":"Lock","wait_event":"transactionid","count":1}
+{"t":"2026-12-17T14:02:26.202Z","usename":"inventory","state":"idle in transaction","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:26.202Z","usename":"orders","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":3}
+{"t":"2026-12-17T14:02:26.202Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:27.203Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:27.203Z","usename":"inventory","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:27.203Z","usename":"orders","state":"active","wait_event_type":"","wait_event":"","count":1}
+{"t":"2026-12-17T14:02:27.203Z","usename":"orders","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:27.203Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:28.204Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:28.204Z","usename":"inventory","state":"active","wait_event_type":"IO","wait_event":"WalSync","count":1}
+{"t":"2026-12-17T14:02:28.204Z","usename":"inventory","state":"idle in transaction","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:28.204Z","usename":"orders","state":"active","wait_event_type":"LWLock","wait_event":"WALWrite","count":1}
+{"t":"2026-12-17T14:02:28.204Z","usename":"orders","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:28.204Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:29.205Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:29.205Z","usename":"inventory","state":"idle in transaction","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:29.205Z","usename":"orders","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":3}
+{"t":"2026-12-17T14:02:29.205Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:30.205Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:30.205Z","usename":"inventory","state":"idle in transaction","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:30.205Z","usename":"orders","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":3}
+{"t":"2026-12-17T14:02:30.205Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:31.206Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:31.206Z","usename":"inventory","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:31.206Z","usename":"orders","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":3}
+{"t":"2026-12-17T14:02:31.206Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:32.207Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:32.207Z","usename":"inventory","state":"idle in transaction","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:32.207Z","usename":"orders","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":3}
+{"t":"2026-12-17T14:02:32.207Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:33.208Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:33.208Z","usename":"inventory","state":"idle in transaction","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:33.208Z","usename":"orders","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":3}
+{"t":"2026-12-17T14:02:33.208Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:34.209Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:34.209Z","usename":"inventory","state":"idle in transaction","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:34.209Z","usename":"orders","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":3}
+{"t":"2026-12-17T14:02:34.209Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:35.209Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:35.209Z","usename":"inventory","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:35.209Z","usename":"inventory","state":"idle in transaction","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:35.209Z","usename":"orders","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":3}
+{"t":"2026-12-17T14:02:35.209Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:36.210Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:36.210Z","usename":"inventory","state":"idle in transaction","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:36.210Z","usename":"orders","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":3}
+{"t":"2026-12-17T14:02:36.210Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:37.211Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:37.211Z","usename":"inventory","state":"idle in transaction","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:37.211Z","usename":"orders","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":3}
+{"t":"2026-12-17T14:02:37.211Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:38.213Z","usename":"cloudsqladmin","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":2}
+{"t":"2026-12-17T14:02:38.213Z","usename":"inventory","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:38.213Z","usename":"inventory","state":"idle in transaction","wait_event_type":"Client","wait_event":"ClientRead","count":1}
+{"t":"2026-12-17T14:02:38.213Z","usename":"orders","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":3}
+{"t":"2026-12-17T14:02:38.213Z","usename":"qa_reader","state":"idle","wait_event_type":"Client","wait_event":"ClientRead","count":1}
