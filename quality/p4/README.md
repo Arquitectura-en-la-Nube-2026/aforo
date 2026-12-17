@@ -49,6 +49,42 @@ recommendation; signed queue pass → recommendation.
 
 The Saturday 9:00 presentation is not part of the deliverable; it is prepared after submission.
 
+### Update Thu 17 08:15 — revised timeline
+
+Appended by brief 67 (Thu Dec 17 08:15); supersedes the Thursday rows of the table above, which stays unchanged.
+Member scripts are written by Claude Code for Julián; owners review the oracle before the first measured run of
+their scenario (see [`DEVIATIONS.md`](DEVIATIONS.md)). Plan B is not triggered: base OK; no measured run yet because
+member scripts were missing.
+
+| # | Time | Step | Notes |
+|---|---|---|---|
+| 6.1 | 09:15 | c1 scripts committed and pushed → B6 auth → `make p4-up TF_APPLY_FLAGS=-auto-approve` (after a read-only plan with 0 destroy) → `make p4-image` if HEAD needs it → `p4-check` | guards as in brief 66 |
+| 6.2 | 09:45 | C1 calibration (`PHASE=cal`) | generator CPU ≤ 70 % |
+| 6.3 | 10:00 | C1-F (1 run, reported apart) | orders/inventory verified at 0 |
+| 6.4 | 10:15 | C1-N r0 + r1..r3 → C1.M6 value to status | client/server divergence check |
+| 6.5 | 11:15 | C1-P, C1-P100 (r0 + 3 reps each), C1-K 2 levels, C1-R ×1 | |
+| 6.6 | 13:00 | C2-A, C2-B (r0 + 3 reps each) | FLT-01/02 from the job |
+| 6.7 | 14:15 | C5 ×3 (only if the C5 change is on `main`) **then** C2-C ×3 | never overlapping; `p4-mark shift_start/revision_100`; FLT-03 via `p4-flag`; if C5 change not on main → C2-C only, C5 gap recorded |
+| 6.8 | 15:30 | C3 gate (`c3-gate.mjs`) → recommendation to Julián (C3 / C3', limiter (a)/(b)) | decision HUMAN-ONLY; default (b) per guide |
+| 6.9 | 16:00 | C3 base r0 + ×3 (cool-down verified each) | FLASH not scheduled |
+| 6.10 | 18:30 | C4 | durations in `scenarios.json` (AC5a/b/c 25–45 min) do not all fit: order proposed to Julián by 18:00, cuts recorded |
+| 6.11 | 19:45 | C2-D ×1 (FLT-04 `make fault MODE=timeout` → `none`, then `p4-check`) | |
+| 6.12 | 20:15 | C6 trial window (Medina/Cristian) | trial Terraform vs `infra == origin/main` guard = Julián's call |
+| 6.13 | 20:45 | `deploy-all` rehearsal | needs #75 merged; else rehearse the version on main and record |
+| 6.14 | 21:15 | **`make p4-down CONFIRM=yes` — mandatory**; verify Cloud SQL `activationPolicy=NEVER` and no Memorystore instance | verification fails → HUMAN-ONLY at once |
+| 6.15 | after 6.14 | `make p4-commit-evidence`; INDEX rows; status | |
+| 6.16 | until 23:00 | Tactics coded in parallel as soon as a diagnosis is available (owner per Julián's decision); PRs to `main` with flag default off and unit tests; **merge cut-off 23:00, merges by humans only** | only scenarios with a measured FAIL |
+
+**Minimum-valid cut (adopted Thu 08:15):**
+- **C1-K: 2 levels** (exploratory, 1 run each; no 3-rep confirmation at the knee). 500 (= P) is measured by C1-P; the
+  adjacent level follows C1-P's median result (250 if FAIL, 750 if PASS), plus one more toward the knee if time
+  allows; the full rule is in `DEVIATIONS.md` §2, written before running.
+- **C1-R ×1**, **C2-D ×1**: single-rep observations ("1 rep — indicative, not a scenario verdict"); no `--aggregate`.
+- **≥ 3 counted reps for every measured verdict** (C1-N, C1-P, C1-P100, C2-A, C2-B, C2-C, C5, C3 base); integrity
+  measures on every rep; the `r0` conditioning run is kept before every variant's reps.
+- **Friday control runs with all flags off are kept** before each re-verification block.
+- Anything that does not fit its slot is skipped and recorded as a gap (no window is extended without Julián).
+
 ## 3. Run protocol (fixed; `make p4-run` enforces what it can)
 
 Only Julián runs against GCP (`make p4-run …` from his machine). **No member-triggered runs via CI/WIF**

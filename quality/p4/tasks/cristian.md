@@ -4,6 +4,21 @@
 T4 (only if C3 has a measured FAIL): `cristian/gateway-resources` Terraform diff, Julián applies.
 **Backup:** you take over C6 if Juan José misses the **Thu 12:00** checkpoint. **Conventions:** [`../README.md`](../README.md).
 
+## Update Thu 17 08:15
+
+Appended by brief 67; the text below this section is the original plan and stays unchanged. Deviations:
+[`../DEVIATIONS.md`](../DEVIATIONS.md); revised timeline: [`../README.md`](../README.md) §2 "Update Thu 17 08:15".
+
+- **Claude Code now writes** (on `quality/p4`, for Julián): `scripts/c3-sse.mjs`, `scripts/c3.metrics.mjs`,
+  `scripts/c3-gate.mjs` (+ the gate entry `c3` in `scenarios.json`), `scripts/c5.js`, `scripts/c5.metrics.mjs`.
+- **You still own:** **`c3/prediction.md` (Little's law) by 15:00** (before the gate; it must precede the first C3
+  run); review of the **c5 oracle before C5** and of the **c3 oracle before the gate** (PR/commit comment or a line in
+  `DEVIATIONS.md` §7); `c3/cooldown.md` if not yet written; the analysis, `results/results-C3.md`, `results/results-C5.md`.
+- **Online:** **14:15–17:30**. **Backup for C6** if Medina misses the 12:00 checkpoint (authorship recorded in
+  `DEVIATIONS.md`); the C6 window moves to 20:15.
+- **Revised slots:** C5 + C2-C 14:15, C3 gate 15:30, C3 base r0 + ×3 16:00 (cool-down verified each).
+- **Minimum-valid cut for you:** C3 FLASH not scheduled Thursday; C5 and C3 base keep ≥ 3 counted reps.
+
 ## 1. Scope and why
 C3 tests the centrepiece of the architecture (R3, P×I 20): D1 only verified pure formulas. C5 is a mandatory
 design-time scenario whose executor (Julián) has the least time: you own its probe script and its analysis, and you can

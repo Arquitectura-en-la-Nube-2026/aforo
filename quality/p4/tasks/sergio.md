@@ -4,6 +4,21 @@
 AC tactics (only if that abuse case has a measured FAIL): `sergio/<topic>` from `main`, PR to `main`, behind a flag
 (default = today's behaviour). **Conventions:** [`../README.md`](../README.md).
 
+## Update Thu 17 08:15
+
+Appended by brief 67; the text below this section is the original plan and stays unchanged. Deviations:
+[`../DEVIATIONS.md`](../DEVIATIONS.md); revised timeline: [`../README.md`](../README.md) §2 "Update Thu 17 08:15".
+
+- **Claude Code now writes** (on `quality/p4`, for Julián): `security/ac3.mjs`, `ac4.mjs`, `ac5.mjs`, `ac6.mjs` and
+  `scripts/c4.metrics.mjs`, from §2, §6–§7 of this guide.
+- **You still own:** review of ac3–ac6 and the extractor, and **start of triage by 18:00** (review recorded as a
+  PR/commit comment or a line in `DEVIATIONS.md` §7); `security/triage.md`, `security/finding-ci-wif.md`,
+  `results/results-C4.md`.
+- **Online:** **18:30–19:45** for C4.
+- **AC4(b) account:** remains Julián's decision.
+- **Minimum-valid cut for you:** the `scenarios.json` durations (AC5a/b/c 25–45 min) do not all fit the C4 slot; an
+  order is proposed to Julián by 18:00 and what is cut is recorded in `DEVIATIONS.md`.
+
 ## 1. Scope and why
 Risk R4 (P×I 20): controls that exist (IP rate limiter, IAM on internal services, webhook signature + inbox) but whose
 real behaviour is unknown. D-07 (queue pass never verified) is **cited as known** (DEF-05 of D3), not the main measure.

@@ -4,6 +4,17 @@
 (`julian/p4-runner`, `julian/deploy-all`) reviewed by **Huertas**. **Conventions:** [`../README.md`](../README.md).
 Base build brief for Claude Code: `.handoff/65-brief-p4-base.md` (local, git-excluded).
 
+## Update Thu 17 08:15
+
+Appended by brief 67; the text below this section is the original plan and stays unchanged. Revised timeline:
+[`../README.md`](../README.md) §2 "Update Thu 17 08:15" (supersedes §4 for Thursday); deviations and minimum-valid
+cut: [`../DEVIATIONS.md`](../DEVIATIONS.md). Claude Code writes the missing member scripts (c1, c2, c5, c3 + gate,
+ac3–ac6 + c4 extractor) and operates under brief 67; plan B is not triggered.
+HUMAN-ONLY decisions pending: authentication; PR approval/merge to `main` (incl. the C5 `serviceVersion` change, #75);
+quota; money (stop > ~US$8, cap ~US$10); force-push / tags / branch deletion; cloud deletions outside
+`p4-down`/`down`; messages to members; Classroom submission; C3/C3' + limiter gate; AC4(b) account; C6 trial
+Terraform vs guard; Cloud Build fallback; merge cut-off exceptions; T1/T2 owner; 2.6 go-ahead; C1.M6 commit.
+
 ## 1. Role
 Only operator against GCP (`make p4-*`, `make fault`, `make deploy`, tactic flags, C3 rate-limit equivalence and
 cool-down, C6 trial infra). Builder of the shared base. Executor of C5. Single reviewer of every PR and every change to

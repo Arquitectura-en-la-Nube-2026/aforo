@@ -7,6 +7,18 @@ this branch and reverted the same evening; the apply is allowed only if `terrafo
 Measurement notes and results: `quality/p4-juan-jose` (from `quality/p4`) → PR to `quality/p4`.
 **Backup:** Cristian. **Checkpoint: Thu 12:00.** **Conventions:** [`../README.md`](../README.md).
 
+## Update Thu 17 08:15
+
+Appended by brief 67; the text below this section is the original plan and stays unchanged. Deviations:
+[`../DEVIATIONS.md`](../DEVIATIONS.md); revised timeline: [`../README.md`](../README.md) §2 "Update Thu 17 08:15".
+
+- **C6 checkpoint 12:00 unchanged:** `functions/ticket-issuance-stub/` compiling with green unit tests + Terraform
+  diff on **`quality/p4-c6-trial` created from tag `v1.0.0-p4-base`**. Otherwise Cristian takes C6 (authorship
+  recorded in `DEVIATIONS.md`).
+- **C6 window moves to 20:15** (trial Terraform vs the `infra == origin/main` guard is Julián's call).
+- Claude Code does not write any C6 artifact; you keep the trial, the measurement notes and `results/results-C6.md`.
+- **Minimum-valid cut:** no change for C6.
+
 ## 1. Scope and why
 `OrderPaid` is the declared extension point of the slice ("published but nobody consumes it"; ticket issuance and
 notifications are the next foreseeable change). If integrating a consumer forces changes in existing units, "data
