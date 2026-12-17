@@ -214,8 +214,9 @@ resource "google_cloud_run_v2_job" "p4" {
       }
 
       containers {
-        # Placeholder until the first `make p4-image`; it has no node, so a run before that fails
-        # loudly. The image is set by digest with `gcloud run jobs update` (ignored below).
+        # Placeholder (Google's sample job, usually exits 0) until `make p4-image` sets the image by
+        # digest with `gcloud run jobs update` (ignored below); `make p4-run` (quality/p4) refuses
+        # to run while a job still has this placeholder image.
         image = "us-docker.pkg.dev/cloudrun/container/job"
 
         resources {
