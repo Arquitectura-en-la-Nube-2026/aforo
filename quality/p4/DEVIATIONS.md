@@ -291,3 +291,10 @@ already brief 69, so it is §11.)
     `.handoff/71-c2-review-fixes.md` (Appendix A)."
 13. **C2-A/B shift (brief 71 §1 point 4):** _none so far (the operator records any shift, new start time and reason here before the
     shifted r1)_.
+
+## 12. Operator log, window Thu 17 Dec (append only; each entry stamped before the run it affects)
+
+- 2026-12-17 14:15 -05 | `p4-up` done 14:12 (plan 11 add / 8 change / 0 destroy; `p4-check` OK; no runner image rebuild: lib/ ships in the bundle).
+  Run id `c1-p-cal-r0` already exists in evidence (old route-wrong calibration, CAL-FAIL, §10), and one run id = one run, so the
+  passing C1 calibrations use REP=1 (`c1-p-cal-r1`; N: `c1-n-cal-r1`; R: `c1-r-cal-r1`). Counted runs are REP>=1 with a non-cal phase, so the
+  gate is unaffected.
