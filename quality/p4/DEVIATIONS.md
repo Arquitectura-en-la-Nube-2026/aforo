@@ -298,3 +298,44 @@ already brief 69, so it is §11.)
   Run id `c1-p-cal-r0` already exists in evidence (old route-wrong calibration, CAL-FAIL, §10), and one run id = one run, so the
   passing C1 calibrations use REP=1 (`c1-p-cal-r1`; N: `c1-n-cal-r1`; R: `c1-r-cal-r1`). Counted runs are REP>=1 with a non-cal phase, so the
   gate is unaffected.
+
+## 13. C3 package — brief 67 §2 package 2.4 (recorded 2026-12-17 14:25 -05, before any C3 run)
+
+Every entry is timestamped 2026-12-17 14:25 -05, i.e. before the gate run and before any C3 rep (none exists). **`thresholds.json` is
+unchanged** (guard OK). Code: `scripts/c3-sse.mjs`, `scripts/c3.metrics.mjs`, `scripts/c3-gate.mjs`, `scripts/c3.metrics.selftest.mjs`,
+`scenarios.json` (c3 only), `c3/cooldown.md`. Cristian's branch `origin/quality/p4-cristian` holds only `c3/prediction.md` (+ model): no
+C3 script exists there; the prediction is cited, not used by any script or oracle. Validity lessons of briefs 69/71 applied from the start.
+
+1. **Entries in `scenarios.json` (c3):** new variant `GATE` (30 tasks x 30 s, `gate.buyersPerTask` = 10 joins per task, sale already open,
+   run as REP=0 so it is never a counted rep); `BASE` and `FLASH` get `calibrationRequired: true` and `calibratedBy` themselves
+   (30-task `PHASE=cal REP=0` of the same variant first; brief 69 item 5). Nothing else in `scenarios.json` changed.
+2. **Series/summary file names.** The script writes `series.ndjson` and `k6-summary.json` into its own `OUT_DIR` (not `series-<task>.ndjson`
+   as the guide says): `lib/runner.mjs` suffixes them with `-<task>` when it copies to the evidence (final names are the guide's) and its in-job
+   calibration judge reads exactly those unsuffixed names. `k6-summary.json` is a shim (`p4_planned_arrivals`, `dropped_iterations`, plus `c3`
+   plan facts); it is not a k6 summary.
+3. **No retry, one attempt per buyer.** A buyer that does not receive `admitted` is a not-admitted buyer; the diagnostic re-join after a stream
+   cut ("does re-join keep the position") never rescues it. Platform 429 vs application 429 is told apart by `application/problem+json`.
+4. **Calibration cannot hold SSE.** `CALIBRATION=1` replays the arrival shape as two `GET /health/live` per buyer (join and "stream"), no logins,
+   no wait for the opening, no probes. Memory per stream is therefore measured by the peak generator memory (`generator.json`, `run.generatorMemPeakBytes`)
+   of the first real run (r0 doubles as the memory test, brief 69 item 7); if r0 OOMs, 100 buyers per task are too many for 2 GiB and that is
+   recorded before r1.
+5. **Wave start.** T0 = the event's `salesOpensAt` (`GET /api/v1/events/{id}`), never before the end of the task's own logins + 5 s. Logins are
+   sequential per task, paced 100 ms (<= 30 concurrent in the job, well below the gateway's 80 slots) so they do not scale the gateway before the
+   wave. If the job starts late (preflight wait of the oracle: up to 900 s), the wave starts late and `lateStartS` is reported; instance counts at the
+   first login and at the first arrival are in `S5/S6.detail.pre` (a rise = the logins scaled out; reported, not judged).
+6. **S1** includes every arrival: a join that got no position counts at its 20 s join timeout (right-censored). **S2** = max(client 5xx, gateway-log 5xx);
+   client > 0 is a FAIL regardless of logs, otherwise incomplete gateway logs make S2 null (INCOMPLETE). **S3** denominator = planned arrivals, one
+   attempt, breakdown by cause and phase. **S4**: probe buyers (task 0, one every 2 s after the nominal end of the arrivals, up to 120 s) from the end of
+   the arrivals to the first `admitted`; no probe admitted = a censored lower bound, never null. Under gate (a) the probes come from task 0's IP,
+   whose per-minute quota the wave already used: a validity threat to S4, to be read with the gate decision.
+7. **S5 / S6 need instance ids** (`labels.instanceId` of the Cloud Run log entries) and `monitoring.json` `instance_count`; without them (or without
+   >= 1 gateway and queue instance before the first arrival) S5 and S6 are null (INCOMPLETE), not guessed. Definitions of "extra instance" and
+   "cold-start request" are in the header of `scripts/c3.metrics.mjs`; `startup_latencies` mean is the cold-start window. 10 s monitoring buckets are
+   the resolution of the S5 fallback (no instance ids).
+8. **Gate.** `logs.ndjson` is exported with `jsonPayload.correlationId=~"^<hex>-"` (`lib/p4-run.mjs`): application lines only, **no client IP**. The
+   Cloud Run request log (`httpRequest.remoteIp`) is not in it. `scripts/c3-gate.mjs` therefore returns INCOMPLETE and prints the read-only
+   `gcloud logging read` export command (it never runs gcloud) unless the entries carry an IP; `--requests <file>` takes that export. `lib/p4-run.mjs`
+   was not changed (outside the package). Required distinct IPs = the run's number of tasks (no literal). The decision (a)/(b) stays HUMAN-ONLY.
+9. **Cool-down** (`c3/cooldown.md`, written because it was absent): `run.cooldownVerified` comes from `lib/p4-run.mjs` (instance count <= min during the
+   3 min before t0); an unverified cool-down makes the run INCONCLUSIVE (thresholds.json validity rule, also for GATE).
+10. **Review record:** C3 oracle posted for the lead's independent review (`.handoff/BUS-to-cowork.md`, `REVIEW` entry); counted C3 runs wait for it.
