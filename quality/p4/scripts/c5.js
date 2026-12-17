@@ -22,8 +22,8 @@
 // - quantity 1 per buyer (the guide gives none; keeps 2,000 seats open longest at 7 it/s).
 // - Open risk, not changed here: with the guide's 2,000 seats (scenarios.json c5 seed) 7 POST/s sell the
 //   sector out ~286 s into the measure until TTL expiries (480 s) release seats; POST /orders then answers
-//   409 SOLD_OUT, and a window with no 201 leaves C5.D2 without a value (MISSING). Operator timing or the
-//   seed capacity is Julián's call (status note).
+//   409 SOLD_OUT, and a window with no 201 leaves C5.D2 without a value (MISSING). Resolved: seed capacity 7000
+//   (>= 7 x 900 x 1.1, DEVIATIONS section 14).
 // - DRY only: DRY_MEASURE_S shortens the measure and DRY_EVENTS_BASE_URL points GET /events at a second
 //   Prism (catalog); both are ignored unless DRY=1, so a live run always uses scenarios.json durationS.
 import http from 'k6/http';
@@ -47,6 +47,9 @@ const MIX = { order: 7, get: 2, events: 1 };
 const WARMUP_RATE = 5;
 const WARMUP_S = 30; // thresholds.json validity.warmUp: 5 it/s x 30 s
 const quantity = 1;
+const REQUEST_TIMEOUT = '20s'; // explicit, > the 15 s gateway timeout (brief 71 item 5.3)
+const GRACEFUL_STOP = '25s'; // > REQUEST_TIMEOUT, same as C1/C2 (DEVIATIONS section 10)
+const REQ_PARAMS = { timeout: REQUEST_TIMEOUT };
 
 const noTarget = new Counter('c5_get_without_target'); // get arrival with no order to read (should stay 0)
 
@@ -64,9 +67,9 @@ function rateScenario(name) {
     timeUnit: '1s',
     duration: `${MEASURE_S}s`,
     startTime: '0s',
-    preAllocatedVUs: Math.max(10, rate * 10),
+    preAllocatedVUs: Math.min(600, rate * MEASURE_S), // brief 71 item 5.3: no VU init mid-rollout (capped at arrivals)
     maxVUs: rate * MEASURE_S, // = total arrivals of the scenario
-    gracefulStop: '70s', // in-flight requests finish (k6 default request timeout 60 s)
+    gracefulStop: GRACEFUL_STOP,
     tags: { scenario: 'measure' },
   };
 }
@@ -96,7 +99,7 @@ function loginAll(pop, n) {
           method: 'POST',
           url: `${ENV.BASE_URL}/api/v1/auth/login`,
           body: JSON.stringify({ email, displayName: email.split('@')[0].slice(0, 80) }),
-          params: { headers: headers(null), tags: { scenario: 'setup', name: 'login' } },
+          params: { headers: headers(null), tags: { scenario: 'setup', name: 'login' }, timeout: REQUEST_TIMEOUT },
         };
       }),
     );
@@ -116,12 +119,12 @@ function warmUpRequest(token) {
   const sectorId = ENV.WARMUP_SECTOR_ID || (ENV.DRY ? ENV.SECTOR_ID : '');
   if (!eventId || !sectorId) throw new Error('c5: WARMUP_EVENT_ID / WARMUP_SECTOR_ID missing (scenarios.json warmup: true)');
   if (ENV.CALIBRATION)
-    return { method: 'GET', url: `${ENV.BASE_URL}/health/live`, params: { headers: headers(null, { __pop: 'warm' }), tags: Object.assign({ name: 'GET /health/live' }, warmupTags({ pop: 'warm' }), { idem: '', cid: h['X-Correlation-Id'] }) } };
+    return { method: 'GET', url: `${ENV.BASE_URL}/health/live`, params: { headers: headers(null, { __pop: 'warm' }), timeout: REQUEST_TIMEOUT, tags: Object.assign({ name: 'GET /health/live' }, warmupTags({ pop: 'warm' }), { idem: '', cid: h['X-Correlation-Id'] }) } };
   return {
     method: 'POST',
     url: `${ENV.BASE_URL}/api/v1/orders`,
     body: JSON.stringify({ eventId, sectorId, quantity }),
-    params: { headers: h, tags: Object.assign({ name: 'POST /api/v1/orders' }, warmupTags({ pop: 'warm' }), { idem, cid: h['X-Correlation-Id'] }) },
+    params: { headers: h, timeout: REQUEST_TIMEOUT, tags: Object.assign({ name: 'POST /api/v1/orders' }, warmupTags({ pop: 'warm' }), { idem, cid: h['X-Correlation-Id'] }) },
   };
 }
 
@@ -189,7 +192,7 @@ export function postOrder(data) {
   if (i >= ORDER_ARRIVALS) return;
   if (ENV.CALIBRATION) return calibrationProbe(tags);
   const token = data.dry || data.order[i];
-  createOrder(token, { eventId: ENV.EVENT_ID, sectorId: ENV.SECTOR_ID, quantity }, uuid(), tags);
+  createOrder(token, { eventId: ENV.EVENT_ID, sectorId: ENV.SECTOR_ID, quantity }, uuid(), tags, REQ_PARAMS);
 }
 
 export function pollOrder(data) {
@@ -209,6 +212,7 @@ function getOrder(target, tags) {
   const h = headers(target.t, { __pop: tags.pop });
   return http.get(`${ENV.BASE_URL}/api/v1/orders/${target.o}`, {
     headers: h,
+    timeout: REQUEST_TIMEOUT,
     tags: Object.assign({ name: 'GET /api/v1/orders/{id}' }, tags, { idem: '', cid: h['X-Correlation-Id'] }),
   });
 }
@@ -217,10 +221,11 @@ export function listEvents() {
   const tags = measureTags({ pop: 'events' });
   if (exec.scenario.iterationInTest >= MIX.events * MEASURE_S) return;
   if (ENV.CALIBRATION) return calibrationProbe(tags);
-  if (EVENTS_BASE_URL === ENV.BASE_URL) return get('/api/v1/events', null, tags, 'GET /api/v1/events');
+  if (EVENTS_BASE_URL === ENV.BASE_URL) return get('/api/v1/events', null, tags, 'GET /api/v1/events', REQ_PARAMS);
   const h = headers(null, { __pop: tags.pop });
   return http.get(`${EVENTS_BASE_URL}/api/v1/events`, {
     headers: h,
+    timeout: REQUEST_TIMEOUT,
     tags: Object.assign({ name: 'GET /api/v1/events' }, tags, { idem: '', cid: h['X-Correlation-Id'] }),
   });
 }

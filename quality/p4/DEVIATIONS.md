@@ -339,9 +339,25 @@ C3 script exists there; the prediction is cited, not used by any script or oracl
 9. **Cool-down** (`c3/cooldown.md`, written because it was absent): `run.cooldownVerified` comes from `lib/p4-run.mjs` (instance count <= min during the
    3 min before t0); an unverified cool-down makes the run INCONCLUSIVE (thresholds.json validity rule, also for GATE).
 10. **Review record:** C3 oracle posted for the lead's independent review (`.handoff/BUS-to-cowork.md`, `REVIEW` entry); counted C3 runs wait for it.
+<<<<<<< HEAD
 - 2026-12-17 14:26 -05 | **C1 calibration FAIL `c1-p-cal-r1` and fix (C-11 option c, Code's decision under protocol 72).** Cause: 5 `warm_up` dropped
   iterations (measure 0; cpuMaxWindow 26.9 %, requests 2000 = planned, peak generator memory 3.01 GB) because `warm_up` started at t=0 together
   with the 2000-VU `prime` (generator CPU 79 % while VUs parse the tokens). Change (`scripts/c1.js` mechanics only): `warm_up` startTime = PRIME_S
   (10 s, after the prime ends), so every non-F measure starts at 40 s instead of 30 s (t0 = PRIME_S + WARMUP_S). Measured stimulus (shapes,
   rates, quantities, warm-up 5 it/s x 30 s) unchanged; the calibration gate keeps the all-drops rule; `c1-p-cal-r1` stays in the index as
   CAL-FAIL. DRY (Prism, P): 2150 requests, 0 dropped; c1 selftest 27/27. Calibration reruns use rep 2 (`c1-p-cal-r2`; N and R: `-r2` too, same script).
+=======
+
+## 14. C5 capacity and generator timeouts — C-06 option (a), brief 71 item 5.3 (recorded 2026-12-17 14:30 -05, before any counted C5 run)
+
+Decided by Cowork (`.handoff/BUS-to-code.md` W-02, C-06). No counted C5 run exists; `thresholds.json` is unchanged (guard OK).
+
+1. **Seed capacity 2000 -> 7000** (`scenarios.json` c5 `*`; rate, mix and durationS unchanged). Rule: >= 7 POST/s x 900 s x 1.1 = 6,930 -> 7,000
+   (same rule as the C2-C/D seed entries of brief 71). With 2,000 seats 7 POST/s sold the sector out ~286 s into the measure and
+   the rollout/rollback windows would have acted on the sold-out 409 path (C5.D2 without a 201 to measure). The `c5.js` header
+   note about this open risk is replaced by a pointer to this section.
+2. **Generator validity aligned with C1/C2** (`scripts/c5.js`, `lib/k6/aforo.js` `get()` gains an optional `params` argument, backward
+   compatible): every request (logins, warm-up, POST /orders, GET /orders/{id}, GET /events) carries an explicit `timeout: '20s'`
+   (> 15 s gateway timeout); every scenario `gracefulStop: '25s'` (was 70 s; 25 s as C1/C2, §10); `preAllocatedVUs = min(600, arrivals of
+   the scenario)` (was `max(10, rate x 10)`) so no VU is initialised mid-rollout; `maxVUs` = arrivals of the scenario, unchanged.
+>>>>>>> b1bb2bd (test(quality): c5 capacity 7000 and generator timeouts)

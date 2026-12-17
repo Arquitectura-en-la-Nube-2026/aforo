@@ -123,12 +123,12 @@ export function createOrder(token, body, key, tags = measureTags(), params = {})
 }
 
 /** GET with the run's headers and series tags (e.g. /health/live, /api/v1/events). */
-export function get(path, token, tags = measureTags(), name = undefined) {
+export function get(path, token, tags = measureTags(), name = undefined, params = {}) {
   const h = headers(token, { __pop: tags.pop });
-  return http.get(`${ENV.BASE_URL}${path}`, {
+  return http.get(`${ENV.BASE_URL}${path}`, Object.assign({}, params, {
     headers: h,
     tags: Object.assign({ name: name || `GET ${path}` }, tags, { idem: '', cid: h['X-Correlation-Id'] }),
-  });
+  }));
 }
 
 /** CALIBRATION=1: the same shape against GET /health/live of the gateway (validity.calibration). */

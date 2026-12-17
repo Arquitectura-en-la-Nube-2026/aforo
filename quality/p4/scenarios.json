@@ -106,7 +106,7 @@
     "*": {
       "script": "scripts/c5.js",
       "metrics": "scripts/c5.metrics.mjs",
-      "seed": { "capacity": 2000, "ttlSec": 480, "maxPerPerson": 4, "salesStartOffsetSec": -60 },
+      "seed": { "capacity": 7000, "ttlSec": 480, "maxPerPerson": 4, "salesStartOffsetSec": -60 },
       "fault": null,
       "tasks": 1,
       "durationS": 900,
