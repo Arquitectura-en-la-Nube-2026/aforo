@@ -5,3 +5,4 @@ Columns: run id · scenario-variant · verdict (with INCONCLUSIVE cause) · git 
 
 | run-id | scenario | verdict | git SHA | thresholds SHA | job execution | time |
 |---|---|---|---|---|---|---|
+| smoke-x-base-r0 | SMOKE-x | REPORT | b951c277a8a4 | aa30a5d90451 | aforo-p4-runner-whfmw | 2026-12-17T05:01:21.472Z |

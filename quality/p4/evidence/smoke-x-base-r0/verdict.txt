@@ -1,0 +1,1 @@
+smoke-x-base-r0 | REPORT | green | requests=150 error_ratio=0 p95_ms=13.831 dropped_iterations=0

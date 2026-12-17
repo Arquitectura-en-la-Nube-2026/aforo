@@ -1,0 +1,13 @@
+{
+  "task": 0,
+  "tasks": 1,
+  "start": "2026-12-17T05:01:39.864Z",
+  "script": "scripts/smoke.js",
+  "scriptStart": "2026-12-17T05:01:40.734Z",
+  "scriptEnd": "2026-12-17T05:02:11.682Z",
+  "exit": {
+    "code": 0,
+    "signal": null
+  },
+  "end": "2026-12-17T05:02:11.863Z"
+}

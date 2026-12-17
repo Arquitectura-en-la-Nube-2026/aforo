@@ -1,0 +1,20 @@
+{
+  "runId": "smoke-x-base-r0",
+  "extractor": "scripts/smoke.metrics.mjs",
+  "measures": {
+    "requests": 150,
+    "error_ratio": 0,
+    "p95_ms": 13.831258,
+    "dropped_iterations": 0
+  },
+  "validity": {
+    "generatorCpuPct": 0.2981785181824126,
+    "generatorCpuMaxSamplePct": 0.6019261637239204,
+    "preflightOk": true,
+    "calibrationFailed": false,
+    "droppedIterations": 0,
+    "seriesRows": 150,
+    "logsRows": 150,
+    "logsIncomplete": false
+  }
+}
