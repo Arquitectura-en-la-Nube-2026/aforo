@@ -358,3 +358,4 @@ Decided by Cowork (`.handoff/BUS-to-code.md` W-02, C-06). No counted C5 run exis
    compatible): every request (logins, warm-up, POST /orders, GET /orders/{id}, GET /events) carries an explicit `timeout: '20s'`
    (> 15 s gateway timeout); every scenario `gracefulStop: '25s'` (was 70 s; 25 s as C1/C2, §10); `preAllocatedVUs = min(600, arrivals of
    the scenario)` (was `max(10, rate x 10)`) so no VU is initialised mid-rollout; `maxVUs` = arrivals of the scenario, unchanged.
+- 2026-12-17 14:35 -05 | C1 calibration passing: `c1-p-cal-r2` (CAL-PASS: cpuMaxWindow 31.0 %, dropped 0, requests 2000/2000); covers F/P/P100/K<=500. Next: r0 of P as memory test (peak recorded below), then F r1 (warm open: dev not scaled to 0 for a verified cooldown is attempted by p4-run; label per its run record).
