@@ -38,7 +38,7 @@ Dry runs: `node quality/p3/seed/qa-seed.mjs --ns <ns> --dry-run --print-ids`, `m
 | `2 data` slot 404 | Namespace not seeded | `make p3-seed RUN=<ns>` (or use another namespace) |
 | `2 data` unexpected `saleState` | Seeded too long ago or clock window passed | Seed a new namespace |
 | `2 data` availability ≠ 200 | Inventory did not project yet | Wait ~1 min (housekeeping flushes the outbox); re-check |
-| `3 queue` 5xx | Redis off or queue projection missing | `redis_enabled` must be true (`make p3-up` sets it); re-run `make seed` to re-emit to a fresh Memorystore |
+| `3 queue` 5xx, or join → 404 "Unknown event" | Redis off, or Redis was recreated (`make down` destroys Memorystore and the queue projection, `services/queue/README.md`) and the namespace was not re-seeded in this window | `redis_enabled` must be true; re-seed every namespace you will use in this window: `make p3-up RUN=<ns>[,<ns>…]` (product `make seed` restores only `base`). Note: the entry check treats `/queue/status` 404 as "not in the queue", so it does not detect a lost projection — always re-seed after turning on |
 | `4 warm-up` WARN | Mock or orders cold/unreachable | Re-run `p3-check`; it is not a gate, but P2 needs it OK |
 
 ## Rebuild gotchas
