@@ -3,7 +3,7 @@
 //   task 0 ONLY: oracle preflight (abort -> INCONCLUSIVE with cause) -> marker preflight.ok ->
 //                activity sampler -> fault at fault.atS as a child process -> script ->
 //                wait oracleDelayS -> orphans / consistency (+ PSP journal) -> oracle.json
-//   tasks > 0:   wait for preflight.ok (120 s; else inconclusive-<task>.txt and exit 0); never open a
+//   tasks > 0:   wait for preflight.ok (1080 s; else inconclusive-<task>.txt and exit 0); never open a
 //                DB or Redis connection
 //   every task:  the script (k6 for .js, node for .mjs) writing to /tmp first; k6 CSV normalised to
 //                series[-<task>].ndjson (README §4 fields); generator CPU from /proc; then everything
@@ -31,7 +31,8 @@ const TASKS = Number(env.CLOUD_RUN_TASK_COUNT ?? env.TASK_COUNT ?? 1);
 const MOUNT = env.EVIDENCE_MOUNT || '/mnt/p4';
 const EVIDENCE = path.join(MOUNT, RUN_ID ?? '');
 const OUT = path.join('/tmp', `p4-out-${TASK}`);
-const PREFLIGHT_WAIT_MS = 120_000;
+// task 0 may first wait up to 900 s for expiring reservations (oracle.waitExpiringReservations), then preflight
+const PREFLIGHT_WAIT_MS = 1_080_000;
 // Written by task 0 only: never task-suffixed.
 const TASK_ZERO_FILES = ['oracle.json', 'activity.ndjson', 'timeline.csv'];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -57,27 +58,80 @@ function cpuTimes() {
   }
 }
 
-function cpuSampler(everyMs = 5000) {
+// Generator memory in use (bytes): the container's cgroup (v2, then v1), else MemTotal - MemAvailable.
+const readNum = (f) => {
+  try {
+    const v = Number(readFileSync(f, 'utf8').trim());
+    return Number.isFinite(v) ? v : null;
+  } catch {
+    return null;
+  }
+};
+function memUsed() {
+  const cg = readNum('/sys/fs/cgroup/memory.current') ?? readNum('/sys/fs/cgroup/memory/memory.usage_in_bytes');
+  if (cg !== null) return { bytes: cg, source: 'cgroup' };
+  try {
+    const kv = Object.fromEntries(
+      readFileSync('/proc/meminfo', 'utf8')
+        .split('\n')
+        .filter(Boolean)
+        .map((l) => [l.split(':')[0], Number(l.split(':')[1].trim().split(/\s+/)[0]) * 1024]),
+    );
+    return { bytes: kv.MemTotal - kv.MemAvailable, source: '/proc/meminfo' };
+  } catch {
+    return null;
+  }
+}
+const memPeakCgroup = () => readNum('/sys/fs/cgroup/memory.peak') ?? readNum('/sys/fs/cgroup/memory/memory.max_usage_in_bytes');
+
+// 1 s period (brief 69 item 4): the C1 pulses last 3 s, so a 5 s sample could never show one.
+function cpuSampler(everyMs = 1000) {
   const samples = [];
   const first = cpuTimes();
   let prev = first;
+  let memPeak = null;
+  let memSource = null;
   const timer = setInterval(() => {
     const now = cpuTimes();
+    const mem = memUsed();
+    if (mem) {
+      memSource = mem.source;
+      memPeak = Math.max(memPeak ?? 0, mem.bytes);
+    }
     if (prev && now && now.total > prev.total)
-      samples.push({ t: isoUtc(), pct: 100 * (1 - (now.idle - prev.idle) / (now.total - prev.total)) });
+      samples.push({ t: isoUtc(), pct: 100 * (1 - (now.idle - prev.idle) / (now.total - prev.total)), memBytes: mem?.bytes ?? null });
     prev = now;
   }, everyMs);
   return () => {
     clearInterval(timer);
     const last = cpuTimes();
     const avg = first && last && last.total > first.total ? 100 * (1 - (last.idle - first.idle) / (last.total - first.total)) : null;
+    const cgPeak = memPeakCgroup();
     return {
       source: first ? '/proc/stat' : 'unavailable',
+      periodMs: everyMs,
       cpuAvgPct: avg,
       cpuMaxPct: samples.length ? Math.max(...samples.map((s) => s.pct)) : avg,
+      // brief 69 item 7: peak memory of the generator (r0 doubles as the memory test)
+      memPeakBytes: cgPeak ?? memPeak,
+      memPeakSource: cgPeak !== null ? 'cgroup peak' : memSource ? `max ${memSource} sample` : 'unavailable',
       samples,
     };
   };
+}
+
+/** k6 CSV -> dropped iterations by k6 scenario NAME (dropped_iterations samples carry the scenario name). */
+export function droppedByScenario(csvText) {
+  const [head, ...rest] = parseCsv(csvText);
+  if (!head) return {};
+  const col = Object.fromEntries(head.map((h, i) => [h, i]));
+  const out = {};
+  for (const r of rest) {
+    if (r[col.metric_name] !== 'dropped_iterations') continue;
+    const name = r[col.scenario] || '(none)';
+    out[name] = (out[name] ?? 0) + Number(r[col.metric_value] || 0);
+  }
+  return out;
 }
 
 // ---- script --------------------------------------------------------------------------------
@@ -163,7 +217,13 @@ async function main() {
   if (TASK === 0) {
     oracle = await import('./oracle.mjs');
     try {
-      oracleReport.preflight = await oracle.preflight({ eventId: env.EVENT_ID });
+      // rep independence first (DB-only wait), then the preflight proper
+      // C1-F seeds without a gateway probe: wait for the projection DB-only (no-op when already projected)
+      const projection = await oracle.waitProjected({ eventId: env.EVENT_ID });
+      log('p4 preflight wait for the event projection', projection);
+      const expiring = await oracle.waitExpiringReservations();
+      log('p4 preflight wait for expiring reservations', expiring);
+      oracleReport.preflight = await oracle.preflight({ eventId: env.EVENT_ID, expiring });
     } catch (error) {
       oracleReport.preflight = { ok: false, causes: [`oracle preflight error: ${error.message}`] };
     }
@@ -178,7 +238,7 @@ async function main() {
     stopActivity = oracle.sampleActivity({ everyMs: 1000, out: path.join(OUT, 'activity.ndjson') });
   } else if (!(await waitForPreflight())) {
     writeFileSync(path.join(OUT, `inconclusive-${TASK}.txt`), 'oracle preflight failed\n');
-    return finish(task, { aborted: 'oracle preflight failed or not reached in 120 s' });
+    return finish(task, { aborted: 'oracle preflight failed or not reached in 1080 s' });
   }
 
   const scriptEnv = {
@@ -220,26 +280,46 @@ async function main() {
 
   if (faultChild) oracleReport.fault = await faultChild;
 
-  // normalise k6 CSV -> series
+  // normalise k6 CSV -> series (+ dropped iterations per k6 scenario: measure-only counts, brief 69 item 9)
   if (existsSync(path.join(OUT, 'k6.csv'))) {
-    const series = normaliseK6Csv(readFileSync(path.join(OUT, 'k6.csv'), 'utf8'));
+    const csv = readFileSync(path.join(OUT, 'k6.csv'), 'utf8');
+    const series = normaliseK6Csv(csv);
     writeFileSync(path.join(OUT, 'series.ndjson'), series.map((s) => JSON.stringify(s)).join('\n') + (series.length ? '\n' : ''));
+    writeFileSync(path.join(OUT, 'dropped.json'), JSON.stringify({ byScenario: droppedByScenario(csv) }, null, 2));
   }
 
   if (env.CALIBRATION === '1') {
+    // Task-local judgement (brief 69 item 5); p4-run re-judges over all tasks and records it in run.json.
+    const { judgeCalibration, measuredWindow, plannedOf, windowCpuMax } = await import('./metrics.mjs');
     const summary = readJson(path.join(OUT, 'k6-summary.json'), {});
-    const series = readNdjson(path.join(OUT, 'series.ndjson')).filter((s) => s.scenario === 'measure');
+    const all = readNdjson(path.join(OUT, 'series.ndjson'));
+    const series = all.filter((s) => s.scenario === 'measure');
     const ts = series.map((s) => Date.parse(s.t));
     const spanS = ts.length > 1 ? (Math.max(...ts) - Math.min(...ts)) / 1000 : null;
+    const cpu = windowCpuMax([generator], measuredWindow(all), generator.periodMs);
+    const dropped = summary?.metrics?.dropped_iterations?.count ?? 0;
+    const judged = judgeCalibration({
+      cpuMaxPct: cpu.value,
+      dropped,
+      requests: series.length,
+      planned: plannedOf(summary),
+      cpuLimitPct: readJson(path.join(P4_DIR, 'thresholds.json')).validity.generatorCpuMaxPct,
+    });
     writeFileSync(
       path.join(OUT, 'calibration.json'),
       JSON.stringify(
         {
+          calibrationFailed: judged.calibrationFailed,
+          reasons: judged.reasons,
+          generatorCpuMaxWindowPct: cpu.value,
+          generatorCpuSource: cpu.source,
           generatorCpuAvgPct: generator.cpuAvgPct,
           generatorCpuMaxPct: generator.cpuMaxPct,
+          generatorMemPeakBytes: generator.memPeakBytes,
           requests: series.length,
+          plannedArrivals: judged.planned,
           achievedRatePerS: spanS ? series.length / spanS : null,
-          droppedIterations: summary?.metrics?.dropped_iterations?.count ?? 0,
+          droppedIterations: dropped,
         },
         null,
         2,

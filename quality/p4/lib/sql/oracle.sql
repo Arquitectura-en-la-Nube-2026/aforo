@@ -7,6 +7,9 @@ SELECT event_id, sector_id, capacity, available FROM sector_availability WHERE e
 -- name: inventory.active_reservations_count
 SELECT count(*)::int AS n FROM reservation WHERE event_id = $1 AND status = 'ACTIVE';
 
+-- name: inventory.active_expiring_soon_count
+SELECT count(*)::int AS n FROM reservation WHERE status = 'ACTIVE' AND expires_at < now() + interval '10 min';
+
 -- name: cluster.waiting_locks
 SELECT count(*)::int AS n FROM pg_locks WHERE NOT granted;
 

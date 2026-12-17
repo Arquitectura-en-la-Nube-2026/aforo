@@ -1,5 +1,5 @@
 {
-  "_comment": "P4 scenario registry (README §5). Key = SCENARIO (lowercase), then VARIANT (case-insensitive; '*' = defaults for every variant). Fields: script and metrics (paths relative to quality/p4), seed { capacity, ttlSec, maxPerPerson, salesStartOffsetSec } (negative offset = sale already open), fault { id, atS } | null (FLT-01/02/05 only; FLT-03/04/06 are operator actions with make p4-mark), tasks, durationS (expected script duration, informative), oracleDelayS (wait after the script before orphans/consistency), psp (task 0 also reads the mock PSP journal), warmup (seed a warm-up event). Owners edit THEIR entries; values below are the base defaults taken from the guides. No thresholds here.",
+  "_comment": "P4 scenario registry (README §5). Key = SCENARIO (lowercase), then VARIANT (case-insensitive; '*' = defaults for every variant). Fields: script and metrics (paths relative to quality/p4), seed { capacity, ttlSec, maxPerPerson, salesStartOffsetSec } (negative offset = sale already open), fault { id, atS } | null (FLT-01/02/05 only; FLT-03/04/06 are operator actions with make p4-mark), tasks, durationS (expected script duration, informative), oracleDelayS (wait after the script before orphans/consistency), psp (task 0 also reads the mock PSP journal), warmup (seed a warm-up event), calibrationRequired (p4-run refuses a counted run without a passing calibration run), calibratedBy (variants whose passing PHASE=cal run covers this variant; default: its own; calibratedByMaxLevel: K levels a non-K calibration covers; brief 69 item 5). Owners edit THEIR entries; values below are the base defaults taken from the guides. No thresholds here.",
   "smoke": {
     "*": {
       "script": "scripts/smoke.js",
@@ -23,13 +23,14 @@
       "durationS": 60,
       "oracleDelayS": 60,
       "psp": false,
-      "warmup": true
+      "warmup": true,
+      "calibrationRequired": true
     },
-    "F": { "warmup": false, "durationS": 30 },
+    "F": { "warmup": false, "durationS": 30, "calibratedBy": ["F", "P"] },
     "N": { "durationS": 90 },
-    "P": { "durationS": 60 },
-    "P100": { "seed": { "capacity": 100, "ttlSec": 480, "maxPerPerson": 4, "salesStartOffsetSec": -60 } },
-    "K": { "durationS": 120 },
+    "P": { "durationS": 60, "calibratedBy": ["P"] },
+    "P100": { "seed": { "capacity": 100, "ttlSec": 480, "maxPerPerson": 4, "salesStartOffsetSec": -60 }, "calibratedBy": ["P100", "P"] },
+    "K": { "durationS": 120, "calibratedBy": ["K", "P"], "calibratedByMaxLevel": 500 },
     "R": { "durationS": 120 }
   },
   "c2": {

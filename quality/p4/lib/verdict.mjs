@@ -13,7 +13,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync 
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { P4_DIR, median, readJson } from './common.mjs';
+import { P4_DIR, isCalibrationPhase, median, readJson } from './common.mjs';
 
 const THRESHOLDS_FILE = path.join(P4_DIR, 'thresholds.json');
 
@@ -76,8 +76,30 @@ export function inconclusiveCauses(thresholds, { run = {}, metrics = {}, oracle 
   if (run.calibrationFailed === true || metrics?.validity?.calibrationFailed === true) out.push(pick(/calibration/));
   if (oracle?.preflight?.ok === false || inconclusiveFiles.length || metrics?.validity?.preflightOk === false) out.push(pick(/preflight/));
   if (run.envCheck?.ok === false) out.push(pick(/digests/));
-  if (run.cooldownVerified === false) out.push(pick(/cool-down/));
+  // The cool-down cause of validity.inconclusiveOnlyIf is C3's; C1-F reports an unverified cold start as "warm open".
+  if (run.cooldownVerified === false && String(run.scenario).toLowerCase() === 'c3') out.push(pick(/cool-down/));
   return out;
+}
+
+/** C1-F whose cold start (orders + inventory at 0 instances) was not verified: reported, never a cold-start verdict. */
+export const warmOpen = (run) => String(run.scenario).toLowerCase() === 'c1' && eqi(run.variant, 'F') && run.cooldownVerified !== true;
+
+/**
+ * Calibration run (phase cal | cal-<x>): judged ONLY by the calibration rule (brief 69 item 5), never by the scenario's
+ * measures (the traffic goes to GET /health/live, so reservation measures are empty by design).
+ */
+function evaluateCalibration({ run, metrics, label, causes }) {
+  const c = metrics?.validity?.calibration ?? null;
+  const failed = c ? c.calibrationFailed === true : run.calibrationFailed !== false;
+  // only the causes that do not come from the calibration rule itself make a calibration run INCONCLUSIVE
+  const other = causes.filter((x) => !/CPU|calibration/i.test(x));
+  const verdict = other.length ? 'INCONCLUSIVE' : failed ? 'CAL-FAIL' : 'CAL-PASS';
+  const facts = c
+    ? `cpuMax=${fmt(c.cpuMaxPct)}% (<= ${fmt(c.cpuLimitPct)}%) dropped=${fmt(c.dropped)} (== 0) requests=${fmt(c.requests)} (>= planned ${fmt(c.planned)})`
+    : 'no calibration judgement in metrics.json';
+  const lines = [`calibration | ${failed ? 'FAIL' : 'PASS'} | ${facts}${c?.reasons?.length ? ` | ${c.reasons.join('; ')}` : ''}`];
+  lines.push(`${label} | ${verdict}${other.length ? ` (${other.join('; ')})` : ''} | ${facts}`);
+  return { runId: label, verdict, lines, measures: [], causes: other, calibrationFailed: failed };
 }
 
 /** Evaluates a run folder (or the given objects). Returns { runId, verdict, lines, measures, causes }. */
@@ -93,6 +115,7 @@ export function evaluateRun({ dir, run, metrics, oracle, inconclusiveFiles, thre
   const label = `${String(run.runId ?? `${run.scenario}-${run.variant}-${run.phase}-r${run.rep}`)}`;
   const scenario = thresholds.scenarios[sid];
   const causes = inconclusiveCauses(thresholds, { run, metrics, oracle, inconclusiveFiles });
+  if (isCalibrationPhase(run.phase)) return evaluateCalibration({ run, metrics, label, causes });
 
   if (!scenario) {
     // smoke (or any run without thresholds): REPORT, green = job exit 0, preflight OK, evidence, metrics
@@ -121,8 +144,9 @@ export function evaluateRun({ dir, run, metrics, oracle, inconclusiveFiles, thre
     .filter((m) => m.status !== 'n/a')
     .map((m) => `${m.id.split('.')[1]}=${m.value === undefined || m.value === null ? '-' : fmt(m.value)}${m.status === 'FAIL' ? '!' : ''}`)
     .join(' ');
-  const line = `${label} | ${verdict}${causes.length ? ` (${causes.join('; ')})` : ''} | ${summary}`;
-  return { runId: label, verdict, lines: [...measures.map((m) => m.text), line], measures, causes };
+  const warm = warmOpen(run) ? ' (warm open: cold start not verified, not a cold-start verdict)' : '';
+  const line = `${label} | ${verdict}${causes.length ? ` (${causes.join('; ')})` : ''}${warm} | ${summary}`;
+  return { runId: label, verdict, lines: [...measures.map((m) => m.text), line], measures, causes, warmOpen: !!warm };
 }
 
 /** Median over valid counted reps r1..r3 (an -x2 repeat replaces its INCONCLUSIVE rep). */
@@ -204,6 +228,18 @@ function selftest() {
   expect('preflight failed -> INCONCLUSIVE', pre.verdict === 'INCONCLUSIVE', pre.lines.at(-1));
   const smoke = mk('smoke-x-base-r0', { scenario: 'smoke', variant: 'x', phase: 'base', rep: 0 }, { measures: { requests: 150, error_ratio: 0, p95_ms: 40 } });
   expect('smoke -> REPORT green', smoke.verdict === 'REPORT' && smoke.green, smoke.lines[0]);
+  // brief 69: calibration judged by its own rule; C1-F warm open; M1 null (coverage) -> INCOMPLETE
+  const calOk = { cpuMaxPct: 45, cpuLimitPct: thresholds.validity.generatorCpuMaxPct, dropped: 0, requests: 2000, planned: 2000, reasons: [], calibrationFailed: false };
+  const cal = mk('c1-p-cal-r0', { scenario: 'c1', variant: 'P', phase: 'cal', rep: 0 }, { measures: { M1: null, M6: null, M3: 0, M4: 0 }, validity: { generatorCpuPct: 45, calibration: calOk, calibrationFailed: false } });
+  expect('calibration run with empty reservation measures -> CAL-PASS (not INCOMPLETE)', cal.verdict === 'CAL-PASS', cal.lines.at(-1));
+  const calBad = mk('c1-p-cal-r1', { scenario: 'c1', variant: 'P', phase: 'cal', rep: 1 }, { measures: {}, validity: { generatorCpuPct: 80, calibration: { ...calOk, cpuMaxPct: 80, calibrationFailed: true, reasons: ['cpu'] }, calibrationFailed: true } });
+  expect('calibration CPU 80 % -> CAL-FAIL', calBad.verdict === 'CAL-FAIL', calBad.lines.at(-1));
+  const calNone = mk('c1-p-cal-r2', { scenario: 'c1', variant: 'P', phase: 'cal', rep: 2 }, { measures: {}, validity: { generatorCpuPct: 10 } });
+  expect('calibration without a judgement -> CAL-FAIL', calNone.verdict === 'CAL-FAIL', calNone.lines.at(-1));
+  const fWarm = mk('c1-f-base-r2', { scenario: 'c1', variant: 'F', phase: 'base', rep: 2, cooldownVerified: false }, { measures: { M1: 900, M3: 0, M4: 0 }, validity: { generatorCpuPct: 30 } });
+  expect('C1-F cooldownVerified false -> REPORT warm open (not INCONCLUSIVE)', fWarm.verdict === 'REPORT' && fWarm.warmOpen, fWarm.lines.at(-1));
+  const cov = mk('c1-n-base-r9', { scenario: 'c1', variant: 'N', phase: 'base', rep: 9 }, { measures: { M1: null, M3: 0, M4: 0 }, validity: { generatorCpuPct: 30 } });
+  expect('M1 null (coverage guard) -> INCOMPLETE', cov.verdict === 'INCOMPLETE', cov.lines.at(-1));
   const agg = aggregate({ scenario: 'C1', variant: 'P', phase: 'base', evidence: root, thresholds });
   expect('aggregate C1-P runs (r1 PASS, r2 FAIL, r3 INCONCLUSIVE excluded)', agg.lines.length > 1, agg.lines.at(-1));
 

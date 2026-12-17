@@ -7,13 +7,14 @@
 //   7 download evidence, metrics.mjs, verdict.mjs, INDEX.md row, .run/current
 //   node quality/p4/lib/p4-run.mjs --scenario c1 --variant P --phase base --rep 1 [--tasks n]
 import { execFileSync, spawnSync } from 'node:child_process';
-import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { P4_DIR, REPO_DIR, correlationHex, correlationPrefix, csvField, isoUtc, readJson, readTimeline, runId as makeRunId, scenarioEntry } from './common.mjs';
+import { pathToFileURL } from 'node:url';
+import { P4_DIR, REPO_DIR, correlationHex, correlationPrefix, csvField, isCalibrationPhase, isoUtc, readJson, readTimeline, runId as makeRunId, scenarioEntry } from './common.mjs';
 import { PROJECT, REGION, gcloudJson, instanceCounts, timeSeries, tryGcloudJson } from './gcp.mjs';
 import { computeMetrics } from './metrics.mjs';
 import { seedEvent, waitAvailability } from './seed.mjs';
-import { evaluateRun } from './verdict.mjs';
+import { evaluateRun, warmOpen } from './verdict.mjs';
 
 const BUCKET = process.env.P4_BUCKET || `${PROJECT}-p4-evidence`;
 const EVIDENCE = path.join(P4_DIR, 'evidence');
@@ -89,6 +90,41 @@ async function cooldown(env) {
   return { verified: Object.values(result).every((r) => r.ok), detail: result };
 }
 
+const up = (x) => String(x ?? '').toUpperCase();
+const kLevel = (phase) => {
+  const m = /(?:^|-)k(\d+)$/i.exec(String(phase ?? ''));
+  return m ? Number(m[1]) : null;
+};
+
+/**
+ * Does calibration run `cal` (its run.json) cover the run about to start? Same scenario and task count; its variant
+ * is the run's own or listed in scenarios.json `calibratedBy`; for C1-K a K calibration must be of the same level
+ * (phase cal-k<level>) and a listed non-K calibration covers only levels <= `calibratedByMaxLevel` (brief 69 item 5).
+ */
+export function calibrationCovers(cal, { scenario, variant, phase, tasks }, entry) {
+  if (String(cal.scenario).toLowerCase() !== scenario || Number(cal.tasks ?? 1) !== Number(tasks)) return false;
+  const by = (entry.calibratedBy ?? [variant]).map(up);
+  if (!by.includes(up(cal.variant))) return false;
+  if (up(variant) === 'K') {
+    const level = kLevel(phase);
+    if (level === null) return false;
+    if (up(cal.variant) === 'K') return kLevel(cal.phase) === level;
+    return typeof entry.calibratedByMaxLevel === 'number' && level <= entry.calibratedByMaxLevel;
+  }
+  return true;
+}
+
+/** Latest passing calibration run in evidence/ that covers this run, or null. */
+export function findCalibration(evidenceDir, target, entry) {
+  if (!existsSync(evidenceDir)) return null;
+  const runs = readdirSync(evidenceDir)
+    .map((d) => readJson(path.join(evidenceDir, d, 'run.json'), null))
+    .filter((r) => r && isCalibrationPhase(r.phase) && r.calibrationFailed === false && r.jobExit === 0 && r.envCheck?.ok !== false)
+    .filter((r) => calibrationCovers(r, target, entry))
+    .sort((a, b) => String(b.start).localeCompare(String(a.start)));
+  return runs[0] ?? null;
+}
+
 async function main() {
   const o = parseArgs(process.argv.slice(2));
   const scenario = o.scenario.toLowerCase();
@@ -98,6 +134,16 @@ async function main() {
   const job = scenario === 'c3' || tasks > 1 ? 'aforo-p4-runner-c3' : 'aforo-p4-runner';
   const evDir = path.join(EVIDENCE, id);
   if (existsSync(evDir)) throw new Error(`evidence folder ${path.relative(REPO_DIR, evDir)} already exists (one run id = one run)`);
+  // Calibration gate (brief 69 item 5): a counted run needs a passing calibration run that covers its shape.
+  const isCal = isCalibrationPhase(o.phase);
+  const counted = !isCal && Number(o.rep) >= 1 && entry.calibrationRequired === true;
+  let calibration = null;
+  if (counted) {
+    calibration = findCalibration(EVIDENCE, { scenario, variant: o.variant, phase: o.phase, tasks }, entry);
+    if (!calibration)
+      throw new Error(`no passing calibration run covers ${scenario}-${o.variant} (${tasks} task(s)); run PHASE=cal${up(o.variant) === 'K' ? '-k<level>' : ''} REP=0 for variant ${(entry.calibratedBy ?? [o.variant]).join('|')} first`);
+    say(`calibration ${calibration.runId} (calibrationFailed=false) covers this run`);
+  }
   const env = readJson(path.join(RUN_DIR, 'env.json'));
   // Guard before any side effect: the Terraform placeholder is Google's sample job, which exits 0
   // and would look like a run with no evidence.
@@ -113,9 +159,14 @@ async function main() {
   // 2. seed + wait by condition
   const ns = `p4-${id}`;
   const ids = seedEvent({ ns, ...entry.seed, warmup: !!entry.warmup });
-  await waitAvailability(baseUrl, ids.eventId, ids.sectorId);
-  if (ids.warmupEventId) await waitAvailability(baseUrl, ids.warmupEventId, ids.warmupSectorId);
-  say(`event ${ids.eventId} sector ${ids.sectorId} visible through the gateway`);
+  // C1-F (brief 69 item 1): no availability probe through the gateway (it calls inventory) between the seed and the
+  // job; the job's oracle waits DB-only for the projection before its preflight.
+  const noServiceProbe = scenario === 'c1' && up(o.variant) === 'F';
+  if (!noServiceProbe) {
+    await waitAvailability(baseUrl, ids.eventId, ids.sectorId);
+    if (ids.warmupEventId) await waitAvailability(baseUrl, ids.warmupEventId, ids.warmupSectorId);
+    say(`event ${ids.eventId} sector ${ids.sectorId} visible through the gateway`);
+  } else say(`event ${ids.eventId} seeded; no gateway probe (C1-F), projection awaited DB-only in the job`);
 
   // 3. bundle
   const tmp = path.join(RUN_DIR, `bundle-${id}.tgz`);
@@ -141,12 +192,27 @@ async function main() {
     correlationHex: hex,
     ...ids,
     envCheck: { ok: !String(env.windowCheck?.status).startsWith('FAIL'), status: env.windowCheck?.status },
+    ...(calibration ? { calibrationRunId: calibration.runId, calibrationFailed: false } : {}),
   };
   if (scenario === 'c3') {
     const c = await cooldown(env);
     run.cooldownVerified = c.verified;
     run.cooldown = c.detail;
     say(`cool-down ${c.verified ? 'verified' : 'NOT verified'} ${JSON.stringify(c.detail)}`);
+  }
+  if (scenario === 'c1' && up(o.variant) === 'F') {
+    // Lead decision (Thu 17): a 0-instance cool-down is impossible (Cloud Scheduler housekeeping keeps one instance,
+    // ADR-0002). No wait: t0 instances of orders/inventory are recorded and F is a "warm open", never a cold-start verdict.
+    try {
+      const now = Date.now();
+      const counts = await instanceCounts(now - 3 * 60_000, now);
+      run.instancesAtT0 = Object.fromEntries(['orders', 'inventory'].map((u) => [u, counts[`aforo-${u}`] ?? { max: 0, latest: 0, note: 'no series in the last 3 min' }]));
+    } catch (error) {
+      run.instancesAtT0 = { error: String(error.message) };
+    }
+    run.cooldownVerified = false;
+    run.coldStart = 'warm open (cool-down to 0 instances not attempted: housekeeping keeps one instance, lead decision Thu 17)';
+    say(`C1-F warm open; instances at t0 ${JSON.stringify(run.instancesAtT0)}`);
   }
   run.start = isoUtc();
   const runJsonTmp = path.join(RUN_DIR, 'run.json');
@@ -166,7 +232,7 @@ async function main() {
     SECTOR_CAPACITY: String(ids.capacity),
     WARMUP_EVENT_ID: ids.warmupEventId,
     WARMUP_SECTOR_ID: ids.warmupSectorId,
-    CALIBRATION: o.phase === 'cal' ? '1' : '0',
+    CALIBRATION: isCal ? '1' : '0',
   };
   const t0 = Date.now();
   const ex = spawnSync(
@@ -209,14 +275,27 @@ async function main() {
   writeFileSync(path.join(evDir, 'run.json'), JSON.stringify(run, null, 2));
   const m = await computeMetrics(evDir);
   if (m.extractorError) say(`extractor error: ${m.extractorError.split('\n')[0]}`);
+  run.generatorMemPeakBytes = m.validity?.generatorMemPeakBytes ?? null; // brief 69 item 7 (r0 = memory test)
+  run.generatorCpuPct = m.validity?.generatorCpuPct ?? null;
+  if (isCal) {
+    const c = m.validity?.calibration ?? { calibrationFailed: true, reasons: ['no calibration judgement'] };
+    run.calibrationFailed = c.calibrationFailed;
+    run.calibration = c;
+    const calFile = path.join(evDir, 'calibration.json');
+    writeFileSync(calFile, JSON.stringify({ ...readJson(calFile, {}), judgedOverAllTasks: c, calibrationFailed: c.calibrationFailed }, null, 2));
+    say(`calibration ${c.calibrationFailed ? 'FAILED' : 'PASSED'}${c.reasons?.length ? `: ${c.reasons.join('; ')}` : ''}`);
+  }
+  writeFileSync(path.join(evDir, 'run.json'), JSON.stringify(run, null, 2));
   const v = evaluateRun({ dir: evDir });
   writeFileSync(path.join(evDir, 'verdict.txt'), `${v.lines.join('\n')}\n`);
   const index = path.join(EVIDENCE, 'INDEX.md');
-  appendFileSync(index, `| ${id} | ${scenario.toUpperCase()}-${o.variant} | ${v.verdict}${v.causes.length ? ` (${v.causes.join('; ')})` : ''} | ${run.gitSha?.slice(0, 12)} | ${run.thresholdsSha256?.slice(0, 12)} | ${run.jobExecution ?? '-'} | ${run.start} |\n`);
+  const labels = [...v.causes, ...(warmOpen(run) ? ['warm open'] : []), ...(run.calibrationRunId ? [`cal ${run.calibrationRunId}`] : [])];
+  appendFileSync(index, `| ${id} | ${scenario.toUpperCase()}-${o.variant} | ${v.verdict}${labels.length ? ` (${labels.join('; ')})` : ''} | ${run.gitSha?.slice(0, 12)} | ${run.thresholdsSha256?.slice(0, 12)} | ${run.jobExecution ?? '-'} | ${run.start} |\n`);
   console.log(v.lines.at(-1));
 }
 
-main().catch((error) => {
-  console.error(`p4-run: ${error.message}`);
-  process.exit(1);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
+  main().catch((error) => {
+    console.error(`p4-run: ${error.message}`);
+    process.exit(1);
+  });

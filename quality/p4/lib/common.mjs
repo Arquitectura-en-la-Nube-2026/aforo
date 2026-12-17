@@ -13,6 +13,9 @@ export function runId({ scenario, variant, phase, rep, suffix = '' }) {
   return `${scenario}-${variant}-${phase}-r${rep}${suffix}`.toLowerCase();
 }
 
+/** Calibration phases: `cal`, or `cal-<suffix>` (e.g. cal-k750 for a C1-K level). */
+export const isCalibrationPhase = (phase) => /^cal(-|$)/i.test(String(phase ?? ''));
+
 export const correlationPrefix = (id) => `p4-${id}`;
 
 /**

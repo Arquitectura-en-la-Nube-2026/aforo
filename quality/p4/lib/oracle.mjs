@@ -39,7 +39,7 @@ export function mark(event, extra = {}, { outDir = process.env.OUT_DIR, source =
  * of the event, the event's sectors projected with available = capacity; connections per DB user.
  * Instances per service at t0 come from env.json (operator side, Cloud Monitoring).
  */
-export async function preflight({ eventId }) {
+export async function preflight({ eventId, expiring = null }) {
   const { inv } = await conns();
   const sectors = await q(inv, 'oracle.sql', 'inventory.sector', [eventId]);
   const [{ n: activeReservations }] = await q(inv, 'oracle.sql', 'inventory.active_reservations_count', [eventId]);
@@ -52,7 +52,9 @@ export async function preflight({ eventId }) {
   if (activeReservations) causes.push(`${activeReservations} ACTIVE reservations before t0`);
   if (waitingLocks) causes.push(`${waitingLocks} waiting locks`);
   if (idleInTransaction) causes.push(`${idleInTransaction} idle-in-transaction service sessions`);
+  if (expiring?.remaining) causes.push(`${expiring.remaining} ACTIVE reservations (any event) expiring within 10 min after ${expiring.waitS} s of wait`);
   return {
+    preflightWaitS: expiring?.waitS ?? null,
     t: isoUtc(),
     ok: causes.length === 0,
     causes,
@@ -62,6 +64,34 @@ export async function preflight({ eventId }) {
     idleInTransaction,
     connections,
   };
+}
+
+/** DB-only wait (no service call) until the event's sectors are projected in inventory, at most `maxWaitMs`. */
+export async function waitProjected({ eventId, everyMs = 5_000, maxWaitMs = 300_000 }) {
+  const { inv } = await conns();
+  const start = Date.now();
+  for (;;) {
+    const sectors = await q(inv, 'oracle.sql', 'inventory.sector', [eventId]);
+    if (sectors.length || Date.now() - start >= maxWaitMs) return { waitS: (Date.now() - start) / 1000, projected: sectors.length > 0 };
+    await new Promise((r) => setTimeout(r, everyMs));
+  }
+}
+
+/**
+ * Rep independence (brief 71 item 3, also C1): ACTIVE reservations of ANY event that expire within 10 min would be
+ * expired by Cloud Tasks inside this run's measure. DB-only poll (every `everyMs`) until there are none, at most
+ * `maxWaitMs`. Returns { waitS, remaining }; remaining > 0 becomes a preflight cause.
+ */
+export async function waitExpiringReservations({ everyMs = 15_000, maxWaitMs = 900_000 } = {}) {
+  const { inv } = await conns();
+  const start = Date.now();
+  let n = 0;
+  for (;;) {
+    [{ n }] = await q(inv, 'oracle.sql', 'inventory.active_expiring_soon_count');
+    if (n === 0 || Date.now() - start >= maxWaitMs) break;
+    await new Promise((r) => setTimeout(r, everyMs));
+  }
+  return { waitS: (Date.now() - start) / 1000, remaining: n };
 }
 
 /** Samples pg_stat_activity every `everyMs` into `out` (ndjson). Returns an async stop function. */

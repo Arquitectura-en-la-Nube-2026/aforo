@@ -109,13 +109,14 @@ export function login(email) {
  * POST /api/v1/orders with an Idempotency-Key. `tags` should come from measureTags()/warmupTags()
  * and may carry `pop`; the request is tagged with idem and cid for the series.
  */
-export function createOrder(token, body, key, tags = measureTags()) {
+export function createOrder(token, body, key, tags = measureTags(), params = {}) {
   const idem = key || uuid();
   const h = headers(token, { 'Idempotency-Key': idem, __pop: tags.pop });
-  return http.post(`${ENV.BASE_URL}/api/v1/orders`, JSON.stringify(body), {
+  // `params` adds request params (e.g. an explicit timeout); headers and tags are always the ones above.
+  return http.post(`${ENV.BASE_URL}/api/v1/orders`, JSON.stringify(body), Object.assign({}, params, {
     headers: h,
     tags: Object.assign({ name: 'POST /api/v1/orders' }, tags, { idem, cid: h['X-Correlation-Id'] }),
-  });
+  }));
 }
 
 /** GET with the run's headers and series tags (e.g. /health/live, /api/v1/events). */
