@@ -1,0 +1,7 @@
+{
+  "generatorCpuAvgPct": 12.524036749519263,
+  "generatorCpuMaxPct": 44.74723538704581,
+  "requests": 2001,
+  "achievedRatePerS": 111.03096215736323,
+  "droppedIterations": 0
+}
