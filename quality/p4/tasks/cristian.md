@@ -10,8 +10,8 @@ your contributions are the two files below.
 
 **Your contributions** (non-blocking; branch `quality/p4-cristian` from `origin/quality/p4` → PR to `quality/p4`):
 - **`c3/prediction.md`** — Little's law prediction (L = λW) of concurrent streams, base and flash:
-  `quality/p4/c3/prediction.md`, by **Thu 17 Dec 15:00 (Bogotá)**; it precedes the first C3 run
-  (Thu 17 Dec 16:00 (Bogotá)). If it is not in by then, the prediction is written from Julián's side before that run.
+  `quality/p4/c3/prediction.md`, by **Thu 17 Dec 22:00 (Bogotá)**; it precedes the first C3 run
+  (Fri 18 Dec). If it is not in by then, the prediction is written from Julián's side before that run.
 - **Analysis draft for C3 and C5**, from the evidence folders: `quality/p4/results/drafts/C3-C5-cristian.md`, by
   **Fri 18 Dec 12:00 (Bogotá)**.
 
