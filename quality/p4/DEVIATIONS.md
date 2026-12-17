@@ -214,3 +214,80 @@ Code: `lib/{metrics,runner,p4-run,verdict,oracle,common}.mjs`, `lib/sql/oracle.s
    remaining > 0 is a preflight cause (INCONCLUSIVE); the wait is `oracle.json` `preflight.preflightWaitS`. Deviation from
    the brief's "p4-run waits": the operator machine has no DB access, so the wait runs in the job (still DB-only, before any
    load). Consequence: back-to-back reps wait ~8–10 min for the previous rep's reservations (TTL 480 s) to expire.
+
+## 11. C2 changes — brief 71 (recorded 2026-12-17 14:05 -05, before C2-A r1)
+
+Every entry below is timestamped 2026-12-17 14:05 -05 unless it says otherwise, i.e. before the start of any counted C2 rep
+(none exists; the C2 calibration and r0 are pending the operator). **`thresholds.json` is unchanged** (guard OK). Code:
+`scripts/c2.js`, `scripts/c2.metrics.mjs`, `scenarios.json` (c2 only), `lib/{inject,oracle,runner,p4-run,k6/aforo}.mjs|js`,
+new `lib/platform-marks.mjs`, `scripts/c2.atS.mjs`, `scripts/c2.metrics.selftest.mjs`. (The brief called this section "§10"; §10 is
+already brief 69, so it is §11.)
+
+1. **Population encoded in the v4 correlation ID** (`lib/k6/aforo.js`, `lib/common.mjs populationOf`): the services accept only v4
+   correlation ids, so the guide's `${CORRELATION_PREFIX}-pr-<uuid>` text cannot reach the logs; the run is the first 8 hex digits
+   and the population the next 4. Mismatches between the id and the series `pop` are counted (`cidPopulationMismatch`).
+2. **Full 30 s warm-up for every variant; `atS` from a c2 r0** (2026-12-17 14:05 -05; Julián's decision: A/B keep the full 30 s
+   warm-up, fault magnitude (5 s lock for A, one termination for B) and duration unchanged, `atS` raised): `warmUp(…, Infinity)`;
+   the runner sets `P4_SPAWN_MS = Date.now()` right before `runScript`, the same instant the fault timer starts, and passes it
+   to k6; `c2.js` uses it for `loginsS`, `measureStartAfterSpawnS`, `atSFromThisRun` (and fails fast without it outside DRY);
+   `T_INIT` is only `initDelayMs`. **Procedure to set `atS`:** (a) c2 r0 of A (conditioning, not counted; it fires the fault at the
+   provisional `atS = 150` so it also exercises the injector); (b) `node quality/p4/scripts/c2.atS.mjs quality/p4/evidence/c2-a-base-r0`
+   prints `atS = ceil(1.3 * loginsS) + 45` and the predicted `measureToFaultS = atS - loginsS - 30`; (c) put the integer in
+   `scenarios.json` c2.A and c2.B `fault.atS`, delete `atSProvisional`, record here the r0 id, the measured `loginsS` and `atS`
+   (and r0's `run.generatorMemPeakBytes`), push, **then** r1. `p4-run` refuses a counted (rep >= 1, non-calibration) A/B run while
+   `atSProvisional` is true. Note for the operator: with this formula `measureToFaultS = 0.3 * loginsS + 15` (+ rounding), so the
+   gate below (<= 35 s) holds only for `loginsS <= ~66 s`; `c2.atS.mjs` prints "OUT OF GATE" otherwise and then a DECISION is needed
+   (the formula is not changed here). **Validity gate** (`c2.metrics.mjs`): warm-up rows < 150, or A/B `measureToFaultS` outside
+   [12, 35], or C/D `measureToFaultS` < 30 (the C/D rule stays "fault_start >= 30 s after the 'c2 measure start' log line"; the
+   [12, 35] window cannot apply to an operator-timed fault with ~1 min of propagation) => R2 = R3 = null with `detail.cause` =>
+   rep INCOMPLETE, re-run, not counted. `warmupRows` and `measureToFaultS` are in the detail of every rep.
+   r0 id / measured `loginsS` / resulting `atS` / peak memory: _pending operator, filled here before r1_.
+3. **C/D seed capacity 4000 / 5300** (approved, brief 71 item 2). Rationale, verbatim: "C2's fault model presupposes seats
+   available during the fault window. With 2000 seats the sector sells out at ~100 s and the fault would act on the sold-out 409
+   path, so the stimulus would not be the one specified. C capacity raised to 4000 and D to 5300 (≥ 20 it/s × durationS × 1.1).
+   Thresholds unchanged. Contrast with C1, where sell-out is part of the burst stimulus and the seed stays frozen (brief 69 item
+   6)." A/B keep 2000. **`sellOutAt`** = first 409 `SOLD_OUT` of the measure (k6 Trend `c2_sold_out_at_ms`, summary min), in the
+   detail of every rep; `sellOutAt` before `fault_start` => R2 = R3 = null, cause "sector sold out before the fault" (INCOMPLETE).
+4. **R1 read at script end + `oracleDelayS` (60 s)** instead of `fault_end` + 60 s (the runner reads after the script; unchanged
+   code, now recorded). The extractor checks the read happens before the earliest orphan's `expires_at`
+   (`oracle.orphans.earliestExpiresAt`); otherwise R1 = null (INCOMPLETE). Added (stricter): also null when the read is >= the
+   reservation TTL (480 s) after the first measured request, because early orphans could have expired unseen.
+5. **R4 also counts `IDEMPOTENCY_CONFLICT`** (409 on a Pr retry of the same key), together with `ACTIVE_RESERVATION_EXISTS`.
+6. **R3 window = `[fault_start, fault_end + R2]` for every variant** (R2 null => `fault_end` + 10 s); the old
+   `[fault_start, fault_end]` window is reported as `R3.detail.faultOnly` (diagnostic). The verdict uses the new window
+   (deviation from `thresholds.json` `faultWindow` text, brief 71 item 7; the threshold value is unchanged).
+7. **Mandatory fault verification** (item 4): FLT-01 throws (=> `fault_error`, no `fault_end`) unless exactly 1 row is locked;
+   FLT-02 throws unless >= 1 backend was terminated; the extractor treats `fault_error`, an injector exit code != 0,
+   `rows: 0`, `terminated: 0` as no fault => R2 = R3 = null. For C/D the fault must be confirmed by platform timestamps (no
+   revision transition / no `payment_retry` line => no `fault_start` mark => R2 = R3 = null). **Label:** the verdict shows such a
+   rep as INCOMPLETE (never PASS), not INCONCLUSIVE: `validity.inconclusiveOnlyIf` in `thresholds.json` is frozen and has no such
+   cause; the rep is not counted and is re-run either way. **Platform marks** (item 6, `lib/platform-marks.mjs`, derived by
+   `p4-run` before the extractor): C: `fault_start` = the later of the new orders revision's `Ready` `lastTransitionTime` and the
+   last orders log line served by another revision (traffic 100 %); `fault_end` = the same for the restored revision (the 2nd
+   revision created during the run); D: first / last `payment_retry` (or payment-intents timeout) orders log line after the
+   operator mark. They are written as `fault_start`/`fault_end` with `source: platform` (ms); the operator marks stay as
+   `operator_fault_start`/`operator_fault_end` and now keep their p4-mark detail (+ Cloud Logging timestamps). `run.json`
+   `clockOffsetMs` = laptop clock − Cloud Logging receive time of one probe line written at the run start (includes the write
+   latency). Limitation: the D `payment_retry` lines must carry the run's correlation id to be in `logs.ndjson` (same filter as R5).
+8. **Rep independence** (item 3, also C1): already implemented by brief 69 (§10.9: DB-only wait of the job, <= 900 s, until no
+   ACTIVE reservation expires within 10 min; `preflightWaitS` in `oracle.json`, now also copied to `run.json`). C2 reuses it.
+9. **Generator validity** (item 5): sampler 1 s, `generatorCpuPct` = max sample inside the measured window, calibration gate and
+   r0 peak memory were done by brief 69 (§10.4, 5, 7) and are shared; C2 is now gated too: `scenarios.json` c2 `calibrationRequired`,
+   `calibratedBy` A↔B, C↔D (C is covered by D's calibration, A/B by each other, D by its own), calibration = the variant's real
+   requests (no `/health/live`) with **no fault** and `p4_planned_arrivals` counted in setup. New for C2: both population scenarios
+   `preAllocatedVUs: 600` (maxVUs unchanged), explicit `timeout: '20s'` on every request (orders, payment intents, warm-up, logins),
+   `gracefulStop: '25s'` on both scenarios (brief: 20 s; 25 s as in C1 §10.8 so that a request ends by its 20 s timeout before the
+   stop and is recorded). r0 peak memory => `run.generatorMemPeakBytes`; if r0 OOMs, split the affected variants with `TASK_COUNT=2`
+   and record it here before r1.
+10. **R5 / R6 / R2** (items 9, 11, 12): R5 = null (cause `logsIncomplete`) when `run.logsIncomplete`; payment-intent log lines
+    with a status that is neither 2xx nor 4xx are reported as `aborted` (an aborted request logged as 200 cannot be detected
+    from the log; `k6PaymentIntentRows` vs `paymentIntentLines` is in the detail). R6 counts dropped iterations of the measure
+    scenarios as errors and as requests (`dropped*.json` by k6 scenario name; warm-up excluded). Status 0 and 429 count as
+    errors in R2 and R6 and a 409 is never a success (Julián, unchanged). R2 requires the recovery instant < `sellOutAt`, else
+    R2 = null (cause); `tau` and `sellOutAt` are in the detail.
+11. **P4_REV and env.json** (item 10): `env.json` is copied into the evidence folder at the run start; `p4-run` refuses to start
+    any run unless `p4_flags_json` has no `P4_REV` (the C rep's fault_end IS the restore: `make p4-flag … NAME=P4_REV VALUE=`).
+12. **Review record:** "C2 implementation reviewed pre-run by the lead's independent challenger on 2026-12-17; record:
+    `.handoff/71-c2-review-fixes.md` (Appendix A)."
+13. **C2-A/B shift (brief 71 §1 point 4):** _none so far (the operator records any shift, new start time and reason here before the
+    shifted r1)_.
