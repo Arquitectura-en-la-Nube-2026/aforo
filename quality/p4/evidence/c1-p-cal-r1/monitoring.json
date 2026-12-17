@@ -1,0 +1,4542 @@
+{
+  "startTime": "2026-12-17T19:12:08.800Z",
+  "endTime": "2026-12-17T19:21:26.323Z",
+  "series": {
+    "instance_count": [
+      {
+        "metric": {
+          "labels": {
+            "state": "active"
+          },
+          "type": "run.googleapis.com/container/instance_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "configuration_name": "aforo-catalog",
+            "location": "southamerica-east1",
+            "project_id": "aforo-teamf",
+            "revision_name": "aforo-catalog-00003-92q",
+            "service_name": "aforo-catalog"
+          }
+        },
+        "metricKind": "GAUGE",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:06.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:06.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:06.323Z",
+              "endTime": "2026-12-17T19:18:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:06.323Z",
+              "endTime": "2026-12-17T19:17:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:06.323Z",
+              "endTime": "2026-12-17T19:16:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:06.323Z",
+              "endTime": "2026-12-17T19:15:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:06.323Z",
+              "endTime": "2026-12-17T19:14:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:06.323Z",
+              "endTime": "2026-12-17T19:13:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "state": "idle"
+          },
+          "type": "run.googleapis.com/container/instance_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "service_name": "aforo-catalog",
+            "configuration_name": "aforo-catalog",
+            "revision_name": "aforo-catalog-00003-92q",
+            "location": "southamerica-east1",
+            "project_id": "aforo-teamf"
+          }
+        },
+        "metricKind": "GAUGE",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:06.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:06.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:06.323Z",
+              "endTime": "2026-12-17T19:18:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:06.323Z",
+              "endTime": "2026-12-17T19:17:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:06.323Z",
+              "endTime": "2026-12-17T19:16:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:06.323Z",
+              "endTime": "2026-12-17T19:15:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:06.323Z",
+              "endTime": "2026-12-17T19:14:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:06.323Z",
+              "endTime": "2026-12-17T19:13:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "state": "active"
+          },
+          "type": "run.googleapis.com/container/instance_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "location": "southamerica-east1",
+            "revision_name": "aforo-gateway-00014-rdg",
+            "service_name": "aforo-gateway",
+            "project_id": "aforo-teamf",
+            "configuration_name": "aforo-gateway"
+          }
+        },
+        "metricKind": "GAUGE",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:06.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:06.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "2"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:06.323Z",
+              "endTime": "2026-12-17T19:18:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:06.323Z",
+              "endTime": "2026-12-17T19:17:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:06.323Z",
+              "endTime": "2026-12-17T19:16:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:06.323Z",
+              "endTime": "2026-12-17T19:15:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:06.323Z",
+              "endTime": "2026-12-17T19:14:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:06.323Z",
+              "endTime": "2026-12-17T19:13:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "state": "idle"
+          },
+          "type": "run.googleapis.com/container/instance_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "revision_name": "aforo-gateway-00014-rdg",
+            "service_name": "aforo-gateway",
+            "configuration_name": "aforo-gateway",
+            "project_id": "aforo-teamf",
+            "location": "southamerica-east1"
+          }
+        },
+        "metricKind": "GAUGE",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:06.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "2"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:06.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:06.323Z",
+              "endTime": "2026-12-17T19:18:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:06.323Z",
+              "endTime": "2026-12-17T19:17:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:06.323Z",
+              "endTime": "2026-12-17T19:16:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:06.323Z",
+              "endTime": "2026-12-17T19:15:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:06.323Z",
+              "endTime": "2026-12-17T19:14:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:06.323Z",
+              "endTime": "2026-12-17T19:13:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "state": "active"
+          },
+          "type": "run.googleapis.com/container/instance_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "revision_name": "aforo-inventory-00003-wr2",
+            "project_id": "aforo-teamf",
+            "configuration_name": "aforo-inventory",
+            "location": "southamerica-east1",
+            "service_name": "aforo-inventory"
+          }
+        },
+        "metricKind": "GAUGE",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:06.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:06.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:06.323Z",
+              "endTime": "2026-12-17T19:18:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:06.323Z",
+              "endTime": "2026-12-17T19:17:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:06.323Z",
+              "endTime": "2026-12-17T19:16:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:06.323Z",
+              "endTime": "2026-12-17T19:15:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:06.323Z",
+              "endTime": "2026-12-17T19:14:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:06.323Z",
+              "endTime": "2026-12-17T19:13:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "state": "idle"
+          },
+          "type": "run.googleapis.com/container/instance_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "configuration_name": "aforo-inventory",
+            "service_name": "aforo-inventory",
+            "location": "southamerica-east1",
+            "revision_name": "aforo-inventory-00003-wr2",
+            "project_id": "aforo-teamf"
+          }
+        },
+        "metricKind": "GAUGE",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:06.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:06.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:06.323Z",
+              "endTime": "2026-12-17T19:18:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:06.323Z",
+              "endTime": "2026-12-17T19:17:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:06.323Z",
+              "endTime": "2026-12-17T19:16:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:06.323Z",
+              "endTime": "2026-12-17T19:15:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:06.323Z",
+              "endTime": "2026-12-17T19:14:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:06.323Z",
+              "endTime": "2026-12-17T19:13:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "state": "active"
+          },
+          "type": "run.googleapis.com/container/instance_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "project_id": "aforo-teamf",
+            "revision_name": "aforo-orders-00003-z5x",
+            "configuration_name": "aforo-orders",
+            "location": "southamerica-east1",
+            "service_name": "aforo-orders"
+          }
+        },
+        "metricKind": "GAUGE",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:06.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:06.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:06.323Z",
+              "endTime": "2026-12-17T19:18:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:06.323Z",
+              "endTime": "2026-12-17T19:17:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:06.323Z",
+              "endTime": "2026-12-17T19:16:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:06.323Z",
+              "endTime": "2026-12-17T19:15:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:06.323Z",
+              "endTime": "2026-12-17T19:14:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:06.323Z",
+              "endTime": "2026-12-17T19:13:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "state": "idle"
+          },
+          "type": "run.googleapis.com/container/instance_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "revision_name": "aforo-orders-00003-z5x",
+            "configuration_name": "aforo-orders",
+            "location": "southamerica-east1",
+            "project_id": "aforo-teamf",
+            "service_name": "aforo-orders"
+          }
+        },
+        "metricKind": "GAUGE",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:06.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:06.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:06.323Z",
+              "endTime": "2026-12-17T19:18:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:06.323Z",
+              "endTime": "2026-12-17T19:17:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:06.323Z",
+              "endTime": "2026-12-17T19:16:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:06.323Z",
+              "endTime": "2026-12-17T19:15:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:06.323Z",
+              "endTime": "2026-12-17T19:14:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:06.323Z",
+              "endTime": "2026-12-17T19:13:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "state": "active"
+          },
+          "type": "run.googleapis.com/container/instance_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "configuration_name": "aforo-prewarmer",
+            "project_id": "aforo-teamf",
+            "location": "southamerica-east1",
+            "service_name": "aforo-prewarmer",
+            "revision_name": "aforo-prewarmer-00002-yon"
+          }
+        },
+        "metricKind": "GAUGE",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:06.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:06.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:06.323Z",
+              "endTime": "2026-12-17T19:18:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:06.323Z",
+              "endTime": "2026-12-17T19:17:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:06.323Z",
+              "endTime": "2026-12-17T19:16:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:06.323Z",
+              "endTime": "2026-12-17T19:15:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:06.323Z",
+              "endTime": "2026-12-17T19:14:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:06.323Z",
+              "endTime": "2026-12-17T19:13:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "state": "idle"
+          },
+          "type": "run.googleapis.com/container/instance_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "project_id": "aforo-teamf",
+            "location": "southamerica-east1",
+            "configuration_name": "aforo-prewarmer",
+            "revision_name": "aforo-prewarmer-00002-yon",
+            "service_name": "aforo-prewarmer"
+          }
+        },
+        "metricKind": "GAUGE",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:06.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:06.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:06.323Z",
+              "endTime": "2026-12-17T19:18:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:06.323Z",
+              "endTime": "2026-12-17T19:17:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:06.323Z",
+              "endTime": "2026-12-17T19:16:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:06.323Z",
+              "endTime": "2026-12-17T19:15:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:06.323Z",
+              "endTime": "2026-12-17T19:14:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:06.323Z",
+              "endTime": "2026-12-17T19:13:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "state": "active"
+          },
+          "type": "run.googleapis.com/container/instance_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "location": "southamerica-east1",
+            "service_name": "aforo-queue",
+            "configuration_name": "aforo-queue",
+            "revision_name": "aforo-queue-00014-x5v",
+            "project_id": "aforo-teamf"
+          }
+        },
+        "metricKind": "GAUGE",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:06.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:06.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:06.323Z",
+              "endTime": "2026-12-17T19:18:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:06.323Z",
+              "endTime": "2026-12-17T19:17:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:06.323Z",
+              "endTime": "2026-12-17T19:16:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:06.323Z",
+              "endTime": "2026-12-17T19:15:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:06.323Z",
+              "endTime": "2026-12-17T19:14:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:06.323Z",
+              "endTime": "2026-12-17T19:13:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "state": "idle"
+          },
+          "type": "run.googleapis.com/container/instance_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "project_id": "aforo-teamf",
+            "revision_name": "aforo-queue-00014-x5v",
+            "service_name": "aforo-queue",
+            "configuration_name": "aforo-queue",
+            "location": "southamerica-east1"
+          }
+        },
+        "metricKind": "GAUGE",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:06.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:06.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:06.323Z",
+              "endTime": "2026-12-17T19:18:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:06.323Z",
+              "endTime": "2026-12-17T19:17:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:06.323Z",
+              "endTime": "2026-12-17T19:16:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:06.323Z",
+              "endTime": "2026-12-17T19:15:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:06.323Z",
+              "endTime": "2026-12-17T19:14:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:06.323Z",
+              "endTime": "2026-12-17T19:13:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "state": "active"
+          },
+          "type": "run.googleapis.com/container/instance_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "service_name": "aforo-web",
+            "project_id": "aforo-teamf",
+            "location": "southamerica-east1",
+            "revision_name": "aforo-web-00003-p4l",
+            "configuration_name": "aforo-web"
+          }
+        },
+        "metricKind": "GAUGE",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:06.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:06.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:06.323Z",
+              "endTime": "2026-12-17T19:18:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:06.323Z",
+              "endTime": "2026-12-17T19:17:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:06.323Z",
+              "endTime": "2026-12-17T19:16:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:06.323Z",
+              "endTime": "2026-12-17T19:15:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:06.323Z",
+              "endTime": "2026-12-17T19:14:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:06.323Z",
+              "endTime": "2026-12-17T19:13:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "state": "idle"
+          },
+          "type": "run.googleapis.com/container/instance_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "project_id": "aforo-teamf",
+            "configuration_name": "aforo-web",
+            "location": "southamerica-east1",
+            "revision_name": "aforo-web-00003-p4l",
+            "service_name": "aforo-web"
+          }
+        },
+        "metricKind": "GAUGE",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:06.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:06.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:06.323Z",
+              "endTime": "2026-12-17T19:18:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:06.323Z",
+              "endTime": "2026-12-17T19:17:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:06.323Z",
+              "endTime": "2026-12-17T19:16:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:06.323Z",
+              "endTime": "2026-12-17T19:15:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:06.323Z",
+              "endTime": "2026-12-17T19:14:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:06.323Z",
+              "endTime": "2026-12-17T19:13:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          }
+        ]
+      }
+    ],
+    "request_count": [
+      {
+        "metric": {
+          "labels": {
+            "response_code_class": "2xx",
+            "route": "",
+            "response_code": "200"
+          },
+          "type": "run.googleapis.com/request_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "revision_name": "aforo-catalog-00003-92q",
+            "project_id": "aforo-teamf",
+            "service_name": "aforo-catalog",
+            "location": "southamerica-east1",
+            "configuration_name": "aforo-catalog"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:56.323Z",
+              "endTime": "2026-12-17T19:21:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:56.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:56.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:56.323Z",
+              "endTime": "2026-12-17T19:18:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:56.323Z",
+              "endTime": "2026-12-17T19:17:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:56.323Z",
+              "endTime": "2026-12-17T19:16:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:56.323Z",
+              "endTime": "2026-12-17T19:15:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:56.323Z",
+              "endTime": "2026-12-17T19:14:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:12:56.323Z",
+              "endTime": "2026-12-17T19:13:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "route": "",
+            "response_code_class": "2xx",
+            "response_code": "204"
+          },
+          "type": "run.googleapis.com/request_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "location": "southamerica-east1",
+            "project_id": "aforo-teamf",
+            "revision_name": "aforo-catalog-00003-92q",
+            "service_name": "aforo-catalog",
+            "configuration_name": "aforo-catalog"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:56.323Z",
+              "endTime": "2026-12-17T19:21:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:56.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:56.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:56.323Z",
+              "endTime": "2026-12-17T19:18:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:56.323Z",
+              "endTime": "2026-12-17T19:17:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:56.323Z",
+              "endTime": "2026-12-17T19:16:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:56.323Z",
+              "endTime": "2026-12-17T19:15:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:56.323Z",
+              "endTime": "2026-12-17T19:14:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:12:56.323Z",
+              "endTime": "2026-12-17T19:13:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "response_code": "500",
+            "response_code_class": "5xx",
+            "route": ""
+          },
+          "type": "run.googleapis.com/request_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "project_id": "aforo-teamf",
+            "configuration_name": "aforo-catalog",
+            "revision_name": "aforo-catalog-00003-92q",
+            "location": "southamerica-east1",
+            "service_name": "aforo-catalog"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:56.323Z",
+              "endTime": "2026-12-17T19:21:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:56.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:56.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:56.323Z",
+              "endTime": "2026-12-17T19:18:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:56.323Z",
+              "endTime": "2026-12-17T19:17:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:56.323Z",
+              "endTime": "2026-12-17T19:16:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:56.323Z",
+              "endTime": "2026-12-17T19:15:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:56.323Z",
+              "endTime": "2026-12-17T19:14:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:12:56.323Z",
+              "endTime": "2026-12-17T19:13:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "response_code_class": "2xx",
+            "route": "",
+            "response_code": "200"
+          },
+          "type": "run.googleapis.com/request_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "revision_name": "aforo-gateway-00014-rdg",
+            "location": "southamerica-east1",
+            "project_id": "aforo-teamf",
+            "configuration_name": "aforo-gateway",
+            "service_name": "aforo-gateway"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:56.323Z",
+              "endTime": "2026-12-17T19:21:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:56.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:56.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:56.323Z",
+              "endTime": "2026-12-17T19:18:06.323Z"
+            },
+            "value": {
+              "int64Value": "2150"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:56.323Z",
+              "endTime": "2026-12-17T19:17:06.323Z"
+            },
+            "value": {
+              "int64Value": "2"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:56.323Z",
+              "endTime": "2026-12-17T19:16:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:56.323Z",
+              "endTime": "2026-12-17T19:15:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:56.323Z",
+              "endTime": "2026-12-17T19:14:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:12:56.323Z",
+              "endTime": "2026-12-17T19:13:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "response_code_class": "2xx",
+            "route": "",
+            "response_code": "201"
+          },
+          "type": "run.googleapis.com/request_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "project_id": "aforo-teamf",
+            "location": "southamerica-east1",
+            "revision_name": "aforo-gateway-00014-rdg",
+            "configuration_name": "aforo-gateway",
+            "service_name": "aforo-gateway"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:56.323Z",
+              "endTime": "2026-12-17T19:21:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:56.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:56.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "810"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:56.323Z",
+              "endTime": "2026-12-17T19:18:06.323Z"
+            },
+            "value": {
+              "int64Value": "123"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "route": "",
+            "response_code": "409",
+            "response_code_class": "4xx"
+          },
+          "type": "run.googleapis.com/request_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "location": "southamerica-east1",
+            "revision_name": "aforo-gateway-00014-rdg",
+            "configuration_name": "aforo-gateway",
+            "project_id": "aforo-teamf",
+            "service_name": "aforo-gateway"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:56.323Z",
+              "endTime": "2026-12-17T19:21:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:56.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:56.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "1213"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "response_code_class": "2xx",
+            "response_code": "200",
+            "route": ""
+          },
+          "type": "run.googleapis.com/request_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "service_name": "aforo-inventory",
+            "location": "southamerica-east1",
+            "configuration_name": "aforo-inventory",
+            "revision_name": "aforo-inventory-00003-wr2",
+            "project_id": "aforo-teamf"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:56.323Z",
+              "endTime": "2026-12-17T19:21:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:56.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:56.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:56.323Z",
+              "endTime": "2026-12-17T19:18:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:56.323Z",
+              "endTime": "2026-12-17T19:17:06.323Z"
+            },
+            "value": {
+              "int64Value": "2"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "response_code_class": "2xx",
+            "response_code": "201",
+            "route": ""
+          },
+          "type": "run.googleapis.com/request_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "project_id": "aforo-teamf",
+            "service_name": "aforo-inventory",
+            "revision_name": "aforo-inventory-00003-wr2",
+            "configuration_name": "aforo-inventory",
+            "location": "southamerica-east1"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:56.323Z",
+              "endTime": "2026-12-17T19:21:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:56.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:56.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "818"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:56.323Z",
+              "endTime": "2026-12-17T19:18:06.323Z"
+            },
+            "value": {
+              "int64Value": "115"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "response_code": "204",
+            "route": "",
+            "response_code_class": "2xx"
+          },
+          "type": "run.googleapis.com/request_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "location": "southamerica-east1",
+            "revision_name": "aforo-inventory-00003-wr2",
+            "configuration_name": "aforo-inventory",
+            "project_id": "aforo-teamf",
+            "service_name": "aforo-inventory"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:56.323Z",
+              "endTime": "2026-12-17T19:21:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:56.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:56.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:56.323Z",
+              "endTime": "2026-12-17T19:18:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:56.323Z",
+              "endTime": "2026-12-17T19:17:06.323Z"
+            },
+            "value": {
+              "int64Value": "5"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:56.323Z",
+              "endTime": "2026-12-17T19:16:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:56.323Z",
+              "endTime": "2026-12-17T19:15:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:56.323Z",
+              "endTime": "2026-12-17T19:14:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:12:56.323Z",
+              "endTime": "2026-12-17T19:13:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "response_code": "409",
+            "response_code_class": "4xx",
+            "route": ""
+          },
+          "type": "run.googleapis.com/request_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "configuration_name": "aforo-inventory",
+            "service_name": "aforo-inventory",
+            "revision_name": "aforo-inventory-00003-wr2",
+            "project_id": "aforo-teamf",
+            "location": "southamerica-east1"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:56.323Z",
+              "endTime": "2026-12-17T19:21:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:56.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:56.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "1213"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "response_code_class": "5xx",
+            "response_code": "500",
+            "route": ""
+          },
+          "type": "run.googleapis.com/request_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "location": "southamerica-east1",
+            "revision_name": "aforo-inventory-00003-wr2",
+            "configuration_name": "aforo-inventory",
+            "service_name": "aforo-inventory",
+            "project_id": "aforo-teamf"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:56.323Z",
+              "endTime": "2026-12-17T19:21:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:56.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:56.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:56.323Z",
+              "endTime": "2026-12-17T19:18:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:56.323Z",
+              "endTime": "2026-12-17T19:17:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:56.323Z",
+              "endTime": "2026-12-17T19:16:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:56.323Z",
+              "endTime": "2026-12-17T19:15:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:56.323Z",
+              "endTime": "2026-12-17T19:14:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:12:56.323Z",
+              "endTime": "2026-12-17T19:13:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "response_code_class": "2xx",
+            "response_code": "201",
+            "route": ""
+          },
+          "type": "run.googleapis.com/request_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "location": "southamerica-east1",
+            "revision_name": "aforo-orders-00003-z5x",
+            "configuration_name": "aforo-orders",
+            "project_id": "aforo-teamf",
+            "service_name": "aforo-orders"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:56.323Z",
+              "endTime": "2026-12-17T19:21:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:56.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:56.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "818"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:56.323Z",
+              "endTime": "2026-12-17T19:18:06.323Z"
+            },
+            "value": {
+              "int64Value": "115"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "response_code": "204",
+            "route": "",
+            "response_code_class": "2xx"
+          },
+          "type": "run.googleapis.com/request_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "project_id": "aforo-teamf",
+            "revision_name": "aforo-orders-00003-z5x",
+            "configuration_name": "aforo-orders",
+            "location": "southamerica-east1",
+            "service_name": "aforo-orders"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:56.323Z",
+              "endTime": "2026-12-17T19:21:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:56.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:56.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:56.323Z",
+              "endTime": "2026-12-17T19:18:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:56.323Z",
+              "endTime": "2026-12-17T19:17:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:56.323Z",
+              "endTime": "2026-12-17T19:16:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:56.323Z",
+              "endTime": "2026-12-17T19:15:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:56.323Z",
+              "endTime": "2026-12-17T19:14:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:12:56.323Z",
+              "endTime": "2026-12-17T19:13:06.323Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "response_code": "409",
+            "response_code_class": "4xx",
+            "route": ""
+          },
+          "type": "run.googleapis.com/request_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "configuration_name": "aforo-orders",
+            "revision_name": "aforo-orders-00003-z5x",
+            "project_id": "aforo-teamf",
+            "location": "southamerica-east1",
+            "service_name": "aforo-orders"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:56.323Z",
+              "endTime": "2026-12-17T19:21:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:56.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:56.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "1213"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "response_code": "500",
+            "response_code_class": "5xx",
+            "route": ""
+          },
+          "type": "run.googleapis.com/request_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "revision_name": "aforo-orders-00003-z5x",
+            "configuration_name": "aforo-orders",
+            "project_id": "aforo-teamf",
+            "service_name": "aforo-orders",
+            "location": "southamerica-east1"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:56.323Z",
+              "endTime": "2026-12-17T19:21:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:56.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:56.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:56.323Z",
+              "endTime": "2026-12-17T19:18:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:56.323Z",
+              "endTime": "2026-12-17T19:17:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:56.323Z",
+              "endTime": "2026-12-17T19:16:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:56.323Z",
+              "endTime": "2026-12-17T19:15:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:56.323Z",
+              "endTime": "2026-12-17T19:14:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:12:56.323Z",
+              "endTime": "2026-12-17T19:13:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "response_code": "200",
+            "response_code_class": "2xx",
+            "route": ""
+          },
+          "type": "run.googleapis.com/request_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "revision_name": "aforo-prewarmer-00002-yon",
+            "location": "southamerica-east1",
+            "configuration_name": "aforo-prewarmer",
+            "service_name": "aforo-prewarmer",
+            "project_id": "aforo-teamf"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:56.323Z",
+              "endTime": "2026-12-17T19:21:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:56.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:56.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:56.323Z",
+              "endTime": "2026-12-17T19:18:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:56.323Z",
+              "endTime": "2026-12-17T19:17:06.323Z"
+            },
+            "value": {
+              "int64Value": "2"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "response_code_class": "2xx",
+            "route": "",
+            "response_code": "204"
+          },
+          "type": "run.googleapis.com/request_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "configuration_name": "aforo-prewarmer",
+            "service_name": "aforo-prewarmer",
+            "project_id": "aforo-teamf",
+            "location": "southamerica-east1",
+            "revision_name": "aforo-prewarmer-00002-yon"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:56.323Z",
+              "endTime": "2026-12-17T19:21:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:56.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:56.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:56.323Z",
+              "endTime": "2026-12-17T19:18:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:56.323Z",
+              "endTime": "2026-12-17T19:17:06.323Z"
+            },
+            "value": {
+              "int64Value": "2"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:56.323Z",
+              "endTime": "2026-12-17T19:16:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:56.323Z",
+              "endTime": "2026-12-17T19:15:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:56.323Z",
+              "endTime": "2026-12-17T19:14:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:12:56.323Z",
+              "endTime": "2026-12-17T19:13:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "route": "",
+            "response_code": "204",
+            "response_code_class": "2xx"
+          },
+          "type": "run.googleapis.com/request_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "location": "southamerica-east1",
+            "configuration_name": "aforo-queue",
+            "service_name": "aforo-queue",
+            "project_id": "aforo-teamf",
+            "revision_name": "aforo-queue-00014-x5v"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:56.323Z",
+              "endTime": "2026-12-17T19:21:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:56.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:56.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:56.323Z",
+              "endTime": "2026-12-17T19:18:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:56.323Z",
+              "endTime": "2026-12-17T19:17:06.323Z"
+            },
+            "value": {
+              "int64Value": "4"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:56.323Z",
+              "endTime": "2026-12-17T19:16:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:56.323Z",
+              "endTime": "2026-12-17T19:15:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:56.323Z",
+              "endTime": "2026-12-17T19:14:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:12:56.323Z",
+              "endTime": "2026-12-17T19:13:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "response_code": "200",
+            "route": "",
+            "response_code_class": "2xx"
+          },
+          "type": "run.googleapis.com/request_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "configuration_name": "aforo-web",
+            "location": "southamerica-east1",
+            "project_id": "aforo-teamf",
+            "service_name": "aforo-web",
+            "revision_name": "aforo-web-00003-p4l"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:56.323Z",
+              "endTime": "2026-12-17T19:21:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:56.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:56.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:56.323Z",
+              "endTime": "2026-12-17T19:18:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:56.323Z",
+              "endTime": "2026-12-17T19:17:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:56.323Z",
+              "endTime": "2026-12-17T19:16:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:56.323Z",
+              "endTime": "2026-12-17T19:15:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:56.323Z",
+              "endTime": "2026-12-17T19:14:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:12:56.323Z",
+              "endTime": "2026-12-17T19:13:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "response_code": "302",
+            "route": "",
+            "response_code_class": "3xx"
+          },
+          "type": "run.googleapis.com/request_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "project_id": "aforo-teamf",
+            "revision_name": "aforo-web-00003-p4l",
+            "location": "southamerica-east1",
+            "service_name": "aforo-web",
+            "configuration_name": "aforo-web"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:56.323Z",
+              "endTime": "2026-12-17T19:21:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:56.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:56.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:56.323Z",
+              "endTime": "2026-12-17T19:18:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:56.323Z",
+              "endTime": "2026-12-17T19:17:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:56.323Z",
+              "endTime": "2026-12-17T19:16:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:56.323Z",
+              "endTime": "2026-12-17T19:15:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:56.323Z",
+              "endTime": "2026-12-17T19:14:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:12:56.323Z",
+              "endTime": "2026-12-17T19:13:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "response_code_class": "3xx",
+            "response_code": "304",
+            "route": ""
+          },
+          "type": "run.googleapis.com/request_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "configuration_name": "aforo-web",
+            "location": "southamerica-east1",
+            "project_id": "aforo-teamf",
+            "service_name": "aforo-web",
+            "revision_name": "aforo-web-00003-p4l"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:56.323Z",
+              "endTime": "2026-12-17T19:21:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:56.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:56.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:56.323Z",
+              "endTime": "2026-12-17T19:18:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:56.323Z",
+              "endTime": "2026-12-17T19:17:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:56.323Z",
+              "endTime": "2026-12-17T19:16:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:56.323Z",
+              "endTime": "2026-12-17T19:15:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:56.323Z",
+              "endTime": "2026-12-17T19:14:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:12:56.323Z",
+              "endTime": "2026-12-17T19:13:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "response_code_class": "4xx",
+            "response_code": "404",
+            "route": ""
+          },
+          "type": "run.googleapis.com/request_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "revision_name": "aforo-web-00003-p4l",
+            "location": "southamerica-east1",
+            "configuration_name": "aforo-web",
+            "service_name": "aforo-web",
+            "project_id": "aforo-teamf"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:56.323Z",
+              "endTime": "2026-12-17T19:21:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:56.323Z",
+              "endTime": "2026-12-17T19:20:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:56.323Z",
+              "endTime": "2026-12-17T19:19:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:56.323Z",
+              "endTime": "2026-12-17T19:18:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:56.323Z",
+              "endTime": "2026-12-17T19:17:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:56.323Z",
+              "endTime": "2026-12-17T19:16:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:56.323Z",
+              "endTime": "2026-12-17T19:15:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:56.323Z",
+              "endTime": "2026-12-17T19:14:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:12:56.323Z",
+              "endTime": "2026-12-17T19:13:06.323Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          }
+        ]
+      }
+    ],
+    "startup_latencies": [
+      {
+        "metric": {
+          "type": "run.googleapis.com/container/startup_latencies"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "service_name": "aforo-catalog",
+            "location": "southamerica-east1",
+            "project_id": "aforo-teamf",
+            "revision_name": "aforo-catalog-00003-92q",
+            "configuration_name": "aforo-catalog"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "DISTRIBUTION",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:00.001Z",
+              "endTime": "2026-12-17T19:21:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:00.001Z",
+              "endTime": "2026-12-17T19:20:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:00.001Z",
+              "endTime": "2026-12-17T19:19:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:00.001Z",
+              "endTime": "2026-12-17T19:18:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:00.001Z",
+              "endTime": "2026-12-17T19:17:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:00.001Z",
+              "endTime": "2026-12-17T19:16:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:00.001Z",
+              "endTime": "2026-12-17T19:15:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:00.001Z",
+              "endTime": "2026-12-17T19:14:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:12:00.001Z",
+              "endTime": "2026-12-17T19:13:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "type": "run.googleapis.com/container/startup_latencies"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "service_name": "aforo-gateway",
+            "configuration_name": "aforo-gateway",
+            "location": "southamerica-east1",
+            "revision_name": "aforo-gateway-00014-rdg",
+            "project_id": "aforo-teamf"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "DISTRIBUTION",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:00.001Z",
+              "endTime": "2026-12-17T19:21:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:00.001Z",
+              "endTime": "2026-12-17T19:20:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:00.001Z",
+              "endTime": "2026-12-17T19:19:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "count": "3",
+                "mean": 3021.098,
+                "sumOfSquaredDeviation": 9.980221999997744,
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                },
+                "bucketCounts": [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "3"
+                ]
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:00.001Z",
+              "endTime": "2026-12-17T19:18:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:00.001Z",
+              "endTime": "2026-12-17T19:17:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:00.001Z",
+              "endTime": "2026-12-17T19:16:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:00.001Z",
+              "endTime": "2026-12-17T19:15:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:00.001Z",
+              "endTime": "2026-12-17T19:14:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:12:00.001Z",
+              "endTime": "2026-12-17T19:13:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "type": "run.googleapis.com/container/startup_latencies"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "revision_name": "aforo-inventory-00003-wr2",
+            "location": "southamerica-east1",
+            "project_id": "aforo-teamf",
+            "service_name": "aforo-inventory",
+            "configuration_name": "aforo-inventory"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "DISTRIBUTION",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:00.001Z",
+              "endTime": "2026-12-17T19:21:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:00.001Z",
+              "endTime": "2026-12-17T19:20:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:00.001Z",
+              "endTime": "2026-12-17T19:19:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:00.001Z",
+              "endTime": "2026-12-17T19:18:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:00.001Z",
+              "endTime": "2026-12-17T19:17:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:00.001Z",
+              "endTime": "2026-12-17T19:16:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:00.001Z",
+              "endTime": "2026-12-17T19:15:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:00.001Z",
+              "endTime": "2026-12-17T19:14:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:12:00.001Z",
+              "endTime": "2026-12-17T19:13:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "type": "run.googleapis.com/container/startup_latencies"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "revision_name": "aforo-orders-00003-z5x",
+            "service_name": "aforo-orders",
+            "location": "southamerica-east1",
+            "project_id": "aforo-teamf",
+            "configuration_name": "aforo-orders"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "DISTRIBUTION",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:00.001Z",
+              "endTime": "2026-12-17T19:21:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:00.001Z",
+              "endTime": "2026-12-17T19:20:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:00.001Z",
+              "endTime": "2026-12-17T19:19:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:00.001Z",
+              "endTime": "2026-12-17T19:18:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:00.001Z",
+              "endTime": "2026-12-17T19:17:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:00.001Z",
+              "endTime": "2026-12-17T19:16:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:00.001Z",
+              "endTime": "2026-12-17T19:15:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:00.001Z",
+              "endTime": "2026-12-17T19:14:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:12:00.001Z",
+              "endTime": "2026-12-17T19:13:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "type": "run.googleapis.com/container/startup_latencies"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "location": "southamerica-east1",
+            "revision_name": "aforo-prewarmer-00002-yon",
+            "project_id": "aforo-teamf",
+            "configuration_name": "aforo-prewarmer",
+            "service_name": "aforo-prewarmer"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "DISTRIBUTION",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:00.001Z",
+              "endTime": "2026-12-17T19:21:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:00.001Z",
+              "endTime": "2026-12-17T19:20:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:00.001Z",
+              "endTime": "2026-12-17T19:19:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:00.001Z",
+              "endTime": "2026-12-17T19:18:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:00.001Z",
+              "endTime": "2026-12-17T19:17:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:00.001Z",
+              "endTime": "2026-12-17T19:16:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:00.001Z",
+              "endTime": "2026-12-17T19:15:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:00.001Z",
+              "endTime": "2026-12-17T19:14:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:12:00.001Z",
+              "endTime": "2026-12-17T19:13:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "type": "run.googleapis.com/container/startup_latencies"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "service_name": "aforo-queue",
+            "project_id": "aforo-teamf",
+            "revision_name": "aforo-queue-00014-x5v",
+            "configuration_name": "aforo-queue",
+            "location": "southamerica-east1"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "DISTRIBUTION",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:00.001Z",
+              "endTime": "2026-12-17T19:21:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:00.001Z",
+              "endTime": "2026-12-17T19:20:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:00.001Z",
+              "endTime": "2026-12-17T19:19:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:00.001Z",
+              "endTime": "2026-12-17T19:18:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:00.001Z",
+              "endTime": "2026-12-17T19:17:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:00.001Z",
+              "endTime": "2026-12-17T19:16:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:00.001Z",
+              "endTime": "2026-12-17T19:15:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:00.001Z",
+              "endTime": "2026-12-17T19:14:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:12:00.001Z",
+              "endTime": "2026-12-17T19:13:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "type": "run.googleapis.com/container/startup_latencies"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "project_id": "aforo-teamf",
+            "revision_name": "aforo-web-00003-p4l",
+            "service_name": "aforo-web",
+            "configuration_name": "aforo-web",
+            "location": "southamerica-east1"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "DISTRIBUTION",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:20:00.001Z",
+              "endTime": "2026-12-17T19:21:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:19:00.001Z",
+              "endTime": "2026-12-17T19:20:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:18:00.001Z",
+              "endTime": "2026-12-17T19:19:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:17:00.001Z",
+              "endTime": "2026-12-17T19:18:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:16:00.001Z",
+              "endTime": "2026-12-17T19:17:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:15:00.001Z",
+              "endTime": "2026-12-17T19:16:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:14:00.001Z",
+              "endTime": "2026-12-17T19:15:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:13:00.001Z",
+              "endTime": "2026-12-17T19:14:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-17T19:12:00.001Z",
+              "endTime": "2026-12-17T19:13:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "max_request_concurrencies": {
+      "error": "monitoring 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Quota exceeded for quota metric 'Time series queries' and limit 'Time series queries per minute' of service 'monitoring.googleapis.com' for consumer 'project_number:32555940559'.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@"
+    }
+  }
+}

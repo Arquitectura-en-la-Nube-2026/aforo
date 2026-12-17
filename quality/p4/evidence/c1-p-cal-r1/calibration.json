@@ -1,0 +1,26 @@
+{
+  "calibrationFailed": true,
+  "reasons": [
+    "dropped iterations 5"
+  ],
+  "generatorCpuMaxWindowPct": 26.907630522088354,
+  "generatorCpuSource": "max sample inside the measured window",
+  "generatorCpuAvgPct": 11.539003097718947,
+  "generatorCpuMaxPct": 79.24151696606788,
+  "generatorMemPeakBytes": 3013611520,
+  "requests": 2000,
+  "plannedArrivals": 2000,
+  "achievedRatePerS": 111.43923775561376,
+  "droppedIterations": 5,
+  "judgedOverAllTasks": {
+    "calibrationFailed": true,
+    "reasons": [
+      "dropped iterations 5"
+    ],
+    "cpuMaxPct": 26.907630522088354,
+    "cpuLimitPct": 70,
+    "dropped": 5,
+    "requests": 2000,
+    "planned": 2000
+  }
+}

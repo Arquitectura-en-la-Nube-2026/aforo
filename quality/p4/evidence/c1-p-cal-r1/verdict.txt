@@ -1,0 +1,2 @@
+calibration | FAIL | cpuMax=26.908% (<= 70%) dropped=5 (== 0) requests=2000 (>= planned 2000) | dropped iterations 5
+c1-p-cal-r1 | CAL-FAIL | cpuMax=26.908% (<= 70%) dropped=5 (== 0) requests=2000 (>= planned 2000)
