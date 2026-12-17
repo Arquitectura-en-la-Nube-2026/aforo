@@ -404,3 +404,4 @@ requires. Selftests: c1 27/27, c2 42/42, verdict 16/16, c3 47/47 (was 29), c5 18
 7. **MAJOR, cool-down at t0.** `t0Check` from monitoring.json: gateway and queue instance counts in the 3 min before the first arrival never above, and at the first arrival equal to, the prewarm minimum
    (env.json prewarmer `TARGET_SERVICES`); missing monitoring or minimum = not verified. See `c3/cooldown.md`.
 8. DRY: c3-sse BASE vs Prism queue :4961, TASK_COUNT=2: 100/100 admitted per task, 0 unserved; extractor runs on the DRY output.
+- 2026-12-17 14:46 -05 | C1-F: run id `c1-f-base-r1` is taken by the VOID stray run (§6), and one run id = one run, so the single C1-F run uses REP=2 (`c1-f-base-r2`). Same for any later id clash.
