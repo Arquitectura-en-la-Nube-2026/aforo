@@ -1,0 +1,8 @@
+C1.M1 | PASS | 151 ms (<= 300 ms) [REPO E-02 (Entrega 3 section 4; docs/evidence/e02-concurrency)]
+C1.M2 | report | 11 ms (report; no verdict)
+C1.M3 | PASS | 0 seats (== 0 seats) [REPO E-02]
+C1.M4 | PASS | 0 (== 0) [REPO E-02 (0 errors from exhausted connections)]
+C1.M5 | report | 0 seats (report; no verdict)
+C1.M6 | n/a | variant N not in ["P","P100"]
+C1.R_recovery | n/a | variant N not in ["R"]
+c1-n-base-r0 | PASS | M1=151 M2=11 M3=0 M4=0 M5=0
