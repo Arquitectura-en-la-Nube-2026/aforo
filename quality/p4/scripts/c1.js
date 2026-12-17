@@ -7,14 +7,18 @@
 // created in setup() outside the measure; X-Queue-Pass is the placeholder (D-07, never verified).
 // maxVUs >= arrivals of every k6 scenario (open model: a dropped iteration is an unserved arrival).
 // No thresholds here: expected values live only in thresholds.json (lib/verdict.mjs).
-// CALIBRATION=1: same shape against GET /health/live (validity.calibration).
+// CALIBRATION=1 (PHASE=cal | cal-k<level>): the SAME requests as the variant (POST /api/v1/orders on the run's own
+// event, same shape); the run is judged by the calibration rule only (lib/verdict.mjs). Lead decision Thu 17 (brief 69,
+// DEVIATIONS §10): a /health/live calibration never exercised the reservation route, so c1-p-cal-r0 was INCOMPLETE.
+// Requests carry an explicit 20 s timeout and every request-making scenario a 25 s gracefulStop (> 15 s gateway timeout,
+// > the request timeout), so no request is cut off unrecorded (brief 69 item 11).
 //
 // Series sub-phase: C1 has no populations, so the `pop` tag carries the sub-phase of a measured
 // request (n, p1..p4, k<level>p1..p4, rec) and c1.metrics.mjs reports per pulse / level / recovery.
 import http from 'k6/http';
 import exec from 'k6/execution';
 import { Counter } from 'k6/metrics';
-import { buyerEmail, calibrationProbe, createOrder, ENV, headers, login, measureTags, uuid, warmupTags } from '../lib/k6/aforo.js';
+import { buyerEmail, createOrder, ENV, headers, login, measureTags, uuid, warmupTags } from '../lib/k6/aforo.js';
 
 const VARIANT = String(ENV.VARIANT || 'N').toUpperCase();
 const PULSE_SIZE = 500; // ADMISSION_BATCH_SIZE of the guide (pulses of 500 every 5 s)
@@ -36,6 +40,11 @@ const NOMINAL_S = 60;
 // tokens) BEFORE the measure, so that cost and memory never land inside a pulse. F has no warm-up,
 // so it gets a 10 s prime-only lead-in (no traffic to the system: still a cold open).
 const PRIME_S = 10;
+const REQUEST_TIMEOUT = '20s'; // >= 20 s (brief 69 item 11); the gateway answers or times out at 15 s
+const GRACEFUL_STOP = '25s'; // > REQUEST_TIMEOUT: an in-flight request ends (answer or timeout) before the stop
+const REQ_PARAMS = { timeout: REQUEST_TIMEOUT };
+// 409 codes that are a correct answer of the reservation path (M4: planned - 201 - 409 of these codes = errors)
+const EXPECTED_409 = ['SOLD_OUT', 'LIMIT_EXCEEDED'];
 
 const errInternalUpstream = new Counter('c1_err_internal_upstream'); // gateway: "<svc> service unavailable"
 const errInternalInventory = new Counter('c1_err_internal_inventory'); // orders: "Inventory answered/unreachable"
@@ -43,6 +52,9 @@ const errInternalOther = new Counter('c1_err_internal_other'); // other problem+
 const errPlatform = new Counter('c1_err_platform'); // 429/5xx that is not problem+json (Cloud Run front end)
 const errTransport = new Counter('c1_err_transport'); // status 0 (k6 transport error / client timeout)
 const errOther = new Counter('c1_err_other'); // any other non-201/409 answer
+const conflict409Expected = new Counter('c1_409_expected'); // 409 SOLD_OUT | LIMIT_EXCEEDED (measure only)
+const conflict409Unexpected = new Counter('c1_409_unexpected'); // 409 with any other code (an error for M4)
+const plannedArrivals = new Counter('p4_planned_arrivals'); // arrivals of the measure scenarios (lib/metrics.mjs)
 
 // ---- plan: one entry per k6 scenario of the measure ------------------------------------------
 
@@ -93,6 +105,7 @@ function k6Scenario(s) {
       startTime: `${s.startS}s`,
       preAllocatedVUs: s.arrivals,
       maxVUs: s.arrivals,
+      gracefulStop: GRACEFUL_STOP,
       tags: { scenario: 'measure' },
     };
   return {
@@ -104,6 +117,7 @@ function k6Scenario(s) {
     startTime: `${s.startS}s`,
     preAllocatedVUs: Math.min(s.arrivals, 100),
     maxVUs: s.arrivals,
+    gracefulStop: GRACEFUL_STOP,
     tags: { scenario: 'measure' },
   };
 }
@@ -119,6 +133,7 @@ if (WARMUP)
     startTime: '0s',
     preAllocatedVUs: 20,
     maxVUs: WARMUP_ARRIVALS,
+    gracefulStop: GRACEFUL_STOP,
     tags: { scenario: 'warm_up' },
   };
 for (const s of PLAN) scenarios[s.name] = k6Scenario(s);
@@ -130,7 +145,7 @@ scenarios.prime = {
   iterations: 1,
   startTime: '0s',
   maxDuration: `${PRIME_S}s`,
-  gracefulStop: '0s',
+  gracefulStop: '0s', // no request in prime; it must never run into the measure
   tags: { scenario: 'prime' },
 };
 
@@ -171,6 +186,7 @@ function loginAll(pop, n) {
 }
 
 export function setup() {
+  plannedArrivals.add(MEASURE_BUYERS);
   return {
     measure: loginAll('c1', MEASURE_BUYERS),
     warmup: loginAll('c1warm', WARMUP_ARRIVALS),
@@ -182,8 +198,17 @@ export function setup() {
 
 const quantity = () => 1 + Math.floor(Math.random() * 4); // 1-4 (maxPerPerson 4)
 
+function problemCode(res) {
+  try {
+    return String(res.json('code') || '');
+  } catch (e) {
+    return '';
+  }
+}
+
 function classify(res) {
-  if (res.status === 201 || res.status === 409) return;
+  if (res.status === 201) return;
+  if (res.status === 409) return EXPECTED_409.includes(problemCode(res)) ? conflict409Expected.add(1) : conflict409Unexpected.add(1);
   if (res.status === 0) return errTransport.add(1);
   const ct = String(res.headers['Content-Type'] || res.headers['content-type'] || '');
   const problem = /problem\+json/.test(ct);
@@ -207,24 +232,22 @@ export function measure(data) {
   const s = BY_NAME[exec.scenario.name];
   const i = exec.scenario.iterationInTest;
   const tags = measureTags({ pop: s.pop });
-  if (ENV.CALIBRATION) return calibrationProbe(tags);
   // k6 starts one extra iteration on the duration boundary (rate x duration + 1): not an arrival of the plan.
   if (i >= s.arrivals) return;
   const token = data.dryToken || data.measure[s.offset + i];
-  const res = createOrder(token, { eventId: ENV.EVENT_ID, sectorId: ENV.SECTOR_ID, quantity: quantity() }, uuid(), tags);
+  const res = createOrder(token, { eventId: ENV.EVENT_ID, sectorId: ENV.SECTOR_ID, quantity: quantity() }, uuid(), tags, REQ_PARAMS);
   classify(res);
 }
 
 export function warmUp(data) {
   const tags = warmupTags({ pop: 'warm' });
-  if (ENV.CALIBRATION) return calibrationProbe(tags);
   const i = exec.scenario.iterationInTest;
   if (i >= WARMUP_ARRIVALS) return;
   const token = data.dryToken || data.warmup[i];
   const eventId = ENV.WARMUP_EVENT_ID || (ENV.DRY ? ENV.EVENT_ID : '');
   const sectorId = ENV.WARMUP_SECTOR_ID || (ENV.DRY ? ENV.SECTOR_ID : '');
   if (!eventId || !sectorId) throw new Error('c1: WARMUP_EVENT_ID / WARMUP_SECTOR_ID missing (scenarios.json warmup: true)');
-  createOrder(token, { eventId, sectorId, quantity: quantity() }, uuid(), tags);
+  createOrder(token, { eventId, sectorId, quantity: quantity() }, uuid(), tags, REQ_PARAMS);
 }
 
 // Touches the setup data only (parsed once per VU by k6); no request.
