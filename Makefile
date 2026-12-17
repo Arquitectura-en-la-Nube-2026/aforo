@@ -40,9 +40,14 @@ tf_switch = $(or $(shell $(TF) output -raw switch_$(1) 2>/dev/null),$(2))
 CUR_ENV_ON = $(call tf_switch,env_on,false)
 CUR_REDIS  = $(call tf_switch,redis_enabled,false)
 CUR_FAULT  = $(call tf_switch,mock_fault_mode,none)
+# P4 tactic flags (infra/envs/dev/p4.tf): a JSON object, so it is passed as a variable referenced
+# directly and single-quoted, never as a $(call) argument (its commas would split the arguments).
+# Every apply keeps the current flags; only make p4-flag (quality/p4) overrides P4_FLAGS.
+CUR_P4_FLAGS = $(call tf_switch,p4_flags_json,{})
+P4_FLAGS ?= $(CUR_P4_FLAGS)
 
-# $(1) env_on · $(2) redis_enabled · $(3) mock_fault_mode
-tf_apply = $(TF) apply -input=false $(TF_APPLY_FLAGS) -var env_on=$(1) -var redis_enabled=$(2) -var mock_fault_mode=$(3)
+# $(1) env_on · $(2) redis_enabled · $(3) mock_fault_mode · P4_FLAGS
+tf_apply = $(TF) apply -input=false $(TF_APPLY_FLAGS) -var env_on=$(1) -var redis_enabled=$(2) -var mock_fault_mode=$(3) -var 'p4_flags_json=$(P4_FLAGS)'
 
 .PHONY: tf-init tf-state
 tf-init:
@@ -53,12 +58,12 @@ tf-state: tf-init
 	@$(TF) output -json >/dev/null
 
 .PHONY: status
-status: tf-state ## Show the runtime switches (env_on, redis_enabled, mock_fault_mode)
-	@echo "env_on=$(CUR_ENV_ON) redis_enabled=$(CUR_REDIS) mock_fault_mode=$(CUR_FAULT)"
+status: tf-state ## Show the runtime switches (env_on, redis_enabled, mock_fault_mode, p4_flags_json)
+	@echo "env_on=$(CUR_ENV_ON) redis_enabled=$(CUR_REDIS) mock_fault_mode=$(CUR_FAULT) p4_flags_json='$(CUR_P4_FLAGS)'"
 
 .PHONY: plan
 plan: tf-state ## terraform plan for dev with the current switches
-	$(TF) plan -input=false $(TF_PLAN_FLAGS) -var env_on=$(CUR_ENV_ON) -var redis_enabled=$(CUR_REDIS) -var mock_fault_mode=$(CUR_FAULT)
+	$(TF) plan -input=false $(TF_PLAN_FLAGS) -var env_on=$(CUR_ENV_ON) -var redis_enabled=$(CUR_REDIS) -var mock_fault_mode=$(CUR_FAULT) -var 'p4_flags_json=$(P4_FLAGS)'
 
 .PHONY: apply
 apply: tf-state ## Apply infra changes, keeping the current switches
@@ -111,6 +116,41 @@ deploy: ## Deploy one unit from main through CI (immutable artifact, blue/green)
 	RUN=$$(gh run list --workflow "$$WF" --event workflow_dispatch --limit 1 --json databaseId -q '.[0].databaseId') && \
 	echo "Deploying $(SERVICE) from main: $$(gh run view $$RUN --json url -q .url)" && \
 	gh run watch "$$RUN" --exit-status
+
+# deploy-all: every unit from main through its CI workflow, in dependency order (D-19 path per
+# unit). Before each dispatch the highest existing run id of that workflow is recorded; the run
+# watched is the lowest id above it (no local clock, not "the latest run"), so a concurrent run is
+# never watched by mistake (the polling bug of make deploy). Fails fast on the first failed
+# workflow and prints the total lead time.
+DEPLOY_SERIAL   := service-inventory service-catalog service-orders
+DEPLOY_PARALLEL := service-gateway service-queue web
+DEPLOY_FUNCS    := function-prewarmer function-dlq-monitor function-mock-payment-gateway
+
+.PHONY: deploy-all
+deploy-all: tf-state ## Deploy all 9 units from main in one command (DB services serially, then the rest). Needs make up
+	@[ "$(CUR_ENV_ON)" = true ] || { echo "deploy-all: dev is off (env_on=$(CUR_ENV_ON)); run make up first (migrations and smoke tests need Cloud SQL)"; exit 1; }
+	@set -euo pipefail; T0=$$(date +%s); \
+	dispatch() { \
+	  local wf=$$1 last id="" i; \
+	  last=$$(gh run list --workflow "$$wf.yml" --event workflow_dispatch --branch main --limit 20 \
+	    --json databaseId -q '[.[].databaseId] | max // 0'); \
+	  gh workflow run "$$wf.yml" --ref main >/dev/null; \
+	  for i in $$(seq 1 30); do \
+	    id=$$(gh run list --workflow "$$wf.yml" --event workflow_dispatch --branch main --limit 10 \
+	      --json databaseId -q "[.[].databaseId | select(. > $${last:-0})] | min // empty"); \
+	    [ -n "$$id" ] && break; sleep 2; \
+	  done; \
+	  [ -n "$$id" ] || { echo "deploy-all: no run of $$wf appeared after the dispatch" >&2; return 1; }; \
+	  echo "deploy-all: $$wf -> $$(gh run view "$$id" --json url -q .url)" >&2; echo "$$id"; \
+	}; \
+	watchrun() { gh run watch "$$1" --exit-status >/dev/null || { echo "deploy-all: FAILED $$2 (run $$1); stopping"; exit 1; }; echo "deploy-all: OK $$2"; }; \
+	for wf in $(DEPLOY_SERIAL); do id=$$(dispatch $$wf); watchrun "$$id" "$$wf"; done; \
+	for group in "$(DEPLOY_PARALLEL)" "$(DEPLOY_FUNCS)"; do \
+	  ids=(); wfs=(); \
+	  for wf in $$group; do ids+=("$$(dispatch $$wf)"); wfs+=("$$wf"); done; \
+	  for i in "$${!ids[@]}"; do watchrun "$${ids[$$i]}" "$${wfs[$$i]}"; done; \
+	done; \
+	T1=$$(date +%s); echo "deploy-all: 9 units deployed from main in $$(( (T1-T0)/60 )) min $$(( (T1-T0)%60 )) s (1 command)"
 
 .PHONY: fault
 fault: tf-state ## Fault injection on the mock payment gateway (Terraform switch, ~1 min): make fault MODE=<none|error|timeout>
