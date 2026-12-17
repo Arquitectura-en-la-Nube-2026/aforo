@@ -23,8 +23,8 @@ const PULSE_SPREAD_S = 3; // 0-3 s human reaction jitter, spread evenly over the
 const PULSES = 4;
 const K_LEVELS = [100, 250, 500, 750];
 // Ambiguity (guide: "1 exploratory run per level"; p4-run forwards no extra env): the K level comes from
-// K_LEVEL or from a PHASE ending in k<level> (e.g. PHASE=k250 -> run id c1-k-k250-r1); without either,
-// the whole ladder 100/250/500/750 runs back to back in one run (scenarios.json K durationS 120).
+// K_LEVEL or from a PHASE ending in k<level> (e.g. PHASE=k250 -> run id c1-k-k250-r1). Without an explicit
+// level, variant K refuses to run (Julián, Thu 17: never the full ladder; levels per DEVIATIONS.md §2).
 const K_FROM_PHASE = /(?:^|-)k(\d+)$/i.exec(ENV.PHASE || '');
 const K_LEVEL = Number(__ENV.K_LEVEL || (K_FROM_PHASE ? K_FROM_PHASE[1] : 0));
 const WARMUP = VARIANT !== 'F';
@@ -58,8 +58,9 @@ function plan() {
   if (VARIANT === 'N') return [{ name: 'nominal', pop: 'n', kind: 'rate', startS: t0, rate: NOMINAL_RATE, durationS: NOMINAL_S, arrivals: NOMINAL_RATE * NOMINAL_S }];
   if (VARIANT === 'P' || VARIANT === 'P100' || VARIANT === 'F') return pulses(t0, PULSE_SIZE, 'p');
   if (VARIANT === 'K') {
-    const levels = K_LEVEL ? [K_LEVEL] : K_LEVELS;
-    return levels.flatMap((level, i) => pulses(t0 + i * PULSES * PULSE_EVERY_S, level, `k${level}p`));
+    if (!K_LEVELS.includes(K_LEVEL))
+      throw new Error(`c1: variant K requires an explicit level (PHASE=k<level> or K_LEVEL, one of ${K_LEVELS.join('/')}); got '${__ENV.K_LEVEL || ENV.PHASE || ''}' - refusing to run the full ladder`);
+    return [K_LEVEL].flatMap((level, i) => pulses(t0 + i * PULSES * PULSE_EVERY_S, level, `k${level}p`));
   }
   if (VARIANT === 'R') {
     const p = pulses(t0, PULSE_SIZE, 'p');

@@ -44,6 +44,15 @@ if time allows inside the 11:15 slot, one step further toward the knee in the sa
 if 750 FAILs → none needed, the knee lies between 500 and 750). If C1-P is INCONCLUSIVE, no K level is run and the gap
 is recorded. Each K run is 1 exploratory run, reported as indicative.
 
+### C1-K level rule — update Thu 17 08:40 (Julián; supersedes the rule above where they differ)
+
+C1-K runs **exactly 2 levels**: **500** (= C1-P, already measured by C1-P r1..r3, not re-run under K) plus **one** K run
+at **250 if the C1-P median verdict is FAIL**, or **750 if it is PASS**. **No third level**: the optional second step
+(100 after a 250 FAIL; anything beyond the grid) is dropped. If C1-P is INCONCLUSIVE, no K level is run and the gap is
+recorded. `scripts/c1.js` variant K now refuses to run (non-zero exit, explicit message) without an explicit level
+(`PHASE=k<level>` or `K_LEVEL`); it never runs the full 100/250/500/750 ladder. The K run is 1 exploratory run,
+reported as indicative.
+
 ## 3. Revised timeline
 
 The Thursday timeline is replaced by `README.md` §2 "Update Thu 17 08:15 — revised timeline" (brief 67 §6). The
