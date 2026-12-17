@@ -1,0 +1,8 @@
+C1.M1 | n/a | variant F not in ["N","P","P100"]
+C1.M2 | n/a | variant F not in ["N","P","P100"]
+C1.M3 | n/a | variant F not in ["N","P","P100"]
+C1.M4 | n/a | variant F not in ["N","P","P100"]
+C1.M5 | n/a | variant F not in ["N","P","P100"]
+C1.M6 | n/a | variant F not in ["P","P100"]
+C1.R_recovery | n/a | variant F not in ["R"]
+c1-f-base-r2 | REPORT (warm open: cold start not verified, not a cold-start verdict) | 

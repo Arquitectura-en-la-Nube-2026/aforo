@@ -1,0 +1,52 @@
+{
+  "runId": "c1-f-base-r2",
+  "scenario": "c1",
+  "variant": "F",
+  "phase": "base",
+  "rep": 2,
+  "gitSha": "e336a7dc4a3303f9d9d2b3ca1a9345e759bf3536",
+  "thresholdsSha256": "aa30a5d90451c76c5ba14355655d1017c0eb11098fd6e31818b8a1b52e2ec07f",
+  "thresholdsCommit": "f0f861fa325ebf846d7e3a40545a0b76f5416265",
+  "thresholdsTag": "f0f861fa325ebf846d7e3a40545a0b76f5416265",
+  "operator": "Dave",
+  "job": "aforo-p4-runner",
+  "tasks": 1,
+  "correlationPrefix": "p4-c1-f-base-r2",
+  "correlationHex": "63fcaafc",
+  "eventId": "f6afe16c-ffe3-4ef3-9bae-b5090c8956ab",
+  "sectorId": "1aff47e8-7e96-40c5-a100-c51e64d744df",
+  "warmupEventId": "",
+  "warmupSectorId": "",
+  "capacity": 2000,
+  "envCheck": {
+    "ok": true,
+    "status": "OK"
+  },
+  "calibrationRunId": "c1-p-cal-r2",
+  "calibrationFailed": false,
+  "instancesAtT0": {
+    "orders": {
+      "max": 1,
+      "latest": 1
+    },
+    "inventory": {
+      "max": 2,
+      "latest": 2
+    }
+  },
+  "cooldownVerified": false,
+  "coldStart": "warm open (cool-down to 0 instances not attempted: housekeeping keeps one instance, lead decision Thu 17)",
+  "start": "2026-12-17T19:54:21.025Z",
+  "end": "2026-12-17T19:56:33.310Z",
+  "jobExit": 0,
+  "jobExecution": "aforo-p4-runner-js7z2",
+  "preflightWaitS": 0.005,
+  "logs": {
+    "count": 10000,
+    "complete": true,
+    "filter": "timestamp>=\"2026-12-17T19:53:31.619Z\" AND timestamp<=\"2026-12-17T19:58:33.310Z\" AND jsonPayload.correlationId=~\"^63fcaafc-\""
+  },
+  "logsIncomplete": false,
+  "generatorMemPeakBytes": 2900037632,
+  "generatorCpuPct": 41.846758349705304
+}
