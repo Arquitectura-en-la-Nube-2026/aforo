@@ -8,6 +8,7 @@ import http from 'k6/http';
 import crypto from 'k6/crypto';
 
 const E = __ENV;
+const LOGIN_TIMEOUT = '20s'; // explicit (> the 15 s gateway timeout): no login hangs for k6's default 60 s
 
 export const ENV = {
   BASE_URL: (E.BASE_URL || 'http://localhost:4010').replace(/\/+$/, ''),
@@ -26,6 +27,8 @@ export const ENV = {
   CALIBRATION: E.CALIBRATION === '1',
   DRY: E.DRY === '1',
   OUT_DIR: E.OUT_DIR || '/tmp',
+  // Set by lib/runner.mjs right before k6 is spawned (the instant the fault timer is anchored to); 0 when absent.
+  P4_SPAWN_MS: Number(E.P4_SPAWN_MS || 0),
 };
 
 // See lib/common.mjs: services accept only UUID v4 correlation ids, so the run and the population
@@ -99,7 +102,7 @@ export function login(email) {
   const res = http.post(
     `${ENV.BASE_URL}/api/v1/auth/login`,
     JSON.stringify({ email, displayName: email.split('@')[0].slice(0, 80) }),
-    { headers: headers(null), tags: { scenario: 'setup', name: 'login' } },
+    { headers: headers(null), tags: { scenario: 'setup', name: 'login' }, timeout: LOGIN_TIMEOUT },
   );
   if (res.status !== 200) throw new Error(`login failed for a buyer: HTTP ${res.status}`);
   return res.json('accessToken');

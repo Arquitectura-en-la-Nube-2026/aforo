@@ -254,8 +254,14 @@ async function main() {
   for (const k of ['QA_READER_PASSWORD', 'P4_INJECTOR_PASSWORD', 'OWNER_SECRET_DIR']) delete scriptEnv[k];
   if (TASK !== 0) delete scriptEnv.REDIS_URL;
 
-  // fault at atS, as a child process (task 0)
-  if (TASK === 0 && entry.fault?.id) {
+  const stopCpu = cpuSampler();
+  task.scriptStart = isoUtc();
+  // Brief 71 item 1: ONE clock for the fault timer and the script: P4_SPAWN_MS = the instant right before runScript.
+  const spawnMs = Date.now();
+  scriptEnv.P4_SPAWN_MS = String(spawnMs);
+  task.spawnMs = spawnMs;
+  // fault at atS, as a child process (task 0); never in a calibration run (no fault in the calibration shape)
+  if (TASK === 0 && entry.fault?.id && env.CALIBRATION !== '1') {
     const f = entry.fault;
     const args = [path.join(P4_DIR, 'lib/inject.mjs'), f.id];
     if (f.id === 'FLT-01') args.push('--sector', env.SECTOR_ID, '--seconds', String(f.seconds ?? 5));
@@ -269,9 +275,6 @@ async function main() {
         }),
     );
   }
-
-  const stopCpu = cpuSampler();
-  task.scriptStart = isoUtc();
   const result = await runScript(entry, scriptEnv);
   task.scriptEnd = isoUtc();
   task.exit = result;

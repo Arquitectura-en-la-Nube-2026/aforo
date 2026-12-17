@@ -41,12 +41,13 @@
       "tasks": 1,
       "oracleDelayS": 60,
       "psp": false,
-      "warmup": true
+      "warmup": true,
+      "calibrationRequired": true
     },
-    "A": { "fault": { "id": "FLT-01", "atS": 30, "seconds": 5 }, "durationS": 120 },
-    "B": { "fault": { "id": "FLT-02", "atS": 30 }, "durationS": 120 },
-    "C": { "fault": null, "durationS": 180, "_operatorFault": "FLT-03: make p4-flag SERVICE=orders NAME=P4_REV VALUE=<run-id> + p4-mark fault_start/fault_end" },
-    "D": { "fault": null, "durationS": 240, "psp": true, "_operatorFault": "FLT-04: make fault MODE=timeout then none + p4-mark fault_start/fault_end" }
+    "A": { "fault": { "id": "FLT-01", "atS": 150, "atSProvisional": true, "seconds": 5, "atSRule": "ceil(1.3 * loginsS of a c2 r0) + 45 (brief 71 item 1); provisional until the operator records the r0 value (DEVIATIONS section 10)" }, "durationS": 120, "calibratedBy": ["A", "B"] },
+    "B": { "fault": { "id": "FLT-02", "atS": 150, "atSProvisional": true, "atSRule": "ceil(1.3 * loginsS of a c2 r0) + 45 (brief 71 item 1); provisional until the operator records the r0 value (DEVIATIONS section 10)" }, "durationS": 120, "calibratedBy": ["B", "A"] },
+    "C": { "fault": null, "durationS": 180, "seed": { "capacity": 4000, "ttlSec": 480, "maxPerPerson": 4, "salesStartOffsetSec": -60 }, "calibratedBy": ["C", "D"], "_operatorFault": "FLT-03: make p4-flag SERVICE=orders NAME=P4_REV VALUE=<run-id> + p4-mark fault_start/fault_end (the verdict marks come from the platform: lib/p4-run.mjs)" },
+    "D": { "fault": null, "durationS": 240, "psp": true, "seed": { "capacity": 5300, "ttlSec": 480, "maxPerPerson": 4, "salesStartOffsetSec": -60 }, "calibratedBy": ["D"], "_operatorFault": "FLT-04: make fault MODE=timeout then none + p4-mark fault_start/fault_end (the verdict marks come from the platform: lib/p4-run.mjs)" }
   },
   "c3": {
     "*": {

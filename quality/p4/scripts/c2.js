@@ -16,14 +16,21 @@
 // handleSummary (the runner maps email -> buyerId).
 // maxVUs >= arrivals of every k6 scenario (a dropped iteration is an unserved arrival).
 // No thresholds here: expected values live only in thresholds.json (lib/verdict.mjs).
-// CALIBRATION=1: same shape against GET /health/live (validity.calibration).
+// CALIBRATION=1 (PHASE=cal, brief 71 item 5 / brief 69 item 5): the SAME requests as the variant (real POST /orders on
+// the run's own event, same shape and warm-up); no fault is injected; judged only by the calibration rule.
+// Brief 71: full 30 s warm-up for every variant; fault times and loginsS are measured from P4_SPAWN_MS (set by
+// lib/runner.mjs right before k6 is spawned); every request carries an explicit 20 s timeout and every scenario a
+// gracefulStop (> 15 s gateway timeout, > the request timeout: 25 s, same as C1, DEVIATIONS section 10).
 import http from 'k6/http';
 import exec from 'k6/execution';
 import { sleep } from 'k6';
-import { Counter } from 'k6/metrics';
-import { buyerEmail, calibrationProbe, createOrder, ENV, headers, login, measureTags, uuid, warmupTags } from '../lib/k6/aforo.js';
+import { Counter, Trend } from 'k6/metrics';
+import { buyerEmail, createOrder, ENV, headers, login, measureTags, uuid, warmupTags } from '../lib/k6/aforo.js';
 
-const T_INIT = Date.now(); // ~ process start (the runner starts the fault timer right before spawning k6)
+const T_INIT = Date.now(); // diagnostic only: ~ end of the k6 VU init (initDelayMs = T_INIT - P4_SPAWN_MS)
+// Clock of every fault-relative figure: the runner's spawn instant, the one the fault timer is anchored to.
+const SPAWN_MS = ENV.P4_SPAWN_MS > 0 ? ENV.P4_SPAWN_MS : ENV.DRY ? T_INIT : 0;
+if (!SPAWN_MS) throw new Error('c2: P4_SPAWN_MS missing (set by lib/runner.mjs before spawning k6; DRY=1 may omit it)');
 const VARIANT = String(ENV.VARIANT || 'A').toUpperCase();
 if (!['A', 'B', 'C', 'D'].includes(VARIANT)) throw new Error(`c2: unknown VARIANT ${VARIANT} (A, B, C, D)`);
 
@@ -41,16 +48,21 @@ const MAX_ATTEMPTS = 3;
 const PAY_EVERY = 4; // D: 1 of 4 created orders pays -> ~5 it/s of payment intents at 20 it/s
 const WARMUP_RATE = 5;
 const WARMUP_MAX_S = 30; // thresholds.json validity.warmUp: 5 it/s x 30 s
-// Ambiguity (guide: fault "at t = 30 s with purchase load running", after warm-up; runner: fault.atS counts
-// from the k6 spawn, before setup and warm-up): for the runner-injected faults (A, B) the warm-up is cut so
-// the measured load starts PRE_FAULT_S before atS (pre-fault p95 of C2.R2 needs one full 10 s window + margin);
-// C/D keep the full 30 s warm-up and the operator marks the fault >= 30 s after the "c2 measure start" log line.
-const PRE_FAULT_S = 15;
+// Brief 71 item 1: the 30 s warm-up is ALWAYS complete (never truncated). The runner-injected faults (A, B) fire at
+// scenarios.json fault.atS counted from the k6 spawn: atS = ceil(1.3 * loginsS of a c2 r0) + 45 (30 s warm-up + 15 s of
+// measured load before the fault, recorded in DEVIATIONS). C/D: the operator marks the fault >= 30 s after the
+// "c2 measure start" log line.
 
+const plannedArrivals = new Counter('p4_planned_arrivals'); // arrivals of the measure scenarios (lib/metrics.mjs)
+const REQUEST_TIMEOUT = '20s'; // explicit, > the 15 s gateway timeout (brief 71 item 5.3)
+const GRACEFUL_STOP = '25s'; // > REQUEST_TIMEOUT: an in-flight request ends (answer or timeout) before the stop
+const REQ_PARAMS = { timeout: REQUEST_TIMEOUT };
 const self409Active = new Counter('c2_self_409_active_reservation'); // pr retry -> 409 ACTIVE_RESERVATION_EXISTS
 const self409Idem = new Counter('c2_self_409_idempotency'); // pr retry -> 409 IDEMPOTENCY_CONFLICT
 const retry409Other = new Counter('c2_retry_409_other'); // pr retry -> 409 with another code (reported)
 const retries = new Counter('c2_retries');
+// Epoch ms of every 409 SOLD_OUT answer of the measure; the summary's min = sellOutAt (first one), brief 71 item 2.
+const soldOutAt = new Trend('c2_sold_out_at_ms');
 const gaveUp = new Counter('c2_gave_up'); // buyer left without an order after its last attempt (pr and pa)
 
 const isRetryable = (s) => s === 0 || s === 429 || s >= 500;
@@ -65,9 +77,9 @@ function popScenario(pop) {
     timeUnit: '1s',
     duration: `${MEASURE_S}s`,
     startTime: '0s',
-    preAllocatedVUs: 100,
+    preAllocatedVUs: 600, // B: hung connections keep a Pr iteration up to 3 x 20 s + 2 x 2 s; avoids VU init mid-fault
     maxVUs: POP_ARRIVALS,
-    gracefulStop: '190s', // in-flight retries finish: 3 attempts x k6's default 60 s request timeout + 2 x 2 s
+    gracefulStop: GRACEFUL_STOP,
     tags: { scenario: 'measure' },
   };
 }
@@ -95,7 +107,7 @@ function loginAll(pop, n) {
           method: 'POST',
           url: `${ENV.BASE_URL}/api/v1/auth/login`,
           body: JSON.stringify({ email, displayName: email.split('@')[0].slice(0, 80) }),
-          params: { headers: headers(null), tags: { scenario: 'setup', name: 'login' } },
+          params: { headers: headers(null), tags: { scenario: 'setup', name: 'login' }, timeout: REQUEST_TIMEOUT },
         };
       }),
     );
@@ -116,13 +128,11 @@ function warmUpRequest(token) {
   const eventId = ENV.WARMUP_EVENT_ID || (ENV.DRY ? ENV.EVENT_ID : '');
   const sectorId = ENV.WARMUP_SECTOR_ID || (ENV.DRY ? ENV.SECTOR_ID : '');
   if (!eventId || !sectorId) throw new Error('c2: WARMUP_EVENT_ID / WARMUP_SECTOR_ID missing (scenarios.json warmup: true)');
-  if (ENV.CALIBRATION)
-    return { method: 'GET', url: `${ENV.BASE_URL}/health/live`, params: { headers: headers(null, { __pop: 'warm' }), tags: Object.assign({ name: 'GET /health/live' }, warmupTags({ pop: 'warm' }), { idem: '', cid: h['X-Correlation-Id'] }) } };
   return {
     method: 'POST',
     url: `${ENV.BASE_URL}/api/v1/orders`,
     body: JSON.stringify({ eventId, sectorId, quantity }),
-    params: { headers: h, tags: Object.assign({ name: 'POST /api/v1/orders' }, warmupTags({ pop: 'warm' }), { idem, cid: h['X-Correlation-Id'] }) },
+    params: { headers: h, timeout: REQUEST_TIMEOUT, tags: Object.assign({ name: 'POST /api/v1/orders' }, warmupTags({ pop: 'warm' }), { idem, cid: h['X-Correlation-Id'] }) },
   };
 }
 
@@ -149,10 +159,9 @@ export function setup() {
     warm: loginAll('c2warm', WARMUP_RATE * WARMUP_MAX_S),
     dry: ENV.DRY ? login(buyerEmail(0, 'pr')) : null,
   };
-  const loginsS = (Date.now() - T_INIT) / 1000;
-  // A/B: warm-up ends PRE_FAULT_S before the runner's fault (clock = k6 spawn ~ T_INIT); C/D: full warm-up.
-  const untilMs = RUNNER_FAULT_AT_S === null ? Infinity : T_INIT + (RUNNER_FAULT_AT_S - PRE_FAULT_S) * 1000;
-  const warm = warmUp(tokens.warm, untilMs);
+  const loginsS = (Date.now() - SPAWN_MS) / 1000;
+  const warm = warmUp(tokens.warm, Infinity);
+  plannedArrivals.add(2 * POP_ARRIVALS);
   const plan = {
     variant: VARIANT,
     measureS: MEASURE_S,
@@ -162,7 +171,11 @@ export function setup() {
     loginsS,
     warmUpS: warm.seconds,
     warmUpRequests: warm.sent,
-    measureStartAfterSpawnS: (Date.now() - T_INIT) / 1000,
+    measureStartAfterSpawnS: (Date.now() - SPAWN_MS) / 1000,
+    spawnMs: SPAWN_MS,
+    initDelayMs: T_INIT - SPAWN_MS,
+    atSRule: 'ceil(1.3 * loginsS) + 45',
+    atSFromThisRun: Math.ceil(1.3 * loginsS) + 45,
     measureStart: new Date().toISOString(),
   };
   // Job log line for the operator (C/D: mark fault_start >= 30 s after this line).
@@ -198,19 +211,21 @@ function attempt(pop, send) {
 function buyer(pop, data) {
   const i = exec.scenario.iterationInTest;
   const tags = measureTags({ pop });
-  if (ENV.CALIBRATION) return calibrationProbe(tags);
   // k6 starts one extra iteration on the duration boundary (rate x duration + 1): not an arrival of the plan.
   if (i >= POP_ARRIVALS) return;
   const token = data.dry || data[pop][i];
   const body = { eventId: ENV.EVENT_ID, sectorId: ENV.SECTOR_ID, quantity };
   const key = uuid(); // one key per buyer, reused on every retry (same body)
   const res = attempt(pop, (a) => {
-    const r = createOrder(token, body, key, tags);
-    if (a > 1 && r.status === 409) {
+    const r = createOrder(token, body, key, tags, REQ_PARAMS);
+    if (r.status === 409) {
       const code = problemCode(r);
-      if (code === 'ACTIVE_RESERVATION_EXISTS') self409Active.add(1);
-      else if (code === 'IDEMPOTENCY_CONFLICT') self409Idem.add(1);
-      else retry409Other.add(1);
+      if (code === 'SOLD_OUT') soldOutAt.add(Date.now());
+      if (a > 1) {
+        if (code === 'ACTIVE_RESERVATION_EXISTS') self409Active.add(1);
+        else if (code === 'IDEMPOTENCY_CONFLICT') self409Idem.add(1);
+        else retry409Other.add(1);
+      }
     }
     return r;
   });
@@ -235,6 +250,7 @@ function pay(pop, token, created) {
     const h = headers(token, { 'Idempotency-Key': key, __pop: 'pi' });
     return http.post(`${ENV.BASE_URL}/api/v1/orders/${orderId}/payment-intents`, null, {
       headers: h,
+      timeout: REQUEST_TIMEOUT,
       tags: Object.assign({ name: 'POST /api/v1/orders/{id}/payment-intents' }, tags, { idem: key, cid: h['X-Correlation-Id'] }),
     });
   });
