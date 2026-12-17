@@ -3,16 +3,20 @@
 **Branch:** `quality/p4-daniel` (from `origin/quality/p4`) → PR to `quality/p4` (Julián reviews).
 **Conventions:** [`../README.md`](../README.md).
 
-## Update Thu 17 08:15
+## Assignment — Thu 17 Dec
 
-Appended by brief 67; the text below this section is the original plan and stays unchanged. Deviations:
-[`../DEVIATIONS.md`](../DEVIATIONS.md); revised timeline: [`../README.md`](../README.md) §2 "Update Thu 17 08:15".
+For Thu 17–Fri 18 this section is your assignment; where the plan below differs, this section applies.
+Scripts, runs, extractors and results files of the scenarios are produced on `quality/p4` by Claude Code for Julián.
 
-- **Scans workflow + `security/candidates.md` by 12:00** (unchanged).
-- If that is not feasible, **you must say so by 11:00**; only then, and only after Julián confirms, Claude Code
-  writes them (you would then review the workflow and pre-triage rules before Sergio's triage).
-- **Report sections 3–4 by 18:00** unchanged.
-- **Minimum-valid cut:** no change for your tasks.
+**Your contributions** (non-blocking; branch `quality/p4-daniel` from `origin/quality/p4` → PR to `quality/p4`), by
+**Thu 17 Dec 12:00** (first push by 11:00):
+- **`.github/workflows/p4-security-scans.yml`** (§2): no `id-token`, no WIF, no secrets, pinned versions.
+- **`quality/p4/security/candidates.md`** and its builder (§3): deduplicated candidates, no verdicts.
+- If nothing is pushed by 11:00, these are written from Julián's side.
+
+Julián reviews your contribution (PR to `quality/p4`).
+Timeline: [`../README.md`](../README.md) §2 "Thu 17 Dec — timeline and ownership"; review model:
+[`../DEVIATIONS.md`](../DEVIATIONS.md).
 
 ## 1. Scope and why
 C4 measure X4 (PD4 §3.3) needs SAST/SCA/DAST candidates triaged confirmed / false positive. You generate the

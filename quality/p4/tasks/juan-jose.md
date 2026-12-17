@@ -7,17 +7,20 @@ this branch and reverted the same evening; the apply is allowed only if `terrafo
 Measurement notes and results: `quality/p4-juan-jose` (from `quality/p4`) → PR to `quality/p4`.
 **Backup:** Cristian. **Checkpoint: Thu 12:00.** **Conventions:** [`../README.md`](../README.md).
 
-## Update Thu 17 08:15
+## Assignment — Thu 17 Dec
 
-Appended by brief 67; the text below this section is the original plan and stays unchanged. Deviations:
-[`../DEVIATIONS.md`](../DEVIATIONS.md); revised timeline: [`../README.md`](../README.md) §2 "Update Thu 17 08:15".
+For Thu 17–Fri 18 this section is your assignment; where the plan below differs, this section applies.
+Runs, extractors and results files of C6 are produced on `quality/p4` by Claude Code for Julián.
 
-- **C6 checkpoint 12:00 unchanged:** `functions/ticket-issuance-stub/` compiling with green unit tests + Terraform
-  diff on **`quality/p4-c6-trial` created from tag `v1.0.0-p4-base`**. Otherwise Cristian takes C6 (authorship
-  recorded in `DEVIATIONS.md`).
-- **C6 window moves to 20:15** (trial Terraform vs the `infra == origin/main` guard is Julián's call).
-- Claude Code does not write any C6 artifact; you keep the trial, the measurement notes and `results/results-C6.md`.
-- **Minimum-valid cut:** no change for C6.
+**Your contribution** (non-blocking): the **C6 integrability trial** — `functions/ticket-issuance-stub/` + unit tests
++ Terraform diff on **`quality/p4-c6-trial` from tag `v1.0.0-p4-base`** (§2–§3, §8), and your own time log
+`quality/p4/c6/time-log.md` on `quality/p4-juan-jose` (→ PR to `quality/p4`).
+- **Checkpoint Thu 17 Dec 12:00:** function compiles, unit tests green, Terraform diff pushed.
+- If the checkpoint is not reached, the trial is completed from Julián's side.
+
+Julián reviews your contribution (PR to `quality/p4`). Julián operates the 20:15 dev window.
+Timeline: [`../README.md`](../README.md) §2 "Thu 17 Dec — timeline and ownership"; review model:
+[`../DEVIATIONS.md`](../DEVIATIONS.md).
 
 ## 1. Scope and why
 `OrderPaid` is the declared extension point of the slice ("published but nobody consumes it"; ticket issuance and

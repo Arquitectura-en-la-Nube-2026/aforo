@@ -6,21 +6,20 @@ PR to `main`, flag `DEADLINE_PROPAGATION`, default `off`); T2 is a Terraform dif
 **Extra role:** backup operator and backup reviewer — you review Julián's base PRs (Wed 22:30–23:00) and you can run the
 RUNBOOK with Julián on a call if he is unavailable. **Conventions:** [`../README.md`](../README.md).
 
-## Update Thu 17 08:15
+## Assignment — Thu 17 Dec
 
-Appended by brief 67; the text below this section is the original plan and stays unchanged. Deviations:
-[`../DEVIATIONS.md`](../DEVIATIONS.md); revised timeline: [`../README.md`](../README.md) §2 "Update Thu 17 08:15".
+For Thu 17–Fri 18 this section is your assignment; where the plan below differs, this section applies.
+Scripts, runs, extractors and results files of C1 and C2 are produced on `quality/p4` by Claude Code for Julián.
 
-- **Claude Code now writes** (on `quality/p4`, for Julián): `scripts/c1.js`, `scripts/c1.metrics.mjs`, `scripts/c2.js`,
-  `scripts/c2.metrics.mjs`, from §2, §3, §5–§6 of this guide.
-- **You still own:** review of the **c1 oracle by 09:30** and of the **c2 oracle by 12:30** (success conditions and
-  extractor measure logic; record it as a PR/commit comment or a line in `DEVIATIONS.md` §7); `diagnosis/c1-queries.md`,
-  the diagnosis, `results/results-C1.md` and `results/results-C2.md` (**Fri 15:00**).
-- **Online:** from **10:00** for C1 (C1-F 10:00, C1-N 10:15, C1-P/P100 11:15) and for **C2-A/B at 13:00**.
-- **Approvals:** you approve the C5 change PR (`julian/c5-service-version`) and the tactics PRs to `main`.
-- **Tactics T1/T2:** implementation owner pending Julián's decision (you or Claude Code); merge cut-off **Thu 23:00**.
-- **Minimum-valid cut for you:** C1-K 2 levels (exploratory, 1 run each; level rule in `DEVIATIONS.md` §2), C1-R ×1,
-  C2-D ×1 (indicative, no aggregate); C1-N, C1-P, C1-P100, C2-A, C2-B, C2-C keep r0 + 3 counted reps.
+**Your contributions** (non-blocking; branch `quality/p4-juan-esteban` from `origin/quality/p4` → PR to `quality/p4`):
+- **Analysis draft of the C1/C2 results + tactic diagnosis notes**, written from the evidence folders
+  (`quality/p4/evidence/`) as data appears: `quality/p4/results/drafts/C1-C2-huertas.md`, by **Fri 18 Dec 12:00**.
+- **Optional:** review of the T1/T2 PRs to `main` (and #76, C5 `serviceVersion`) as PR comments, before merge.
+  PR approvals need a human reviewer.
+
+Julián reviews your contribution (PR to `quality/p4`).
+Timeline: [`../README.md`](../README.md) §2 "Thu 17 Dec — timeline and ownership"; review model:
+[`../DEVIATIONS.md`](../DEVIATIONS.md).
 
 ## 1. Scope and why
 C1 and C2 cover the two most critical risks (R1 inventory integrity at the opening, P×I 25; R2/R5/R9 faults during the

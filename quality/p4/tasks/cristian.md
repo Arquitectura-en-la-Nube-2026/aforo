@@ -4,20 +4,21 @@
 T4 (only if C3 has a measured FAIL): `cristian/gateway-resources` Terraform diff, Julián applies.
 **Backup:** you take over C6 if Juan José misses the **Thu 12:00** checkpoint. **Conventions:** [`../README.md`](../README.md).
 
-## Update Thu 17 08:15
+## Assignment — Thu 17 Dec
 
-Appended by brief 67; the text below this section is the original plan and stays unchanged. Deviations:
-[`../DEVIATIONS.md`](../DEVIATIONS.md); revised timeline: [`../README.md`](../README.md) §2 "Update Thu 17 08:15".
+For Thu 17–Fri 18 this section is your assignment; where the plan below differs, this section applies.
+Scripts, runs, extractors and results files of C3 and C5 are produced on `quality/p4` by Claude Code for Julián.
 
-- **Claude Code now writes** (on `quality/p4`, for Julián): `scripts/c3-sse.mjs`, `scripts/c3.metrics.mjs`,
-  `scripts/c3-gate.mjs` (+ the gate entry `c3` in `scenarios.json`), `scripts/c5.js`, `scripts/c5.metrics.mjs`.
-- **You still own:** **`c3/prediction.md` (Little's law) by 15:00** (before the gate; it must precede the first C3
-  run); review of the **c5 oracle before C5** and of the **c3 oracle before the gate** (PR/commit comment or a line in
-  `DEVIATIONS.md` §7); `c3/cooldown.md` if not yet written; the analysis, `results/results-C3.md`, `results/results-C5.md`.
-- **Online:** **14:15–17:30**. **Backup for C6** if Medina misses the 12:00 checkpoint (authorship recorded in
-  `DEVIATIONS.md`); the C6 window moves to 20:15.
-- **Revised slots:** C5 + C2-C 14:15, C3 gate 15:30, C3 base r0 + ×3 16:00 (cool-down verified each).
-- **Minimum-valid cut for you:** C3 FLASH not scheduled Thursday; C5 and C3 base keep ≥ 3 counted reps.
+**Your contributions** (non-blocking; branch `quality/p4-cristian` from `origin/quality/p4` → PR to `quality/p4`):
+- **`c3/prediction.md`** — Little's law prediction (L = λW) of concurrent streams, base and flash (§2):
+  `quality/p4/c3/prediction.md`, by **Thu 17 Dec 15:00**; it precedes the first C3 run (16:00). If it is not in by
+  15:00, the prediction is written from Julián's side before that run.
+- **Analysis draft for C3 and C5**, from the evidence folders: `quality/p4/results/drafts/C3-C5-cristian.md`, by
+  **Fri 18 Dec 12:00**.
+
+Julián reviews your contribution (PR to `quality/p4`).
+Timeline: [`../README.md`](../README.md) §2 "Thu 17 Dec — timeline and ownership"; review model:
+[`../DEVIATIONS.md`](../DEVIATIONS.md).
 
 ## 1. Scope and why
 C3 tests the centrepiece of the architecture (R3, P×I 20): D1 only verified pure formulas. C5 is a mandatory

@@ -10,18 +10,19 @@ the deployment pipeline and the code. Thresholds are frozen in [`thresholds.json
 Member guides: [`tasks/`](tasks/) (`david.md` = Julián, as in D3). Environment operations: `RUNBOOK.md`
 (written with the shared base). Branches: `quality/p4-<name>` from `quality/p4`, PR to `quality/p4`;
 tactics (product code) on `<name>/<topic>` from `main`, PR to `main`, behind a flag whose default is
-today's behaviour. **Julián reviews every PR and every change to the report**; Huertas reviews Julián's PRs.
+today's behaviour. **Julián reviews every PR and every change to the report**; PRs to `main`
+need one human reviewer.
 
 ## 1. Scenarios
 
 | ID | Attribute | Type | Approach | Main measure (threshold, source) | Owner | Tactic if it fails |
 |---|---|---|---|---|---|---|
-| C1 | Performance / scalability of the reservation at the opening | run | load-driven + limit-seeking + variation | inventory p95 (201) ≤ 300 ms [REPO E-02]; oversell 0; pool errors 0 | Huertas | T2 increase resources (by diagnosis); sharded counter → recommendation |
-| C2 | Reliability: real faults under load | run | fault injection (FLT-01..04) | orphans 0 at +60 s; recovery ≤ 60 s; max/request ≤ 5.0 s [ASSUMPTION]; consistency 0 | Huertas | T1 deadline propagation + fail fast |
-| C3 | Scalability / elasticity of the waiting room | run | load-driven + limit-seeking | degradation shape (not admitted 0 %); 5xx 0; join p95 ≤ 2 s [E-01] | Cristian | T4 increase resources (config) |
-| C4 | Security: controls whose real behaviour is unknown | run | weakness exploitation + SAST/SCA/DAST | exploits/attempts 0/20 per abuse case [L4, E-08] | Sergio (scans: Daniel) | pre-decided per abuse case (below) |
-| C5 | Deployability under load | design | change-based trial + load probe | failed requests in rollout/rollback 0 [D-19] | Julián executes; Cristian script + analysis | warm-before-shift + gradual shift |
-| C6 | Integrability of a new `OrderPaid` consumer | design | change-based trial | lines changed outside the new element to meet all consumer obligations 0 | Juan José (backup Cristian) | use an intermediary (`@aforo/common/envelope`) |
+| C1 | Performance / scalability of the reservation at the opening | run | load-driven + limit-seeking + variation | inventory p95 (201) ≤ 300 ms [REPO E-02]; oversell 0; pool errors 0 | Julián (Claude Code); input: Huertas | T2 increase resources (by diagnosis); sharded counter → recommendation |
+| C2 | Reliability: real faults under load | run | fault injection (FLT-01..04) | orphans 0 at +60 s; recovery ≤ 60 s; max/request ≤ 5.0 s [ASSUMPTION]; consistency 0 | Julián (Claude Code); input: Huertas | T1 deadline propagation + fail fast |
+| C3 | Scalability / elasticity of the waiting room | run | load-driven + limit-seeking | degradation shape (not admitted 0 %); 5xx 0; join p95 ≤ 2 s [E-01] | Julián (Claude Code); input: Cristian | T4 increase resources (config) |
+| C4 | Security: controls whose real behaviour is unknown | run | weakness exploitation + SAST/SCA/DAST | exploits/attempts 0/20 per abuse case [L4, E-08] | Julián (Claude Code); input: Sergio (scans: Daniel) | pre-decided per abuse case (below) |
+| C5 | Deployability under load | design | change-based trial + load probe | failed requests in rollout/rollback 0 [D-19] | Julián executes (Claude Code); input: Cristian | warm-before-shift + gradual shift |
+| C6 | Integrability of a new `OrderPaid` consumer | design | change-based trial | lines changed outside the new element to meet all consumer obligations 0 | Juan José (trial); Julián (Claude Code) completes if needed | use an intermediary (`@aforo/common/envelope`) |
 
 Pre-decided C4 tactics: AC5a → fix `trust-proxy` hops; AC5b → sliding window / token bucket (+ C3 base ×1);
 AC5c → fail-closed on queue routes (+ C3 base ×1); AC6 → timestamp + nonce = contract change →
@@ -49,31 +50,46 @@ recommendation; signed queue pass → recommendation.
 
 The Saturday 9:00 presentation is not part of the deliverable; it is prepared after submission.
 
-### Update Thu 17 08:15 — revised timeline
+### Thu 17 Dec — timeline and ownership
 
-Appended by brief 67 (Thu Dec 17 08:15); supersedes the Thursday rows of the table above, which stays unchanged.
-Member scripts are written by Claude Code for Julián; owners review the oracle before the first measured run of
-their scenario (see [`DEVIATIONS.md`](DEVIATIONS.md)). Plan B is not triggered: base OK; no measured run yet because
-member scripts were missing.
+Supersedes the Thursday rows of the table above, which stays unchanged. Each scenario's oracle gets an independent
+challenger review by the lead's side before its first measured run; member contributions are non-blocking input,
+never a gate (review model: [`DEVIATIONS.md`](DEVIATIONS.md) §1, §7). C5 reps 2–3 rerun `make deploy SERVICE=orders` on
+the same `main` commit; merges to `main` are frozen from the first C5 rep until rep 3's rollback
+([`DEVIATIONS.md`](DEVIATIONS.md) §9).
 
 | # | Time | Step | Notes |
 |---|---|---|---|
-| 6.1 | 09:15 | c1 scripts committed and pushed → B6 auth → `make p4-up TF_APPLY_FLAGS=-auto-approve` (after a read-only plan with 0 destroy) → `make p4-image` if HEAD needs it → `p4-check` | guards as in brief 66 |
-| 6.2 | 09:45 | C1 calibration (`PHASE=cal`) | generator CPU ≤ 70 % |
-| 6.3 | 10:00 | C1-F (1 run, reported apart) | orders/inventory verified at 0 |
-| 6.4 | 10:15 | C1-N r0 + r1..r3 → C1.M6 value to status | client/server divergence check |
-| 6.5 | 11:15 | C1-P, C1-P100 (r0 + 3 reps each), C1-K 2 levels, C1-R ×1 | |
-| 6.6 | 13:00 | C2-A, C2-B (r0 + 3 reps each) | FLT-01/02 from the job |
-| 6.7 | 14:15 | C5 ×3 (only if the C5 change is on `main`) **then** C2-C ×3 | never overlapping; `p4-mark shift_start/revision_100`; FLT-03 via `p4-flag`; if C5 change not on main → C2-C only, C5 gap recorded |
-| 6.8 | 15:30 | C3 gate (`c3-gate.mjs`) → recommendation to Julián (C3 / C3', limiter (a)/(b)) | decision HUMAN-ONLY; default (b) per guide |
-| 6.9 | 16:00 | C3 base r0 + ×3 (cool-down verified each) | FLASH not scheduled |
-| 6.10 | 18:30 | C4 | durations in `scenarios.json` (AC5a/b/c 25–45 min) do not all fit: order proposed to Julián by 18:00, cuts recorded |
-| 6.11 | 19:45 | C2-D ×1 (FLT-04 `make fault MODE=timeout` → `none`, then `p4-check`) | |
-| 6.12 | 20:15 | C6 trial window (Medina/Cristian) | trial Terraform vs `infra == origin/main` guard = Julián's call |
-| 6.13 | 20:45 | `deploy-all` rehearsal | needs #75 merged; else rehearse the version on main and record |
-| 6.14 | 21:15 | **`make p4-down CONFIRM=yes` — mandatory**; verify Cloud SQL `activationPolicy=NEVER` and no Memorystore instance | verification fails → HUMAN-ONLY at once |
-| 6.15 | after 6.14 | `make p4-commit-evidence`; INDEX rows; status | |
-| 6.16 | until 23:00 | Tactics coded in parallel as soon as a diagnosis is available (owner per Julián's decision); PRs to `main` with flag default off and unit tests; **merge cut-off 23:00, merges by humans only** | only scenarios with a measured FAIL |
+| 6.1 | 08:45 | `p4-up` → `p4-image` → `p4-check`; post `68/REVIEW-REQUEST C1` | — |
+| 68.a | ≤ 09:40 | docs pushed between steps | no run in flight |
+| 6.2 | 09:45 | C1 calibration | |
+| 6.3 | 10:00 | C1-F (first measured C1 run: `pre-review` if no C1 review result yet) → extractor completeness check | |
+| 6.4 | 10:15 | **C1-N r0 + r1..r3 on schedule** → C1.M6 value | no wait for any member |
+| 68.b | 11:00 | Soracipa check: nothing on `quality/p4-daniel` → Claude Code writes scans + candidates (subagent, off the critical path) | |
+| 6.5 | 11:15 | C1-P, C1-P100 (r0 + 3), C1-K 2 explicit levels, C1-R ×1 | |
+| 68.c | 12:00 | Medina checkpoint on `quality/p4-c6-trial` → use / complete / perform; C2 scripts pushed + REVIEW-REQUEST C2; Soracipa deadline | |
+| 68.d | ≤ 12:30 | `diagnosis/c1-queries.md` + C1 diagnosis (Claude Code) → T2 diff / T1 work starts | |
+| 6.6 | 13:00 | C2-A, C2-B (r0 + 3) | |
+| 68.e | ≤ 13:45 | c5 scripts + REVIEW-REQUEST C5; `Waiting for Julián`: #76 approval (human) + merge ≤ 14:00, `<prev>` recorded, main merge freeze | |
+| 6.7 | 14:15 | C5 ×3 per `DEVIATIONS.md` §9 (only if #76 on `main`; else C2-C only and C5 gap) **then** C2-C ×3 | freeze until C5 rep 3 rollback |
+| 68.f | 15:00 / 15:45 | Cristian `c3/prediction.md` due 15:00; else Claude Code commits it by 15:45 | must precede 16:00 |
+| 6.8 | 15:30 | C3 gate → recommendation (decision HUMAN-ONLY, default (b)) | REVIEW-REQUEST C3 ≤ 15:00 |
+| 6.9 | 16:00 | C3 base r0 + ×3 | |
+| 6.10 | 18:30 | C4 (REVIEW-REQUEST C4 ≤ 17:00; order proposal by 18:00: keep AC6, cut AC5 variants first) | no wait for Sergio |
+| 6.11 | 19:45 | C2-D ×1 | |
+| 6.12 | 20:15 | C6 window with the trial branch from 68.c (trial Terraform vs guard = Julián's call) | |
+| 6.13–6.15 | 20:45 → | `deploy-all` rehearsal, **`p4-down` mandatory 21:15 + verify**, evidence commit | |
+| 6.16 | ≤ 23:00 | T1/T2 PRs by Claude Code; human approval + Julián merge ≤ 23:00 | |
+| Fri | 10:00 / 12:00 | Sergio drafts / Huertas + Cristian drafts → read as input | never waited for |
+| Fri | 15:00 | all `results/results-C<n>.md` by Claude Code (for Julián) | |
+
+| Scenario | Scripts + runs + results (Claude Code for Julián) | Non-blocking contribution (member, deadline) |
+|---|---|---|
+| C1, C2 | `scripts/c1*`, `scripts/c2*`, runs, `diagnosis/c1-queries.md`, C1/C2 diagnosis, T1/T2 PRs to `main`, `results/results-C1.md`, `results/results-C2.md` | Huertas: `results/drafts/C1-C2-huertas.md` (Fri 12:00); optional review of the T1/T2 PRs (before merge) |
+| C3 | `scripts/c3-sse.mjs`, `c3.metrics.mjs`, `c3-gate.mjs` + gate entry, `c3/cooldown.md`, gate recommendation, runs, `results/results-C3.md` | Cristian: `c3/prediction.md` (Thu 15:00); `results/drafts/C3-C5-cristian.md` (Fri 12:00) |
+| C4 | `security/ac3–ac6.mjs`, `scripts/c4.metrics.mjs`, runs, `security/triage.md`, `security/finding-ci-wif.md`, `results/results-C4.md` | Sergio: `security/drafts/manual-repro-sergio.md`, `security/drafts/triage-sergio.md` (Fri 10:00); Daniel: `p4-security-scans.yml` + `security/candidates.md` (Thu 12:00) |
+| C5 | `scripts/c5.js`, `c5.metrics.mjs`, execution (reps per `DEVIATIONS.md` §9), `results/results-C5.md` | Cristian: `results/drafts/C3-C5-cristian.md` (Fri 12:00) |
+| C6 | completes the trial if needed, `c6/*`, 20:15 window, `results/results-C6.md` | Juan José: trial on `quality/p4-c6-trial` + `c6/time-log.md` (checkpoint Thu 12:00) |
 
 **Minimum-valid cut (adopted Thu 08:15):**
 - **C1-K: 2 levels** (exploratory, 1 run each; no 3-rep confirmation at the knee). 500 (= P) is measured by C1-P; the

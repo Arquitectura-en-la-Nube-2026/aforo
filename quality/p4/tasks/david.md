@@ -4,16 +4,23 @@
 (`julian/p4-runner`, `julian/deploy-all`) reviewed by **Huertas**. **Conventions:** [`../README.md`](../README.md).
 Base build brief for Claude Code: `.handoff/65-brief-p4-base.md` (local, git-excluded).
 
-## Update Thu 17 08:15
+## Assignment — Thu 17 Dec
 
-Appended by brief 67; the text below this section is the original plan and stays unchanged. Revised timeline:
-[`../README.md`](../README.md) §2 "Update Thu 17 08:15" (supersedes §4 for Thursday); deviations and minimum-valid
-cut: [`../DEVIATIONS.md`](../DEVIATIONS.md). Claude Code writes the missing member scripts (c1, c2, c5, c3 + gate,
-ac3–ac6 + c4 extractor) and operates under brief 67; plan B is not triggered.
-HUMAN-ONLY decisions pending: authentication; PR approval/merge to `main` (incl. the C5 `serviceVersion` change, #75);
-quota; money (stop > ~US$8, cap ~US$10); force-push / tags / branch deletion; cloud deletions outside
-`p4-down`/`down`; messages to members; Classroom submission; C3/C3' + limiter gate; AC4(b) account; C6 trial
-Terraform vs guard; Cloud Build fallback; merge cut-off exceptions; T1/T2 owner; 2.6 go-ahead; C1.M6 commit.
+For Thu 17–Fri 18 this section is the assignment; where the plan below differs, this section applies. Claude Code (for
+Julián) produces every critical-path artifact: scripts, extractors, runs, diagnosis, T1/T2 PRs, `c3/cooldown.md`, the C3
+gate recommendation, `security/triage.md`, `security/finding-ci-wif.md`, `c6/*` if needed, every `results/results-C<n>.md`.
+- **Review model:** independent challenger review of each scenario's oracle by the lead's side before its first
+  measured run; if the result is not in at the slot time, runs are labelled `pre-review` (`../DEVIATIONS.md` §1, §7).
+  Member contributions are non-blocking input, never a gate.
+- **C5 reps 2–3:** rerun `make deploy SERVICE=orders` on the same `main` commit (new revision, same digest, same
+  single 0 → 100 % shift); record `<prev>` before rep 1; **freeze merges to `main` from rep 1 until rep 3's rollback**;
+  fallback and INCONCLUSIVE rule in `../DEVIATIONS.md` §9.
+- **HUMAN-ONLY:** authentication; PR approval (one human reviewer: Huertas if available, otherwise a teammate you
+  arrange) and merge to `main` (#76 ≤ 14:00, #75, T1/T2 ≤ 23:00); quota; money (stop > ~US$8, cap ~US$10); force-push /
+  tags / branch deletion; cloud deletions outside `p4-down`/`down`; messages to members; merging member PRs into
+  `quality/p4`; Classroom submission; C3/C3' + limiter gate; AC4(b) account; C6 trial Terraform vs guard; Cloud Build
+  fallback; merge cut-off exceptions; report §3–4 owner.
+- **Timeline:** [`../README.md`](../README.md) §2 "Thu 17 Dec — timeline and ownership".
 
 ## 1. Role
 Only operator against GCP (`make p4-*`, `make fault`, `make deploy`, tactic flags, C3 rate-limit equivalence and
