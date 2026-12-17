@@ -96,6 +96,11 @@ async function main() {
   const evDir = path.join(EVIDENCE, id);
   if (existsSync(evDir)) throw new Error(`evidence folder ${path.relative(REPO_DIR, evDir)} already exists (one run id = one run)`);
   const env = readJson(path.join(RUN_DIR, 'env.json'));
+  // Guard before any side effect: the Terraform placeholder is Google's sample job, which exits 0
+  // and would look like a run with no evidence.
+  const jobState = env.runnerJobs?.[job];
+  if (!jobState?.found) throw new Error(`job ${job} not found (p4-check); apply the P4 Terraform on main first`);
+  if (jobState.image === 'placeholder') throw new Error(`job ${job} still has the placeholder image; run make p4-image first`);
   const baseUrl = tryGcloudJson(['run', 'services', 'describe', 'aforo-gateway'])?.status?.url;
   if (!baseUrl) throw new Error('cannot resolve the gateway URL');
   const prefix = correlationPrefix(id);
