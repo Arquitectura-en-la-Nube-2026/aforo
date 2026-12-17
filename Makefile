@@ -117,19 +117,29 @@ deploy: ## Deploy one unit from main through CI (immutable artifact, blue/green)
 	echo "Deploying $(SERVICE) from main: $$(gh run view $$RUN --json url -q .url)" && \
 	gh run watch "$$RUN" --exit-status
 
-# deploy-all: every unit from main through its CI workflow, in dependency order (D-19 path per
-# unit). Before each dispatch the highest existing run id of that workflow is recorded; the run
-# watched is the lowest id above it (no local clock, not "the latest run"), so a concurrent run is
-# never watched by mistake (the polling bug of make deploy). Fails fast on the first failed
-# workflow and prints the total lead time.
-DEPLOY_SERIAL   := service-inventory service-catalog service-orders
-DEPLOY_PARALLEL := service-gateway service-queue web
-DEPLOY_FUNCS    := function-prewarmer function-dlq-monitor function-mock-payment-gateway
+# deploy-all: every unit from main through its CI workflow (D-19 path per unit), fully serial in
+# dependency order: inventory, orders -> catalog, queue -> gateway, web -> the three functions.
+# Before each dispatch the highest existing run id of that workflow is recorded; the run watched is
+# the lowest id above it (no local clock, not "the latest run"), so a concurrent run is never
+# watched by mistake. Also before each dispatch, the revision serving 100 % of the unit's Cloud Run
+# service is recorded. Fails fast on the first failed workflow: every unit of this invocation whose
+# traffic moved (the ones already shifted and the failing one) is sent back to its recorded
+# revision with update-traffic (the RUNBOOK C5 rollback), a summary is printed and the target exits
+# non-zero. Functions are gen2 Cloud Run functions, i.e. Cloud Run services named aforo-<name>, so
+# they roll back the same way. Prints the total lead time on success.
+DEPLOY_ORDER := service-inventory service-orders service-catalog service-queue service-gateway web \
+                function-prewarmer function-dlq-monitor function-mock-payment-gateway
 
 .PHONY: deploy-all
-deploy-all: tf-state ## Deploy all 9 units from main in one command (DB services serially, then the rest). Needs make up
+deploy-all: tf-state ## Deploy all 9 units from main, serially in dependency order; rolls traffic back on failure. Needs make up
 	@[ "$(CUR_ENV_ON)" = true ] || { echo "deploy-all: dev is off (env_on=$(CUR_ENV_ON)); run make up first (migrations and smoke tests need Cloud SQL)"; exit 1; }
-	@set -euo pipefail; T0=$$(date +%s); \
+	@set -euo pipefail; T0=$$(date +%s); DONE=""; \
+	command -v jq >/dev/null || { echo "deploy-all: jq is required"; exit 1; }; \
+	svcof() { local n=$${1#service-}; echo "aforo-$${n#function-}"; }; \
+	serving() { \
+	  gcloud run services describe "$$1" --region "$(REGION)" --project "$(PROJECT)" --format=json \
+	    | jq -r '[.status.traffic[]? | select(.percent == 100) | .revisionName] | first // empty'; \
+	}; \
 	dispatch() { \
 	  local wf=$$1 last id="" i; \
 	  last=$$(gh run list --workflow "$$wf.yml" --event workflow_dispatch --branch main --limit 20 \
@@ -143,12 +153,27 @@ deploy-all: tf-state ## Deploy all 9 units from main in one command (DB services
 	  [ -n "$$id" ] || { echo "deploy-all: no run of $$wf appeared after the dispatch" >&2; return 1; }; \
 	  echo "deploy-all: $$wf -> $$(gh run view "$$id" --json url -q .url)" >&2; echo "$$id"; \
 	}; \
-	watchrun() { gh run watch "$$1" --exit-status >/dev/null || { echo "deploy-all: FAILED $$2 (run $$1); stopping"; exit 1; }; echo "deploy-all: OK $$2"; }; \
-	for wf in $(DEPLOY_SERIAL); do id=$$(dispatch $$wf); watchrun "$$id" "$$wf"; done; \
-	for group in "$(DEPLOY_PARALLEL)" "$(DEPLOY_FUNCS)"; do \
-	  ids=(); wfs=(); \
-	  for wf in $$group; do ids+=("$$(dispatch $$wf)"); wfs+=("$$wf"); done; \
-	  for i in "$${!ids[@]}"; do watchrun "$${ids[$$i]}" "$${wfs[$$i]}"; done; \
+	rollback() { \
+	  local entry svc prev cur summary=""; \
+	  echo "deploy-all: FAILED $$1; rolling back the traffic of the units of this invocation"; \
+	  for entry in $$DONE; do \
+	    svc=$${entry%%=*}; prev=$${entry#*=}; \
+	    cur=$$(serving "$$svc" || echo "?"); \
+	    if [ -z "$$prev" ]; then summary="$$summary  $$svc: NOT rolled back (no revision served 100 % before; now $${cur:-none})\n"; \
+	    elif [ "$$cur" = "$$prev" ]; then summary="$$summary  $$svc: unchanged ($$prev)\n"; \
+	    elif gcloud run services update-traffic "$$svc" --region "$(REGION)" --project "$(PROJECT)" \
+	        --to-revisions "$$prev=100" --quiet >/dev/null; then summary="$$summary  $$svc: rolled back $${cur:-none} -> $$prev\n"; \
+	    else summary="$$summary  $$svc: ROLLBACK FAILED, still $${cur:-none}; run: gcloud run services update-traffic $$svc --region $(REGION) --to-revisions $$prev=100\n"; fi; \
+	  done; \
+	  printf "deploy-all: rollback summary\n%b" "$$summary"; \
+	}; \
+	for wf in $(DEPLOY_ORDER); do \
+	  svc=$$(svcof "$$wf"); id=""; \
+	  prev=$$(serving "$$svc") || { echo "deploy-all: cannot read the traffic of $$svc; $$wf not dispatched"; [ -z "$$DONE" ] || rollback "$$wf (pre-check)"; exit 1; }; \
+	  DONE="$$DONE $$svc=$$prev"; \
+	  if id=$$(dispatch "$$wf") && gh run watch "$$id" --exit-status >/dev/null; then \
+	    echo "deploy-all: OK $$wf ($$svc, previous revision $${prev:-none})"; \
+	  else rollback "$$wf$${id:+ (run $$id)}"; exit 1; fi; \
 	done; \
 	T1=$$(date +%s); echo "deploy-all: 9 units deployed from main in $$(( (T1-T0)/60 )) min $$(( (T1-T0)%60 )) s (1 command)"
 
