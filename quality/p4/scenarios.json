@@ -1,0 +1,109 @@
+{
+  "_comment": "P4 scenario registry (README §5). Key = SCENARIO (lowercase), then VARIANT (case-insensitive; '*' = defaults for every variant). Fields: script and metrics (paths relative to quality/p4), seed { capacity, ttlSec, maxPerPerson, salesStartOffsetSec } (negative offset = sale already open), fault { id, atS } | null (FLT-01/02/05 only; FLT-03/04/06 are operator actions with make p4-mark), tasks, durationS (expected script duration, informative), oracleDelayS (wait after the script before orphans/consistency), psp (task 0 also reads the mock PSP journal), warmup (seed a warm-up event). Owners edit THEIR entries; values below are the base defaults taken from the guides. No thresholds here.",
+  "smoke": {
+    "*": {
+      "script": "scripts/smoke.js",
+      "metrics": "scripts/smoke.metrics.mjs",
+      "seed": { "capacity": 10, "ttlSec": 480, "maxPerPerson": 4, "salesStartOffsetSec": -60 },
+      "fault": null,
+      "tasks": 1,
+      "durationS": 30,
+      "oracleDelayS": 0,
+      "psp": false,
+      "warmup": false
+    }
+  },
+  "c1": {
+    "*": {
+      "script": "scripts/c1.js",
+      "metrics": "scripts/c1.metrics.mjs",
+      "seed": { "capacity": 2000, "ttlSec": 480, "maxPerPerson": 4, "salesStartOffsetSec": -60 },
+      "fault": null,
+      "tasks": 1,
+      "durationS": 60,
+      "oracleDelayS": 60,
+      "psp": false,
+      "warmup": true
+    },
+    "F": { "warmup": false, "durationS": 30 },
+    "N": { "durationS": 90 },
+    "P": { "durationS": 60 },
+    "P100": { "seed": { "capacity": 100, "ttlSec": 480, "maxPerPerson": 4, "salesStartOffsetSec": -60 } },
+    "K": { "durationS": 120 },
+    "R": { "durationS": 120 }
+  },
+  "c2": {
+    "*": {
+      "script": "scripts/c2.js",
+      "metrics": "scripts/c2.metrics.mjs",
+      "seed": { "capacity": 2000, "ttlSec": 480, "maxPerPerson": 4, "salesStartOffsetSec": -60 },
+      "tasks": 1,
+      "oracleDelayS": 60,
+      "psp": false,
+      "warmup": true
+    },
+    "A": { "fault": { "id": "FLT-01", "atS": 30, "seconds": 5 }, "durationS": 120 },
+    "B": { "fault": { "id": "FLT-02", "atS": 30 }, "durationS": 120 },
+    "C": { "fault": null, "durationS": 180, "_operatorFault": "FLT-03: make p4-flag SERVICE=orders NAME=P4_REV VALUE=<run-id> + p4-mark fault_start/fault_end" },
+    "D": { "fault": null, "durationS": 240, "psp": true, "_operatorFault": "FLT-04: make fault MODE=timeout then none + p4-mark fault_start/fault_end" }
+  },
+  "c3": {
+    "*": {
+      "script": "scripts/c3-sse.mjs",
+      "metrics": "scripts/c3.metrics.mjs",
+      "seed": { "capacity": 5000, "ttlSec": 480, "maxPerPerson": 4, "salesStartOffsetSec": 660 },
+      "fault": null,
+      "tasks": 30,
+      "durationS": 900,
+      "oracleDelayS": 0,
+      "psp": false,
+      "warmup": false
+    },
+    "BASE": {},
+    "FLASH": {},
+    "C3P": {
+      "script": "scripts/c3p.js",
+      "metrics": "scripts/c3p.metrics.mjs",
+      "seed": { "capacity": 2000, "ttlSec": 480, "maxPerPerson": 4, "salesStartOffsetSec": -60 },
+      "tasks": 1,
+      "durationS": 420,
+      "oracleDelayS": 60,
+      "psp": true,
+      "warmup": true
+    }
+  },
+  "c4": {
+    "*": {
+      "metrics": "scripts/c4.metrics.mjs",
+      "seed": { "capacity": 100, "ttlSec": 30, "maxPerPerson": 4, "salesStartOffsetSec": -60 },
+      "fault": null,
+      "tasks": 1,
+      "oracleDelayS": 0,
+      "psp": false,
+      "warmup": false
+    },
+    "AC3": { "script": "security/ac3.mjs", "durationS": 120 },
+    "AC4a": { "script": "security/ac4.mjs", "durationS": 60 },
+    "AC4b": { "script": "security/ac4.mjs", "durationS": 60 },
+    "AC4c": { "script": "security/ac4.mjs", "durationS": 60 },
+    "AC5a": { "script": "security/ac5.mjs", "durationS": 1500 },
+    "AC5b": { "script": "security/ac5.mjs", "durationS": 2700 },
+    "AC5c": { "script": "security/ac5.mjs", "fault": { "id": "FLT-05", "atS": 55, "ms": 2000 }, "durationS": 2700 },
+    "AC6a": { "script": "security/ac6.mjs", "psp": true, "durationS": 600 },
+    "AC6b": { "script": "security/ac6.mjs", "psp": true, "durationS": 600 },
+    "AC6c": { "script": "security/ac6.mjs", "psp": true, "durationS": 600 }
+  },
+  "c5": {
+    "*": {
+      "script": "scripts/c5.js",
+      "metrics": "scripts/c5.metrics.mjs",
+      "seed": { "capacity": 2000, "ttlSec": 480, "maxPerPerson": 4, "salesStartOffsetSec": -60 },
+      "fault": null,
+      "tasks": 1,
+      "durationS": 900,
+      "oracleDelayS": 0,
+      "psp": false,
+      "warmup": true
+    }
+  }
+}

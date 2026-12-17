@@ -40,3 +40,6 @@ quality/reports/
 
 # Quality P3 local hand-off files (p3-check writes the observed fault mode here)
 quality/p3/.run/
+
+# Quality P4 local hand-off files (window baseline, env.json, current run, image)
+quality/p4/.run/

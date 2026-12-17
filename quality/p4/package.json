@@ -1,0 +1,12 @@
+{
+  "name": "aforo-quality-p4",
+  "private": true,
+  "type": "module",
+  "description": "P4 runner libraries (baked into the p4-runner image). Test-only.",
+  "engines": { "node": ">=24" },
+  "dependencies": {
+    "@google-cloud/firestore": "^9.3.0",
+    "ioredis": "^5.11.0",
+    "pg": "^8.23.0"
+  }
+}

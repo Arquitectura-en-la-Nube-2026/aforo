@@ -1,0 +1,209 @@
+#!/usr/bin/env node
+// make p4-run, operator side, AFTER the Makefile guards (clean tree, HEAD pushed, thresholds tag,
+// no Terraform lock, p4-check OK). Brief 65 C, steps 1-7:
+//   1 run id + job   2 seed a fresh event (+ warm-up) and wait for it through the gateway
+//   3 bundle -> gs://<bucket>/<run-id>/bundle.tgz   4 run.json (+ cooldownVerified for C3)
+//   5 gcloud run jobs execute --wait   6 exports: logs.ndjson, monitoring.json, operator marks
+//   7 download evidence, metrics.mjs, verdict.mjs, INDEX.md row, .run/current
+//   node quality/p4/lib/p4-run.mjs --scenario c1 --variant P --phase base --rep 1 [--tasks n]
+import { execFileSync, spawnSync } from 'node:child_process';
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { P4_DIR, REPO_DIR, correlationHex, correlationPrefix, csvField, isoUtc, readJson, readTimeline, runId as makeRunId, scenarioEntry } from './common.mjs';
+import { PROJECT, REGION, gcloudJson, instanceCounts, timeSeries, tryGcloudJson } from './gcp.mjs';
+import { computeMetrics } from './metrics.mjs';
+import { seedEvent, waitAvailability } from './seed.mjs';
+import { evaluateRun } from './verdict.mjs';
+
+const BUCKET = process.env.P4_BUCKET || `${PROJECT}-p4-evidence`;
+const EVIDENCE = path.join(P4_DIR, 'evidence');
+const RUN_DIR = path.join(P4_DIR, '.run');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const sh = (cmd, args, opts = {}) => execFileSync(cmd, args, { encoding: 'utf8', cwd: REPO_DIR, maxBuffer: 512 * 1024 * 1024, ...opts });
+const say = (m) => console.log(`p4-run: ${m}`);
+
+function parseArgs(argv) {
+  const o = {};
+  for (let i = 0; i < argv.length; i += 2) o[argv[i].replace(/^--/, '')] = argv[i + 1];
+  for (const k of ['scenario', 'variant', 'phase', 'rep']) if (!o[k]) throw new Error(`--${k} is required`);
+  return o;
+}
+
+async function exportLogs(hex, startIso, endIso, out) {
+  const filter = `timestamp>="${startIso}" AND timestamp<="${endIso}" AND jsonPayload.correlationId=~"^${hex}-"`;
+  let prev = -1;
+  let stableTimes = 0;
+  let entries = [];
+  const deadline = Date.now() + 5 * 60_000;
+  while (Date.now() < deadline) {
+    entries = JSON.parse(sh('gcloud', ['logging', 'read', filter, '--project', PROJECT, '--format=json', '--order=asc', '--limit=1000000']) || '[]');
+    if (entries.length === prev) stableTimes++;
+    else stableTimes = 0;
+    prev = entries.length;
+    if (stableTimes >= 2) break;
+    await sleep(15_000);
+  }
+  writeFileSync(out, entries.map((e) => JSON.stringify(e)).join('\n') + (entries.length ? '\n' : ''));
+  return { count: entries.length, complete: stableTimes >= 2, filter };
+}
+
+async function exportMonitoring(startMs, endMs, out) {
+  const svc = 'resource.type="cloud_run_revision" AND resource.labels.service_name=starts_with("aforo-")';
+  const queries = {
+    instance_count: { filter: `metric.type="run.googleapis.com/container/instance_count" AND ${svc}`, aggregation: { 'aggregation.alignmentPeriod': '10s', 'aggregation.perSeriesAligner': 'ALIGN_MAX' } },
+    request_count: { filter: `metric.type="run.googleapis.com/request_count" AND ${svc}`, aggregation: { 'aggregation.alignmentPeriod': '10s', 'aggregation.perSeriesAligner': 'ALIGN_DELTA' } },
+    startup_latencies: { filter: `metric.type="run.googleapis.com/container/startup_latencies" AND ${svc}`, aggregation: {} },
+    max_request_concurrencies: { filter: `metric.type="run.googleapis.com/container/max_request_concurrencies" AND ${svc}`, aggregation: {} },
+  };
+  const res = { startTime: new Date(startMs).toISOString(), endTime: new Date(endMs).toISOString(), series: {} };
+  for (const [k, q] of Object.entries(queries)) {
+    try {
+      res.series[k] = await timeSeries({ filter: q.filter, startMs, endMs, aggregation: q.aggregation });
+    } catch (error) {
+      res.series[k] = { error: String(error.message) };
+    }
+  }
+  writeFileSync(out, JSON.stringify(res, null, 2));
+}
+
+function operatorMarks(id, startIso) {
+  const f = `logName="projects/${PROJECT}/logs/p4-marks" AND jsonPayload.run_id="${id}" AND timestamp>="${new Date(Date.parse(startIso) - 3_600_000).toISOString()}"`;
+  const entries = JSON.parse(sh('gcloud', ['logging', 'read', f, '--project', PROJECT, '--format=json', '--order=asc']) || '[]');
+  return entries.map((e) => ({ t: e.jsonPayload?.t ?? e.timestamp, event: e.jsonPayload?.event, source: 'operator p4-mark', detail: '' }));
+}
+
+/** C3: gateway and queue instance_count <= their min instances during the 3 min before t0. */
+async function cooldown(env) {
+  const now = Date.now();
+  const counts = await instanceCounts(now - 3 * 60_000, now);
+  const result = {};
+  for (const u of ['gateway', 'queue']) {
+    const s = env.units?.[u] ?? {};
+    const min = Math.max(Number(s.serviceMinInstances ?? 0), ...(s.revisions ?? []).map((r) => Number(r.config?.minScale ?? 0)));
+    const max = counts[`aforo-${u}`]?.max ?? 0;
+    result[u] = { minInstances: min, maxInstancesObserved: max, ok: max <= min };
+  }
+  return { verified: Object.values(result).every((r) => r.ok), detail: result };
+}
+
+async function main() {
+  const o = parseArgs(process.argv.slice(2));
+  const scenario = o.scenario.toLowerCase();
+  const id = makeRunId({ scenario, variant: o.variant, phase: o.phase, rep: o.rep });
+  const entry = scenarioEntry(readJson(path.join(P4_DIR, 'scenarios.json')), scenario, o.variant);
+  const tasks = Number(o.tasks || (scenario === 'c3' ? entry.tasks ?? 30 : entry.tasks ?? 1));
+  const job = scenario === 'c3' || tasks > 1 ? 'aforo-p4-runner-c3' : 'aforo-p4-runner';
+  const evDir = path.join(EVIDENCE, id);
+  if (existsSync(evDir)) throw new Error(`evidence folder ${path.relative(REPO_DIR, evDir)} already exists (one run id = one run)`);
+  const env = readJson(path.join(RUN_DIR, 'env.json'));
+  const baseUrl = tryGcloudJson(['run', 'services', 'describe', 'aforo-gateway'])?.status?.url;
+  if (!baseUrl) throw new Error('cannot resolve the gateway URL');
+  const prefix = correlationPrefix(id);
+  const hex = correlationHex(prefix);
+  say(`run ${id} on job ${job} (${tasks} task(s)); correlation ${prefix} -> ids ${hex}-*`);
+
+  // 2. seed + wait by condition
+  const ns = `p4-${id}`;
+  const ids = seedEvent({ ns, ...entry.seed, warmup: !!entry.warmup });
+  await waitAvailability(baseUrl, ids.eventId, ids.sectorId);
+  if (ids.warmupEventId) await waitAvailability(baseUrl, ids.warmupEventId, ids.warmupSectorId);
+  say(`event ${ids.eventId} sector ${ids.sectorId} visible through the gateway`);
+
+  // 3. bundle
+  const tmp = path.join(RUN_DIR, `bundle-${id}.tgz`);
+  sh('git', ['archive', '--format=tar.gz', '-o', tmp, 'HEAD', '--', 'quality/p4', ':(exclude)quality/p4/evidence']);
+  sh('gcloud', ['storage', 'cp', tmp, `gs://${BUCKET}/${id}/bundle.tgz`, '--project', PROJECT]);
+  rmSync(tmp);
+
+  // 4. run.json
+  const run = {
+    runId: id,
+    scenario,
+    variant: o.variant,
+    phase: o.phase,
+    rep: Number(o.rep),
+    gitSha: env.gitSha,
+    thresholdsSha256: env.thresholds?.sha256,
+    thresholdsCommit: env.thresholds?.lastCommit,
+    thresholdsTag: env.thresholds?.tag,
+    operator: sh('git', ['config', 'user.name']).trim(),
+    job,
+    tasks,
+    correlationPrefix: prefix,
+    correlationHex: hex,
+    ...ids,
+    envCheck: { ok: !String(env.windowCheck?.status).startsWith('FAIL'), status: env.windowCheck?.status },
+  };
+  if (scenario === 'c3') {
+    const c = await cooldown(env);
+    run.cooldownVerified = c.verified;
+    run.cooldown = c.detail;
+    say(`cool-down ${c.verified ? 'verified' : 'NOT verified'} ${JSON.stringify(c.detail)}`);
+  }
+  run.start = isoUtc();
+  const runJsonTmp = path.join(RUN_DIR, 'run.json');
+  writeFileSync(runJsonTmp, JSON.stringify(run, null, 2));
+  sh('gcloud', ['storage', 'cp', runJsonTmp, path.join(RUN_DIR, 'env.json'), `gs://${BUCKET}/${id}/`, '--project', PROJECT]);
+  writeFileSync(path.join(RUN_DIR, 'current'), `${id}\n`);
+
+  // 5. execute the job
+  const vars = {
+    RUN_ID: id,
+    SCENARIO: scenario,
+    VARIANT: o.variant,
+    PHASE: o.phase,
+    REP: String(o.rep),
+    EVENT_ID: ids.eventId,
+    SECTOR_ID: ids.sectorId,
+    SECTOR_CAPACITY: String(ids.capacity),
+    WARMUP_EVENT_ID: ids.warmupEventId,
+    WARMUP_SECTOR_ID: ids.warmupSectorId,
+    CALIBRATION: o.phase === 'cal' ? '1' : '0',
+  };
+  const t0 = Date.now();
+  const ex = spawnSync(
+    'gcloud',
+    ['run', 'jobs', 'execute', job, '--project', PROJECT, '--region', REGION, '--wait', '--tasks', String(tasks),
+      `--update-env-vars=^@^${Object.entries(vars).map(([k, v]) => `${k}=${v}`).join('@')}`, '--format=value(metadata.name)'],
+    { encoding: 'utf8', cwd: REPO_DIR },
+  );
+  const t1 = Date.now();
+  run.end = isoUtc(t1);
+  run.jobExit = ex.status;
+  run.jobExecution = (ex.stdout || '').trim().split('\n').pop() || null;
+  say(`job ${job} execution ${run.jobExecution ?? '?'} exit ${ex.status}`);
+  if (ex.status !== 0) process.stderr.write(ex.stderr || '');
+
+  // 7a. download (before the exports so the job's timeline exists)
+  mkdirSync(evDir, { recursive: true });
+  sh('gcloud', ['storage', 'rsync', `gs://${BUCKET}/${id}/`, evDir, '--exclude=^bundle\\.tgz$|^preflight\\.(ok|failed)$', '--project', PROJECT]);
+
+  // 6. exports (operator side)
+  const startIso = new Date(t0 - 60_000).toISOString();
+  const endIso = new Date(t1 + 120_000).toISOString();
+  const logs = await exportLogs(hex, startIso, endIso, path.join(evDir, 'logs.ndjson'));
+  run.logs = logs;
+  run.logsIncomplete = !logs.complete;
+  if (!logs.complete) say('WARNING logs count not stable after 5 min: logsIncomplete=true (reported, not an INCONCLUSIVE cause)');
+  await exportMonitoring(t0 - 5 * 60_000, t1 + 120_000, path.join(evDir, 'monitoring.json'));
+  const marks = operatorMarks(id, run.start);
+  const tl = path.join(evDir, 'timeline.csv');
+  const rows = [...readTimeline(tl), ...marks].sort((a, b) => String(a.t).localeCompare(String(b.t)));
+  writeFileSync(tl, `t,event,source,detail\n${rows.map((r) => [r.t, r.event, r.source, r.detail].map(csvField).join(',')).join('\n')}${rows.length ? '\n' : ''}`);
+
+  // 7b. local metrics + verdict
+  copyFileSync(path.join(RUN_DIR, 'env.json'), path.join(evDir, 'env.json'));
+  writeFileSync(path.join(evDir, 'run.json'), JSON.stringify(run, null, 2));
+  const m = await computeMetrics(evDir);
+  if (m.extractorError) say(`extractor error: ${m.extractorError.split('\n')[0]}`);
+  const v = evaluateRun({ dir: evDir });
+  writeFileSync(path.join(evDir, 'verdict.txt'), `${v.lines.join('\n')}\n`);
+  const index = path.join(EVIDENCE, 'INDEX.md');
+  appendFileSync(index, `| ${id} | ${scenario.toUpperCase()}-${o.variant} | ${v.verdict}${v.causes.length ? ` (${v.causes.join('; ')})` : ''} | ${run.gitSha?.slice(0, 12)} | ${run.thresholdsSha256?.slice(0, 12)} | ${run.jobExecution ?? '-'} | ${run.start} |\n`);
+  console.log(v.lines.at(-1));
+}
+
+main().catch((error) => {
+  console.error(`p4-run: ${error.message}`);
+  process.exit(1);
+});

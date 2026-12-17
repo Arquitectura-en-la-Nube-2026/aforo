@@ -1,0 +1,5 @@
+evidence/
+.run/
+node_modules/
+tasks/
+results/

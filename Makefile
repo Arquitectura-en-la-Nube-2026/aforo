@@ -167,3 +167,110 @@ p3-down: ## Owner: turn dev off after P3 (make down). Announce it first: make p3
 	$(if $(filter yes,$(CONFIRM)),,$(error p3-down turns dev off for everyone: announce it first, then run make p3-down CONFIRM=yes))
 	@echo "p3-down: announce it first (it affects everyone). Turning dev off with make down."
 	$(MAKE) down
+
+## ---- Quality P4 (test-only targets; see quality/p4/RUNBOOK.md) ----------
+# Test-only: these targets change no product code and declare no GCP resource. Every resource they
+# use (jobs aforo-p4-runner[-c3], bucket, SA, QA SQL users, p4_flags_json) is Terraform on main
+# (infra/envs/dev/p4.tf). They wrap existing entry points (tf_apply, make seed/down/apply) and run
+# the jobs/tools. Owner only (Julián is the only GCP operator). Guards run before any gcloud call.
+
+P4_CLEAN     = git status --porcelain -- quality/p4 ':!quality/p4/evidence' ':!quality/p4/.run'
+P4_REPO      = $(REGION)-docker.pkg.dev/$(PROJECT)/aforo/p4-runner
+P4_BUCKET    = $(PROJECT)-p4-evidence
+P4_JOBS      = aforo-p4-runner aforo-p4-runner-c3
+P4_TF_LOCK   = gs://aforo-teamf-tfstate/envs/dev/default.tflock
+P4_RUN_ID    = $(shell echo '$(SCENARIO)-$(VARIANT)-$(PHASE)-r$(REP)' | tr 'A-Z' 'a-z')
+
+.PHONY: p4-guard-clean p4-guard-pushed p4-guard-lock p4-guard-flags
+p4-guard-clean:
+	@test -z "$$($(P4_CLEAN))" || { echo "p4: quality/p4 has uncommitted changes (outside evidence/ and .run/); commit and push first:"; $(P4_CLEAN); exit 1; }
+p4-guard-pushed:
+	@git fetch -q origin && test -n "$$(git branch -r --contains HEAD)" || { echo "p4: HEAD $$(git rev-parse --short=12 HEAD) is not pushed to origin; git push first"; exit 1; }
+p4-guard-lock:
+	@! gcloud storage ls $(P4_TF_LOCK) >/dev/null 2>&1 || { echo "p4: Terraform state is locked ($(P4_TF_LOCK)): an apply is running; wait for it"; exit 1; }
+# The p4_flags_json support of tf_apply reaches quality/p4 only through main (PR julian/p4-runner).
+p4-guard-flags:
+	@grep -q "p4_flags_json=\$$(P4_FLAGS)" Makefile || { echo "p4: this Makefile's tf_apply does not pass p4_flags_json yet; git fetch origin && git merge origin/main (after the runner PR merges)"; exit 1; }
+
+.PHONY: p4-up
+p4-up: p4-guard-flags tf-state ## Owner: dev on + Redis (always) + product seed + p4-check new window (~10 min for Memorystore)
+	@git fetch -q origin main && git diff --quiet origin/main -- infra/ || { echo "p4-up: infra/ differs from origin/main; git merge origin/main into quality/p4 first"; exit 1; }
+	@CUR=$$($(TF) output -raw switch_mock_fault_mode 2>/dev/null || echo none); \
+	  [ "$$CUR" = none ] || { echo "p4-up: mock_fault_mode=$$CUR; run make fault MODE=none first"; exit 1; }
+	@echo "p4-up: applying env_on=true redis_enabled=true fault=none p4_flags='$(P4_FLAGS)' (creates/updates the P4 jobs, bucket and SQL users; Memorystore takes ~10 min)"
+	$(call tf_apply,true,true,none)
+	$(MAKE) seed
+	$(MAKE) p4-check NEW_WINDOW=1
+
+.PHONY: p4-down
+p4-down: ## Owner: turn dev off after a P4 window and verify it: make p4-down CONFIRM=yes
+	$(if $(filter yes,$(CONFIRM)),,$(error p4-down turns dev off for everyone: announce it first, then run make p4-down CONFIRM=yes))
+	$(MAKE) down
+	@ACT=$$(gcloud sql instances describe aforo-pg --project $(PROJECT) --format='value(settings.activationPolicy)'); \
+	  REDIS=$$(gcloud redis instances list --project $(PROJECT) --region $(REGION) --format='value(name)'); \
+	  echo "p4-down: Cloud SQL activationPolicy=$$ACT; Memorystore instances: $${REDIS:-none}"; \
+	  [ "$$ACT" = NEVER ] && [ -z "$$REDIS" ] || { echo "p4-down: NOT fully off"; exit 1; }
+
+.PHONY: p4-check
+p4-check: tf-state ## Owner: served digests/config -> quality/p4/.run/env.json; fails on drift in the window [ACCEPT_NEW_DIGESTS=1]
+	ACCEPT_NEW_DIGESTS=$(ACCEPT_NEW_DIGESTS) node quality/p4/lib/p4-check.mjs $(if $(NEW_WINDOW),--new-window)
+
+.PHONY: p4-run
+p4-run: ## Owner: one measured run: make p4-run SCENARIO=c1 VARIANT=P PHASE=base REP=1 [TASKS=n]
+	$(if $(and $(SCENARIO),$(VARIANT),$(PHASE),$(REP)),,$(error usage: make p4-run SCENARIO=<smoke|c1..c5> VARIANT=<v> PHASE=<phase> REP=<k> [TASKS=n]))
+	@$(MAKE) --no-print-directory p4-guard-clean p4-guard-pushed
+	@node quality/p4/lib/thresholds-guard.mjs
+	@test ! -e quality/p4/evidence/$(P4_RUN_ID) || { echo "p4-run: quality/p4/evidence/$(P4_RUN_ID) already exists (one run id = one run)"; exit 1; }
+	@$(MAKE) --no-print-directory p4-guard-lock
+	@$(MAKE) --no-print-directory p4-check
+	node quality/p4/lib/p4-run.mjs --scenario $(SCENARIO) --variant $(VARIANT) --phase $(PHASE) --rep $(REP)$(if $(TASKS), --tasks $(TASKS))
+
+.PHONY: p4-commit-evidence
+p4-commit-evidence: ## Owner: commit + push new evidence folders (never during a run)
+	@git add quality/p4/evidence && \
+	  RUNS=$$(git diff --cached --name-only -- quality/p4/evidence | awk -F/ 'NF>4{print $$4}' | sort -u); \
+	  test -n "$$RUNS" || { echo "p4-commit-evidence: nothing new"; exit 0; }; \
+	  FIRST=$$(echo "$$RUNS" | head -1); LAST=$$(echo "$$RUNS" | tail -1); \
+	  git commit -q -m "test(quality): P4 evidence $$FIRST..$$LAST" -- quality/p4/evidence && git push -q && \
+	  echo "p4-commit-evidence: committed and pushed $$FIRST..$$LAST"
+
+.PHONY: p4-mark
+p4-mark: ## Owner: operator mark of the current run: make p4-mark EVENT=fault_start|fault_end|shift_start|revision_100
+	$(if $(EVENT),,$(error usage: make p4-mark EVENT=<fault_start|fault_end|shift_start|revision_100|...>))
+	@RUN=$$(cat quality/p4/.run/current 2>/dev/null) && test -n "$$RUN" || { echo "p4-mark: no current run (quality/p4/.run/current)"; exit 1; }; \
+	  T=$$(date -u +%Y-%m-%dT%H:%M:%S.000Z); \
+	  gcloud logging write p4-marks "{\"run_id\":\"$$RUN\",\"event\":\"$(EVENT)\",\"t\":\"$$T\"}" --payload-type=json --project $(PROJECT) && \
+	  echo "p4-mark: $$RUN $(EVENT) $$T"
+
+.PHONY: p4-image
+p4-image: ## Owner: build the runner image in Cloud Build (or reuse it) and set both jobs by digest (after p4-up)
+	@$(MAKE) --no-print-directory p4-guard-clean p4-guard-pushed
+	@set -euo pipefail; TAG=$$(git rev-parse --short=12 HEAD); \
+	  if gcloud artifacts docker images describe $(P4_REPO):$$TAG --project $(PROJECT) >/dev/null 2>&1; then \
+	    echo "p4-image: $(P4_REPO):$$TAG already exists (immutable tags): reusing it"; \
+	  else \
+	    gcloud builds submit quality/p4 --project $(PROJECT) --region $(REGION) --config quality/p4/cloudbuild.yaml \
+	      --service-account projects/$(PROJECT)/serviceAccounts/aforo-functions-build@$(PROJECT).iam.gserviceaccount.com \
+	      --gcs-source-staging-dir gs://$(P4_BUCKET)/_build-src --substitutions _TAG=$$TAG; \
+	  fi; \
+	  DIGEST=$$(gcloud artifacts docker images describe $(P4_REPO):$$TAG --project $(PROJECT) --format='value(image_summary.digest)'); \
+	  test -n "$$DIGEST" || { echo "p4-image: no digest for $(P4_REPO):$$TAG"; exit 1; }; \
+	  for J in $(P4_JOBS); do gcloud run jobs update $$J --project $(PROJECT) --region $(REGION) --image $(P4_REPO)@$$DIGEST --quiet >/dev/null; echo "p4-image: $$J -> $(P4_REPO)@$$DIGEST"; done; \
+	  mkdir -p quality/p4/.run && echo "$(P4_REPO)@$$DIGEST $$TAG" > quality/p4/.run/image.txt
+	$(MAKE) p4-check ACCEPT_NEW_DIGESTS=1
+
+.PHONY: p4-bootstrap
+p4-bootstrap: ## Owner: one-off SQL grants + privilege check, in the job (the only step that reads the owner secrets)
+	gcloud run jobs execute aforo-p4-runner --project $(PROJECT) --region $(REGION) --wait --args=--bootstrap
+	@echo "p4-bootstrap: report in gs://$(P4_BUCKET)/_bootstrap/ and in the job's logs (p4-bootstrap: ...)"
+
+.PHONY: p4-flag
+p4-flag: p4-guard-flags tf-state ## Owner: toggle a tactic flag (new revision of the listed services): make p4-flag SERVICE=orders NAME=P4_REV VALUE=x
+	$(if $(and $(SERVICE),$(NAME)),,$(error usage: make p4-flag SERVICE=<orders|inventory|gateway|queue>[,<svc>] NAME=<ENV_NAME> VALUE=<value|empty to remove>))
+	@NEW=$$(node -e 'const [cur,svcs,name,value]=process.argv.slice(1); const f=JSON.parse(cur||"{}"); \
+	  for (const s of svcs.split(",")) { if (!["orders","inventory","gateway","queue"].includes(s)) { console.error("p4-flag: unknown service "+s); process.exit(1); } \
+	  f[s]=f[s]||{}; if (value==="") delete f[s][name]; else f[s][name]=value; if (!Object.keys(f[s]).length) delete f[s]; } \
+	  process.stdout.write(JSON.stringify(f));' '$(CUR_P4_FLAGS)' '$(SERVICE)' '$(NAME)' '$(VALUE)') && \
+	  echo "p4-flag: p4_flags_json $(CUR_P4_FLAGS) -> $$NEW" && \
+	  $(MAKE) apply P4_FLAGS="$$NEW"
+	$(MAKE) p4-check ACCEPT_NEW_DIGESTS=1

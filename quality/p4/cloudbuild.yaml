@@ -1,0 +1,28 @@
+# make p4-image: gcloud builds submit quality/p4 --config quality/p4/cloudbuild.yaml
+#   --service-account .../aforo-functions-build@... --gcs-source-staging-dir gs://aforo-teamf-p4-evidence/_build-src
+#   --substitutions _TAG=<git sha, 12>
+# The image is pushed only if both verification steps pass. User-specified SA => logs in Cloud Logging only.
+steps:
+  - id: build
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - --platform
+      - linux/amd64
+      - -t
+      - southamerica-east1-docker.pkg.dev/aforo-teamf/aforo/p4-runner:${_TAG}
+      - .
+  - id: verify-k6
+    name: southamerica-east1-docker.pkg.dev/aforo-teamf/aforo/p4-runner:${_TAG}
+    entrypoint: sh
+    args: ['-c', 'k6 version && k6 version | grep -q "^k6 v0.55.0 "']
+  - id: verify-psql
+    name: southamerica-east1-docker.pkg.dev/aforo-teamf/aforo/p4-runner:${_TAG}
+    entrypoint: sh
+    args: ['-c', 'psql --version && psql --version | grep -q "(PostgreSQL) 17\."']
+images:
+  - southamerica-east1-docker.pkg.dev/aforo-teamf/aforo/p4-runner:${_TAG}
+options:
+  logging: CLOUD_LOGGING_ONLY
+substitutions:
+  _TAG: ''
