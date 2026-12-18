@@ -549,3 +549,8 @@ threshold literals, rep independence n/a — C4 abuse cases are not load-based a
 - 2026-12-17 20:22 -05 | C1-K level: C1-P median FAIL -> exactly one extra level 250 (`c1-k-k250-r1`; P calibration `c1-p-cal-r2` covers K<=500).
 - 2026-12-17 20:32 -05 | C1-K250 `c1-k-k250-r1` done (REPORT, M1 p95 196 ms, mem 1.2 GB). **C1-R skipped tonight** (it needs its own calibration and ~35 min with rep independence; with the #76 merge gap and the 21:30 hard stop it does not fit; W-02 cut order: R first). C2 (cal A/D, r0 atS, A/B/C/D) not started: moved to Friday. Next: #76 merge gap, then p4-down.
 - 2026-12-17 21:14 -05 | #76 not merged by 21:06 (30 min wait elapsed); dev turned off: Cloud SQL NEVER, no Memorystore. Not done tonight: C1-R, all C2 (cal A/D, r0 atS first), C4. Calibrations P (`c1-p-cal-r2`) and N (`c1-n-cal-r3`) remain valid for C1 reruns; C2/R/K750 calibrations on resume.
+
+### 11.2 C2-A/B fault.atS set from r0 (recorded 2026-12-17 23:08 -05, before C2-A r1; unattended chain, W-09)
+- Source run: c2-a-base-r0; loginsS=7.29; atS = ceil(1.3 x loginsS) + 45 = 55 s (rule of section 11, brief 71 item 1). Output of c2.atS.mjs: `loginsS=7.29 atS=55 predicted measureToFaultS=17.7 s (gate [12, 35])
+scenarios.json c2.A and c2.B: fault.atS = 55; remove fault.atSProvisional; record the r0 id, loginsS and atS in DEVIATIONS section 10 before r1`
+- scenarios.json c2.A and c2.B: fault.atS=55, atSProvisional removed. Fault magnitude and duration unchanged.

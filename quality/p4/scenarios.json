@@ -4,7 +4,12 @@
     "*": {
       "script": "scripts/smoke.js",
       "metrics": "scripts/smoke.metrics.mjs",
-      "seed": { "capacity": 10, "ttlSec": 480, "maxPerPerson": 4, "salesStartOffsetSec": -60 },
+      "seed": {
+        "capacity": 10,
+        "ttlSec": 480,
+        "maxPerPerson": 4,
+        "salesStartOffsetSec": -60
+      },
       "fault": null,
       "tasks": 1,
       "durationS": 30,
@@ -17,7 +22,12 @@
     "*": {
       "script": "scripts/c1.js",
       "metrics": "scripts/c1.metrics.mjs",
-      "seed": { "capacity": 2000, "ttlSec": 480, "maxPerPerson": 4, "salesStartOffsetSec": -60 },
+      "seed": {
+        "capacity": 2000,
+        "ttlSec": 480,
+        "maxPerPerson": 4,
+        "salesStartOffsetSec": -60
+      },
       "fault": null,
       "tasks": 1,
       "durationS": 60,
@@ -26,34 +36,129 @@
       "warmup": true,
       "calibrationRequired": true
     },
-    "F": { "warmup": false, "durationS": 30, "calibratedBy": ["F", "P"] },
-    "N": { "durationS": 90 },
-    "P": { "durationS": 60, "calibratedBy": ["P"] },
-    "P100": { "seed": { "capacity": 100, "ttlSec": 480, "maxPerPerson": 4, "salesStartOffsetSec": -60 }, "calibratedBy": ["P100", "P"] },
-    "K": { "durationS": 120, "calibratedBy": ["K", "P"], "calibratedByMaxLevel": 500 },
-    "R": { "durationS": 120 }
+    "F": {
+      "warmup": false,
+      "durationS": 30,
+      "calibratedBy": [
+        "F",
+        "P"
+      ]
+    },
+    "N": {
+      "durationS": 90
+    },
+    "P": {
+      "durationS": 60,
+      "calibratedBy": [
+        "P"
+      ]
+    },
+    "P100": {
+      "seed": {
+        "capacity": 100,
+        "ttlSec": 480,
+        "maxPerPerson": 4,
+        "salesStartOffsetSec": -60
+      },
+      "calibratedBy": [
+        "P100",
+        "P"
+      ]
+    },
+    "K": {
+      "durationS": 120,
+      "calibratedBy": [
+        "K",
+        "P"
+      ],
+      "calibratedByMaxLevel": 500
+    },
+    "R": {
+      "durationS": 120
+    }
   },
   "c2": {
     "*": {
       "script": "scripts/c2.js",
       "metrics": "scripts/c2.metrics.mjs",
-      "seed": { "capacity": 2000, "ttlSec": 480, "maxPerPerson": 4, "salesStartOffsetSec": -60 },
+      "seed": {
+        "capacity": 2000,
+        "ttlSec": 480,
+        "maxPerPerson": 4,
+        "salesStartOffsetSec": -60
+      },
       "tasks": 1,
       "oracleDelayS": 60,
       "psp": false,
       "warmup": true,
       "calibrationRequired": true
     },
-    "A": { "fault": { "id": "FLT-01", "atS": 150, "atSProvisional": true, "seconds": 5, "atSRule": "ceil(1.3 * loginsS of a c2 r0) + 45 (brief 71 item 1); provisional until the operator records the r0 value (DEVIATIONS section 10)" }, "durationS": 120, "calibratedBy": ["A", "B"] },
-    "B": { "fault": { "id": "FLT-02", "atS": 150, "atSProvisional": true, "atSRule": "ceil(1.3 * loginsS of a c2 r0) + 45 (brief 71 item 1); provisional until the operator records the r0 value (DEVIATIONS section 10)" }, "durationS": 120, "calibratedBy": ["B", "A"] },
-    "C": { "fault": null, "durationS": 180, "seed": { "capacity": 4000, "ttlSec": 480, "maxPerPerson": 4, "salesStartOffsetSec": -60 }, "calibratedBy": ["C", "D"], "_operatorFault": "FLT-03: make p4-flag SERVICE=orders NAME=P4_REV VALUE=<run-id> + p4-mark fault_start/fault_end (the verdict marks come from the platform: lib/p4-run.mjs)" },
-    "D": { "fault": null, "durationS": 240, "psp": true, "seed": { "capacity": 5300, "ttlSec": 480, "maxPerPerson": 4, "salesStartOffsetSec": -60 }, "calibratedBy": ["D"], "_operatorFault": "FLT-04: make fault MODE=timeout then none + p4-mark fault_start/fault_end (the verdict marks come from the platform: lib/p4-run.mjs)" }
+    "A": {
+      "fault": {
+        "id": "FLT-01",
+        "atS": 55,
+        "seconds": 5,
+        "atSRule": "ceil(1.3 * loginsS of a c2 r0) + 45 (brief 71 item 1); provisional until the operator records the r0 value (DEVIATIONS section 10)"
+      },
+      "durationS": 120,
+      "calibratedBy": [
+        "A",
+        "B"
+      ]
+    },
+    "B": {
+      "fault": {
+        "id": "FLT-02",
+        "atS": 55,
+        "atSRule": "ceil(1.3 * loginsS of a c2 r0) + 45 (brief 71 item 1); provisional until the operator records the r0 value (DEVIATIONS section 10)"
+      },
+      "durationS": 120,
+      "calibratedBy": [
+        "B",
+        "A"
+      ]
+    },
+    "C": {
+      "fault": null,
+      "durationS": 180,
+      "seed": {
+        "capacity": 4000,
+        "ttlSec": 480,
+        "maxPerPerson": 4,
+        "salesStartOffsetSec": -60
+      },
+      "calibratedBy": [
+        "C",
+        "D"
+      ],
+      "_operatorFault": "FLT-03: make p4-flag SERVICE=orders NAME=P4_REV VALUE=<run-id> + p4-mark fault_start/fault_end (the verdict marks come from the platform: lib/p4-run.mjs)"
+    },
+    "D": {
+      "fault": null,
+      "durationS": 240,
+      "psp": true,
+      "seed": {
+        "capacity": 5300,
+        "ttlSec": 480,
+        "maxPerPerson": 4,
+        "salesStartOffsetSec": -60
+      },
+      "calibratedBy": [
+        "D"
+      ],
+      "_operatorFault": "FLT-04: make fault MODE=timeout then none + p4-mark fault_start/fault_end (the verdict marks come from the platform: lib/p4-run.mjs)"
+    }
   },
   "c3": {
     "*": {
       "script": "scripts/c3-sse.mjs",
       "metrics": "scripts/c3.metrics.mjs",
-      "seed": { "capacity": 5000, "ttlSec": 480, "maxPerPerson": 4, "salesStartOffsetSec": 660 },
+      "seed": {
+        "capacity": 5000,
+        "ttlSec": 480,
+        "maxPerPerson": 4,
+        "salesStartOffsetSec": 660
+      },
       "fault": null,
       "tasks": 30,
       "durationS": 900,
@@ -61,19 +166,41 @@
       "psp": false,
       "warmup": false
     },
-    "BASE": { "calibrationRequired": true, "calibratedBy": ["BASE"] },
-    "FLASH": { "calibrationRequired": true, "calibratedBy": ["FLASH"] },
+    "BASE": {
+      "calibrationRequired": true,
+      "calibratedBy": [
+        "BASE"
+      ]
+    },
+    "FLASH": {
+      "calibrationRequired": true,
+      "calibratedBy": [
+        "FLASH"
+      ]
+    },
     "GATE": {
       "_comment": "IP rate-limit gate smoke (tasks/cristian.md section 2, review 32): 30 tasks x 60 s, sale already open, gate.buyersPerTask buyers per task (join + stream = 2 requests each). 30 x 102 = 3,060 buyers = 6,120 requests in 60 s >= (quota 60 + 1) x requiredIps 100 = 6,100 (scripts/c3-gate.mjs asserts it from env.json). Run as REP=0 (never a counted rep, so no calibration gate); scripts/c3-gate.mjs reads the evidence folder.",
-      "seed": { "capacity": 5000, "ttlSec": 480, "maxPerPerson": 4, "salesStartOffsetSec": -60 },
+      "seed": {
+        "capacity": 5000,
+        "ttlSec": 480,
+        "maxPerPerson": 4,
+        "salesStartOffsetSec": -60
+      },
       "tasks": 30,
       "durationS": 60,
-      "gate": { "buyersPerTask": 102 }
+      "gate": {
+        "buyersPerTask": 102
+      }
     },
     "C3P": {
       "script": "scripts/c3p.js",
       "metrics": "scripts/c3p.metrics.mjs",
-      "seed": { "capacity": 2000, "ttlSec": 480, "maxPerPerson": 4, "salesStartOffsetSec": -60 },
+      "seed": {
+        "capacity": 2000,
+        "ttlSec": 480,
+        "maxPerPerson": 4,
+        "salesStartOffsetSec": -60
+      },
       "tasks": 1,
       "durationS": 420,
       "oracleDelayS": 60,
@@ -84,29 +211,77 @@
   "c4": {
     "*": {
       "metrics": "scripts/c4.metrics.mjs",
-      "seed": { "capacity": 100, "ttlSec": 30, "maxPerPerson": 4, "salesStartOffsetSec": -60 },
+      "seed": {
+        "capacity": 100,
+        "ttlSec": 30,
+        "maxPerPerson": 4,
+        "salesStartOffsetSec": -60
+      },
       "fault": null,
       "tasks": 1,
       "oracleDelayS": 0,
       "psp": false,
       "warmup": false
     },
-    "AC3": { "script": "security/ac3.mjs", "durationS": 120 },
-    "AC4a": { "script": "security/ac4.mjs", "durationS": 60 },
-    "AC4b": { "script": "security/ac4.mjs", "durationS": 60 },
-    "AC4c": { "script": "security/ac4.mjs", "durationS": 60 },
-    "AC5a": { "script": "security/ac5.mjs", "durationS": 1500 },
-    "AC5b": { "script": "security/ac5.mjs", "durationS": 2700 },
-    "AC5c": { "script": "security/ac5.mjs", "fault": { "id": "FLT-05", "atS": 55, "ms": 2000 }, "durationS": 2700 },
-    "AC6a": { "script": "security/ac6.mjs", "psp": true, "durationS": 600 },
-    "AC6b": { "script": "security/ac6.mjs", "psp": true, "durationS": 600 },
-    "AC6c": { "script": "security/ac6.mjs", "psp": true, "durationS": 600 }
+    "AC3": {
+      "script": "security/ac3.mjs",
+      "durationS": 120
+    },
+    "AC4a": {
+      "script": "security/ac4.mjs",
+      "durationS": 60
+    },
+    "AC4b": {
+      "script": "security/ac4.mjs",
+      "durationS": 60
+    },
+    "AC4c": {
+      "script": "security/ac4.mjs",
+      "durationS": 60
+    },
+    "AC5a": {
+      "script": "security/ac5.mjs",
+      "durationS": 1500
+    },
+    "AC5b": {
+      "script": "security/ac5.mjs",
+      "durationS": 2700
+    },
+    "AC5c": {
+      "script": "security/ac5.mjs",
+      "fault": {
+        "id": "FLT-05",
+        "atS": 55,
+        "ms": 2000
+      },
+      "durationS": 2700
+    },
+    "AC6a": {
+      "script": "security/ac6.mjs",
+      "psp": true,
+      "durationS": 600
+    },
+    "AC6b": {
+      "script": "security/ac6.mjs",
+      "psp": true,
+      "durationS": 600
+    },
+    "AC6c": {
+      "script": "security/ac6.mjs",
+      "psp": true,
+      "durationS": 600
+    }
   },
   "c5": {
     "*": {
       "script": "scripts/c5.js",
       "metrics": "scripts/c5.metrics.mjs",
-      "seed": { "capacity": 7000, "ttlSec": 480, "maxPerPerson": 4, "salesStartOffsetSec": -60 },
+      "seed": {
+        "capacity": 7000,
+        "ttlSec": 480,
+        "maxPerPerson": 4,
+        "salesStartOffsetSec": -60
+      },
       "fault": null,
       "tasks": 1,
       "durationS": 900,
@@ -117,7 +292,10 @@
         "_comment": "Run-shape rules of the extractor (review 32, DEVIATIONS section 15); not thresholds: thresholds.json is untouched.",
         "baselineMinN": 200,
         "baselineMinSpanS": 60,
-        "warmUp": { "requests": 150, "minShare": 0.9 }
+        "warmUp": {
+          "requests": 150,
+          "minShare": 0.9
+        }
       }
     }
   }
