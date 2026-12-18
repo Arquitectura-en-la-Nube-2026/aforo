@@ -23,6 +23,9 @@ Orchestrates the saga and owns the order. Talks to the payment gateway — today
   forwarding `Idempotency-Key` and `X-Correlation-Id`. If Inventory rejects, the order is **not**
   created and the same `code` and HTTP status are propagated.
 - `X-Queue-Pass` is logged and ignored (D-07).
+- A created order is logged as `event=order_created` with `orderId`, `reservationId` and
+  `serviceVersion` (the Cloud Run revision name, `K_REVISION`; `local` when unset), so a log line
+  tells which revision served it (Quality P4, C5).
 - State machine: [docs/architecture/state-machines.md](../../docs/architecture/state-machines.md)
   (Order and Payment). Every transition is a conditional update.
 - `payment-intents` calls `POST /payments` on the payment gateway and returns
