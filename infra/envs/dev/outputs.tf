@@ -12,6 +12,10 @@ output "switch_mock_fault_mode" {
   value = var.mock_fault_mode
 }
 
+output "switch_t_c1" {
+  value = var.t_c1
+}
+
 # ---- Values CI needs ------------------------------------------------------------
 
 output "artifact_registry" {
