@@ -1,0 +1,32 @@
+{
+  "metrics": {
+    "p4_planned_arrivals": {
+      "count": 102
+    },
+    "dropped_iterations": {
+      "count": 0
+    }
+  },
+  "c3": {
+    "variant": "GATE",
+    "calibration": false,
+    "shards": 30,
+    "task": 2,
+    "planned": 102,
+    "t0": "2026-12-18T21:09:28.580Z",
+    "nominalEndMs": 60000,
+    "salesOpensAt": "2026-12-18T21:06:57.000Z",
+    "lateStartS": 151.58,
+    "loginsStart": "2026-12-18T21:09:11.800Z",
+    "loginsS": 11.743,
+    "firstArrivalMs": 1797628168620,
+    "lastArrivalMs": 1797628228031,
+    "arrivalSpacingMs": 588,
+    "lateArrivals": 0,
+    "maxLagMs": 3,
+    "probes": {
+      "launched": 0,
+      "admitted": 0
+    }
+  }
+}

@@ -1,0 +1,7 @@
+C3.S1 | n/a | variant GATE not in ["BASE","FLASH"]
+C3.S2 | n/a | variant GATE not in ["BASE","FLASH"]
+C3.S3 | n/a | variant GATE not in ["BASE","FLASH"]
+C3.S4 | n/a | variant GATE not in ["BASE","FLASH"]
+C3.S5 | n/a | variant GATE not in ["BASE","FLASH"]
+C3.S6 | n/a | variant GATE not in ["BASE","FLASH"]
+c3-gate-base-r0 | REPORT | 

@@ -1,0 +1,51 @@
+{
+  "runId": "c3-gate-base-r0",
+  "scenario": "c3",
+  "variant": "GATE",
+  "phase": "base",
+  "rep": 0,
+  "gitSha": "6537452b3ef80905f1694e27bb15ac62f74830d2",
+  "thresholdsSha256": "3f0ec3882477d00a57a63396ef5eb13ecb214ad65a645946849cdd5893f1fe3d",
+  "thresholdsCommit": "2e23a64457c0606930e4eb943591539ac13151a8",
+  "thresholdsTag": "f0f861fa325ebf846d7e3a40545a0b76f5416265",
+  "operator": "Dave",
+  "job": "aforo-p4-runner-c3",
+  "tasks": 30,
+  "correlationPrefix": "p4-c3-gate-base-r0",
+  "correlationHex": "5905b74d",
+  "eventId": "0f7d4e2a-a3d0-4d62-885a-78ee699598ba",
+  "sectorId": "8447f1ac-9718-4c0d-9fe7-8dcd522d46a4",
+  "warmupEventId": "",
+  "warmupSectorId": "",
+  "capacity": 5000,
+  "envCheck": {
+    "ok": true,
+    "status": "OK"
+  },
+  "cooldownVerified": true,
+  "cooldown": {
+    "gateway": {
+      "minInstances": 1,
+      "maxInstancesObserved": 1,
+      "ok": true
+    },
+    "queue": {
+      "minInstances": 1,
+      "maxInstancesObserved": 1,
+      "ok": true
+    }
+  },
+  "start": "2026-12-18T21:08:46.726Z",
+  "end": "2026-12-18T21:10:39.799Z",
+  "jobExit": 0,
+  "jobExecution": "aforo-p4-runner-c3-d47mh",
+  "preflightWaitS": 0.025,
+  "logs": {
+    "count": 10346,
+    "complete": true,
+    "filter": "timestamp>=\"2026-12-18T21:07:53.912Z\" AND timestamp<=\"2026-12-18T21:12:39.799Z\" AND jsonPayload.correlationId=~\"^5905b74d-\""
+  },
+  "logsIncomplete": false,
+  "generatorMemPeakBytes": 121376768,
+  "generatorCpuPct": 6.212424849699394
+}

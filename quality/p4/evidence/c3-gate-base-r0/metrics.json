@@ -1,0 +1,21 @@
+{
+  "runId": "c3-gate-base-r0",
+  "extractor": "scripts/c3.metrics.mjs",
+  "measures": {},
+  "validity": {
+    "generatorCpuPct": 6.212424849699394,
+    "generatorCpuSource": "max sample inside the measured window",
+    "generatorCpuWindowSamples": 1860,
+    "generatorCpuAvgPct": 0.7943949575454523,
+    "generatorCpuMaxSamplePct": 7.984031936127744,
+    "generatorMemPeakBytes": 121376768,
+    "preflightOk": true,
+    "calibrationFailed": false,
+    "droppedIterations": 0,
+    "droppedMeasureIterations": null,
+    "plannedArrivals": 3060,
+    "seriesRows": 7526,
+    "logsRows": 10346,
+    "logsIncomplete": false
+  }
+}
