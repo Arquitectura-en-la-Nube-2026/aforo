@@ -598,3 +598,9 @@ scenarios.json c2.A and c2.B: fault.atS = 55; remove fault.atSProvisional; recor
 - **Fix (tool only; thresholds, stimulus and mechanism unchanged):** the token is re-fetched every 4 min.
 - **r1 stays INCONCLUSIVE (not re-acquired):** its *launch-time* cool-down check had already failed on its own (queue max 2 > min 1, `run.json.cooldownLaunch=false`). Re-acquiring the 401'd telemetry cannot change the verdict.
 - Per README (at most one extra run per INCONCLUSIVE), `c3-base-base-r1-x2` runs after r2 and r3, with the same GATE-B config and the same cool-down procedure. The INCONCLUSIVE r1 stays in the index with its cause.
+
+### 11.9 C3 cool-down: no service update (recorded 2026-12-18 17:46 -05, before C3 BASE r3)
+- The RUNBOOK cool-down (`gcloud run services update <svc> --min-instances=0`) creates a new revision on every call (gateway 00028–00031, one per cool-down). The new revision's instance plus the old one's sum to 2 > min 1 in p4-run's 3-min launch window.
+- So r1 (queue 2 > 1) and r2 (gateway 2 > 1) are INCONCLUSIVE, "C3 cool-down not verified". That is a property of the operator procedure, not of the system under test.
+- From r3 the operator does not update the services. It waits until p4-run's own rule holds, using the same query (instance_count, max over 3 min ≤ service min), then launches. p4-run still verifies at launch and at t0, unchanged.
+- r1-x2 and r2-x2 run once each (at most one extra run per INCONCLUSIVE rep). Both INCONCLUSIVE reps stay in the index with their cause.
