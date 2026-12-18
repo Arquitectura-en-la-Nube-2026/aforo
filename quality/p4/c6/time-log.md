@@ -21,3 +21,13 @@ Total wall clock about 0.12 h (about 7 min).
 4. 3 real payments; read `ticket_issuance_requested` logs (I3).
 5. FLT-06: `make poison` against the new subscription; re-push the same message (I5 live); restart instance (new revision or scale to 0) and redeliver.
 6. Revert Terraform (destroy the added resources); Firestore collection `ticket_issuance_inbox` stays and must be deleted by hand.
+
+## Re-verification (tactic: intermediary Terraform module `infra/modules/push-consumer`)
+AI-assisted (Claude Code sub-agent), wall clock UTC 2026-12-18. Human implementation hours: 0.
+
+### Phase A - tactic refactor (one-time)
+| Step | Start | End | Notes |
+|---|---|---|---|
+| Read trial branch, cloud-function and pubsub-topic modules | 17:00 | 17:03 | |
+| Write `modules/push-consumer`, move ticket-issuance-stub onto it, drop its dlq_topics line and map entry | 17:03 | 17:09 | |
+| `terraform fmt`, `init -backend=false`, `validate` (never plan/apply) | 17:09 | 17:10 | valid |

@@ -52,7 +52,6 @@ locals {
     module.topic_event_published.dlq_topics,
     module.topic_sales_rules_configured.dlq_topics,
     module.topic_reservation_expired.dlq_topics,
-    module.topic_order_paid.dlq_topics,
   )
 }
 
@@ -242,17 +241,28 @@ resource "google_service_account_iam_member" "mock_acts_as_tasks_invoker" {
 
 # ---- ticket-issuance-stub (C6 trial; never applied outside the trial window) -------
 
+# One push-consumer block: function, OIDC push subscription, DLQ, dlq-monitor trigger, store IAM.
+
 module "ticket_issuance_stub" {
-  source = "../../modules/cloud-function"
+  source = "../../modules/push-consumer"
 
   name                  = "ticket-issuance-stub"
-  project_id            = var.project_id
-  region                = var.region
+  subscription_name     = "ticket-issuance-order-paid"
+  topic_id              = module.topic_order_paid.id
   entry_point           = "ticketIssuanceStub"
+  project_id            = var.project_id
+  project_number        = data.google_project.this.number
+  region                = var.region
   source_bucket         = google_storage_bucket.functions.name
   build_service_account = google_service_account.functions_build.id
-  timeout_seconds       = 30
-  invokers              = [google_service_account.pubsub_push.member]
+  push_service_account = {
+    email  = google_service_account.pubsub_push.email
+    member = google_service_account.pubsub_push.member
+  }
+  dlq_monitor = {
+    function_name            = module.dlq_monitor.name
+    eventarc_service_account = google_service_account.eventarc.email
+  }
 
   env = {
     LOG_LEVEL        = "info"
@@ -261,11 +271,4 @@ module "ticket_issuance_stub" {
   }
 
   depends_on = [google_project_iam_member.functions_build]
-}
-
-# Durable inbox: the consumer writes one Firestore document per messageId.
-resource "google_project_iam_member" "ticket_issuance_stub_firestore" {
-  project = var.project_id
-  role    = "roles/datastore.user"
-  member  = module.ticket_issuance_stub.service_account_member
 }
