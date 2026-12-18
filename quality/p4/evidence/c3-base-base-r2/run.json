@@ -1,0 +1,73 @@
+{
+  "runId": "c3-base-base-r2",
+  "scenario": "c3",
+  "variant": "BASE",
+  "phase": "base",
+  "rep": 2,
+  "gitSha": "c3210d649a18c6afdf4d72f17e5a1808d13cb475",
+  "thresholdsSha256": "3f0ec3882477d00a57a63396ef5eb13ecb214ad65a645946849cdd5893f1fe3d",
+  "thresholdsCommit": "2e23a64457c0606930e4eb943591539ac13151a8",
+  "thresholdsTag": "f0f861fa325ebf846d7e3a40545a0b76f5416265",
+  "operator": "Dave",
+  "job": "aforo-p4-runner-c3",
+  "tasks": 30,
+  "correlationPrefix": "p4-c3-base-base-r2",
+  "correlationHex": "42610051",
+  "eventId": "25ee2d56-128d-40af-9002-0c0c0a586558",
+  "sectorId": "78d60129-33ec-45d6-8899-a3dfa8c49129",
+  "warmupEventId": "",
+  "warmupSectorId": "",
+  "capacity": 5000,
+  "envCheck": {
+    "ok": true,
+    "status": "OK"
+  },
+  "calibrationRunId": "c3-base-cal-r0",
+  "calibrationFailed": false,
+  "cooldownVerified": false,
+  "cooldown": {
+    "gateway": {
+      "minInstances": 1,
+      "maxInstancesObserved": 2,
+      "ok": false
+    },
+    "queue": {
+      "minInstances": 1,
+      "maxInstancesObserved": 1,
+      "ok": true
+    }
+  },
+  "start": "2026-12-18T22:33:48.872Z",
+  "end": "2026-12-18T22:45:37.132Z",
+  "jobExit": 0,
+  "jobExecution": "aforo-p4-runner-c3-6twx6",
+  "preflightWaitS": 0.005,
+  "logs": {
+    "count": 15128,
+    "complete": true,
+    "filter": "timestamp>=\"2026-12-18T22:32:54.905Z\" AND timestamp<=\"2026-12-18T22:47:37.132Z\" AND jsonPayload.correlationId=~\"^42610051-\""
+  },
+  "logsIncomplete": false,
+  "generatorMemPeakBytes": 126623744,
+  "generatorCpuPct": 4.233870967741938,
+  "cooldownLaunch": false,
+  "t0Check": {
+    "ok": true,
+    "causes": [],
+    "lateStartS": 0,
+    "detail": {
+      "aforo-gateway": {
+        "prewarmMin": 1,
+        "maxInLast3Min": 1,
+        "atFirstArrival": 1,
+        "buckets": 3
+      },
+      "aforo-queue": {
+        "prewarmMin": 1,
+        "maxInLast3Min": 1,
+        "atFirstArrival": 1,
+        "buckets": 3
+      }
+    }
+  }
+}
