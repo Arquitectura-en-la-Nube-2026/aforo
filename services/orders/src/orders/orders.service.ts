@@ -52,9 +52,15 @@ export class OrdersService {
     const correlationId = getCorrelationId() ?? randomUUID();
     if (queuePass) this.logger.log({ event: 'queue_pass_received', queuePass });
 
+    // T1' (DEF-06): absolute deadline = now + the inventory response timeout; undefined when the flag is off.
+    const deadlineAtMs = this.config.deadlineIntoInventory
+      ? Date.now() + this.config.http.responseTimeoutMs
+      : undefined;
     const reservation = await this.inventory.createReservation(
       { ...dto, buyerId },
-      { idempotencyKey, correlationId, buyerId },
+      deadlineAtMs === undefined
+        ? { idempotencyKey, correlationId, buyerId }
+        : { idempotencyKey, correlationId, buyerId, deadlineAtMs },
     );
     const order = await this.orders.insert({
       id: randomUUID(),

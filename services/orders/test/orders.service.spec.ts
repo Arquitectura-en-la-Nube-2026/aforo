@@ -36,3 +36,46 @@ describe('OrdersService.createOrder', () => {
     });
   });
 });
+
+describe("T1' X-Request-Deadline on the inventory call", () => {
+  const build = (deadlineIntoInventory: boolean) => {
+    const request = jest.fn().mockResolvedValue({
+      status: 201,
+      body: { reservationId: 'r-1', expiresAt: new Date(), unitPriceCents: 1000, totalCents: 2000 },
+    });
+    const orders = {
+      insert: jest.fn(async (o: Partial<OrderRow>) => ({ ...o, status: 'PENDING_PAYMENT', createdAt: new Date(), paidAt: null })),
+    } as unknown as OrdersRepository;
+    const config = {
+      serviceVersion: 'v',
+      deadlineIntoInventory,
+      http: { responseTimeoutMs: 2000 },
+      inventoryUrl: 'http://inv',
+    } as AppConfig;
+    const client = new InventoryClient(config, { request } as never, { header: async () => ({}) } as never);
+    const service = new OrdersService(config, orders, {} as PaymentsRepository, client, {} as PaymentGateway);
+    return { service, request };
+  };
+  const dto = { eventId: 'e-1', sectorId: 's-1', quantity: 2 };
+
+  afterEach(() => jest.restoreAllMocks());
+
+  it('sends now + response timeout as epoch ms when on', async () => {
+    jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+    const { service, request } = build(true);
+    const before = Date.now();
+    await service.createOrder('b-1', dto, 'k-1');
+    const after = Date.now();
+    const value = Number(request.mock.calls[0][0].headers['x-request-deadline']);
+    expect(Number.isInteger(value)).toBe(true);
+    expect(value).toBeGreaterThanOrEqual(before + 2000);
+    expect(value).toBeLessThanOrEqual(after + 2000);
+  });
+
+  it('sends no header when off', async () => {
+    jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+    const { service, request } = build(false);
+    await service.createOrder('b-1', dto, 'k-1');
+    expect(request.mock.calls[0][0].headers).not.toHaveProperty('x-request-deadline');
+  });
+});

@@ -82,6 +82,19 @@ header is sent downstream because `contracts/conventions.md` defines none. Off: 
 | `DEADLINE_MIN_REMAINING_MS` | `300` | Fail-fast floor |
 | `DEADLINE_SAFETY_MARGIN_MS` | `100` | Margin subtracted from the remaining budget |
 
+### Tactic T1': deadline into inventory (flag, default off)
+
+DEF-06: Inventory can commit a reservation after Orders gave up waiting (response timeout 2.0 s). With
+`DEADLINE_INTO_INVENTORY=on`, `createOrder` sends `X-Request-Deadline: <absolute UTC epoch milliseconds>`
+(now + `HTTP_RESPONSE_TIMEOUT_MS`) on `POST /internal/v1/reservations`, so Inventory can roll back instead of
+committing late (its `DEADLINE_ROLLBACK` flag). Internal header, not in the OpenAPI contract. Orders sends no
+release call (it would conflict with idempotent client retries). Independent of `DEADLINE_PROPAGATION`. Off:
+no header, unchanged request.
+
+| Variable | Default | Meaning |
+| -------- | ------- | ------- |
+| `DEADLINE_INTO_INVENTORY` | `off` | `on` / `off` |
+
 ## Suggested modules
 
 `orders/` (aggregate + saga), `payments/` (port `PaymentGateway` + HTTP adapter with the

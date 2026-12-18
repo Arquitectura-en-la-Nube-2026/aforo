@@ -41,3 +41,18 @@ describe('config: T1 deadline flag', () => {
     expect(() => loadConfig({ ...env, DEADLINE_PROPAGATION: 'yes' })).toThrow('DEADLINE_PROPAGATION');
   });
 });
+
+describe("config: T1' DEADLINE_INTO_INVENTORY flag", () => {
+  const env = parseEnv(join(__dirname, '..', '.env.example'));
+
+  it('defaults to off and is independent of DEADLINE_PROPAGATION', () => {
+    expect(loadConfig(env).deadlineIntoInventory).toBe(false);
+    const c = loadConfig({ ...env, DEADLINE_INTO_INVENTORY: 'on' });
+    expect(c.deadlineIntoInventory).toBe(true);
+    expect(c.deadline.enabled).toBe(false);
+    expect(loadConfig({ ...env, DEADLINE_PROPAGATION: 'on' }).deadlineIntoInventory).toBe(false);
+  });
+  it('rejects other values', () => {
+    expect(() => loadConfig({ ...env, DEADLINE_INTO_INVENTORY: 'yes' })).toThrow('DEADLINE_INTO_INVENTORY');
+  });
+});

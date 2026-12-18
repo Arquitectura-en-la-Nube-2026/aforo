@@ -15,6 +15,8 @@ export interface AppConfig {
   http: { connectTimeoutMs: number; responseTimeoutMs: number };
   /** Tactic T1 (C2): deadline propagation + fail fast on the payment call. Off = the current behaviour. */
   deadline: { enabled: boolean; budgetMs: number; minRemainingMs: number; safetyMarginMs: number };
+  /** Tactic T1' (DEF-06): send X-Request-Deadline on the inventory reservation call. Independent of `deadline`. */
+  deadlineIntoInventory: boolean;
   resilience: {
     failureThreshold: number;
     resetTimeoutMs: number;
@@ -78,6 +80,7 @@ export function loadConfig(env: Env = process.env): AppConfig {
       minRemainingMs: int(env, 'DEADLINE_MIN_REMAINING_MS', 300),
       safetyMarginMs: int(env, 'DEADLINE_SAFETY_MARGIN_MS', 100),
     },
+    deadlineIntoInventory: flag(env, 'DEADLINE_INTO_INVENTORY'),
     resilience: {
       failureThreshold: int(env, 'CB_FAILURE_THRESHOLD', 5),
       resetTimeoutMs: int(env, 'CB_RESET_TIMEOUT_MS', 30000),
