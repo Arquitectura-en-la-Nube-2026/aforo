@@ -1,3 +1,4 @@
+import { StructuredLogger } from "@aforo/common";
 import { Global, MiddlewareConsumer, Module, NestModule } from "@nestjs/common";
 import { APP_FILTER } from "@nestjs/core";
 import {
@@ -43,8 +44,17 @@ class CoreModule {}
     {
       provide: EXPIRY_SCHEDULER,
       inject: [INVENTORY_CONFIG],
-      useFactory: (c: InventoryConfig): ExpiryScheduler =>
-        c.expiryScheduler === "local" ? new LocalExpiryScheduler(c.selfUrl) : new CloudTasksExpiryScheduler(c),
+      useFactory: (c: InventoryConfig): ExpiryScheduler => {
+        if (c.expiryScheduler === "local") return new LocalExpiryScheduler(c.selfUrl);
+        new StructuredLogger(process.env.K_SERVICE ?? process.env.SERVICE_NAME ?? "inventory").write(
+          "INFO",
+          "tactic.t_c1",
+          { mode: c.tC1 ? "on" : "off", tasksMaxSockets: c.tC1 ? c.tC1TasksMaxSockets : undefined },
+        );
+        const scheduler = new CloudTasksExpiryScheduler(c);
+        void scheduler.warm(); // T(C1) only; one awaited-and-caught token fetch, never throws
+        return scheduler;
+      },
     },
   ],
   exports: [ExpireSweep],
