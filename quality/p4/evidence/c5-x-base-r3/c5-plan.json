@@ -1,0 +1,20 @@
+{
+  "measureEnd": "2026-12-18T18:16:04.526Z",
+  "measureStart": "2026-12-18T18:01:04.526Z",
+  "warmUpOrdersCreated": 150,
+  "warmUpS": 30.001,
+  "arrivals": {
+    "get": 1800,
+    "order": 6300,
+    "events": 900
+  },
+  "loginsS": 28.752,
+  "measureS": 900,
+  "mixPerS": {
+    "events": 1,
+    "get": 2,
+    "order": 7
+  },
+  "variant": "X",
+  "warmUpRequests": 150
+}
