@@ -589,3 +589,12 @@ scenarios.json c2.A and c2.B: fault.atS = 55; remove fault.atSProvisional; recor
 ### 11.7 C3 GATE-B: representational equivalence (recorded 2026-12-18 16:18 -05, before C3 BASE cal/r1; rule pre-approved by Julian, W-25)
 - Gate smoke `c3-gate-base-r0`: c3 gate | INCOMPLETE | the smoke sent 4466 < 6100 requests: it cannot exercise the quota (23 distinct IPs vs 100 required (ceil(3000 x 2 / 60)); 4466 requests sent (>= 6100 needed), 194.2 per IP on average, max 374 on one IP; 429: 1706 client / 1706 gateway log)
 - `RATE_LIMIT_QUEUE_PER_MIN` raised to 6000 (= requiredIps x quota: the whole modelled wave from one egress IP is not limited) via `p4-flag gateway`, during C3 only, removed after r3 and before C4. Declared validity threat: C3 measures the waiting room without the per-IP limiter; with AC5 cut, the limiter is not verified anywhere in P4 (report section 7).
+
+### 11.8 Access-token refresh in `lib/gcp.mjs`; r1 telemetry re-acquired (recorded 2026-12-18 17:24 -05, before C3 BASE r2)
+- `c3-base-base-r1` came out INCONCLUSIVE ("C3 cool-down not verified"). The cause is a tool fault, not the system:
+  - `monitoring.json` holds `instance_count: monitoring 401 (invalid authentication credentials)`.
+  - `accessToken()` cached one `gcloud auth print-access-token` for the whole process, and it expired during the ~20 min run.
+  - So t0Check had no instance counts, and S5/S6 were null.
+- **Fix (tool only; thresholds, stimulus and mechanism unchanged):** the token is re-fetched every 4 min.
+- **r1:** its Cloud Monitoring telemetry is re-acquired for the *same* window (`monitoring.json` startTime/endTime). Then metrics, t0Check and verdict are recomputed with the unchanged p4-run step 7b code. No load is re-run.
+- The original verdict file is kept as `verdict.inconclusive-401.txt`.
