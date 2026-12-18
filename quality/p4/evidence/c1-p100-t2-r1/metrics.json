@@ -1,0 +1,227 @@
+{
+  "runId": "c1-p100-t2-r1",
+  "extractor": "scripts/c1.metrics.mjs",
+  "measures": {
+    "M1": {
+      "value": 614,
+      "detail": {
+        "stat": "p95 ms, inventory log latencyMs, 201 + aborted lines censored at 2000 ms (>=)",
+        "lines201": 40,
+        "aborted": 0,
+        "censorMs": 2000,
+        "p95_201_only_ms": 614,
+        "coverage": {
+          "inv201Lines": 40,
+          "k6_201": 40,
+          "inv409Lines": 1960,
+          "k6_409": 1960
+        },
+        "inventoryByStatus": {
+          "201": 40,
+          "409": 1960
+        },
+        "perPulse": {
+          "p1": 614,
+          "p2": null,
+          "p3": null,
+          "p4": null
+        },
+        "perPulseNote": "diagnostic only; the verdict uses the overall M1 (DEVIATIONS §10)"
+      }
+    },
+    "M2": {
+      "value": 102,
+      "detail": {
+        "stat": "p95 ms, inventory log latencyMs, 409",
+        "lines409": 1960,
+        "coverage": {
+          "inv201Lines": 40,
+          "k6_201": 40,
+          "inv409Lines": 1960,
+          "k6_409": 1960
+        }
+      }
+    },
+    "M3": {
+      "value": 0,
+      "detail": {
+        "rawOversell": 0,
+        "perSector": [
+          {
+            "sectorId": "7ba63ce2-7ee9-4e58-b73a-ea0e7e1da6b8",
+            "capacity": 100,
+            "available": 0,
+            "reserved": 100,
+            "oversell": 0,
+            "availabilityDrift": 0
+          }
+        ]
+      }
+    },
+    "M4": {
+      "value": 0,
+      "detail": {
+        "source": "planned - 201 - 409(SOLD_OUT|LIMIT_EXCEEDED)",
+        "errors": 0,
+        "denominator": 2000,
+        "plannedArrivals": 2000,
+        "answered201": 40,
+        "conflict409Expected": 1960,
+        "conflict409Unexpected": 0,
+        "droppedMeasure": 0,
+        "droppedAllScenarios": 0,
+        "requests": 2000,
+        "errorClasses": {
+          "internal_upstream": 0,
+          "internal_inventory": 0,
+          "internal_other": 0,
+          "platform": 0,
+          "transport": 0,
+          "other": 0
+        },
+        "byStatus": {
+          "201": 40,
+          "409": 1960
+        }
+      }
+    },
+    "M5": {
+      "value": 0,
+      "detail": {
+        "t": "2026-12-18T12:18:53.610Z",
+        "reservations": 0,
+        "measureEnd": "2026-12-18T12:17:52.078Z"
+      }
+    },
+    "M6": {
+      "value": 1157.399,
+      "detail": {
+        "stat": "k6 entry p95 ms, 201 only",
+        "p95_409_ms": 398.884,
+        "p95_all_ms": 508.449
+      }
+    },
+    "entry_p95_all_ms": 508.449,
+    "entry_p95_409_ms": 398.884,
+    "coverage": {
+      "inv201Lines": 40,
+      "k6_201": 40,
+      "inv409Lines": 1960,
+      "k6_409": 1960
+    },
+    "aborted": 0,
+    "requests": 2000,
+    "dropped_iterations": 0,
+    "window": {
+      "from": "2026-12-18T12:17:34.283Z",
+      "to": "2026-12-18T12:17:52.078Z"
+    },
+    "phases": {
+      "p1": {
+        "requests": 500,
+        "byStatus": {
+          "201": 40,
+          "409": 460
+        },
+        "M1": 614,
+        "M2": 353,
+        "M6": 1157.399,
+        "p95_409_ms": 583.613,
+        "errors": 0,
+        "aborted": 0,
+        "coverage": {
+          "inv201Lines": 40,
+          "k6_201": 40,
+          "inv409Lines": 460,
+          "k6_409": 460
+        }
+      },
+      "p2": {
+        "requests": 500,
+        "byStatus": {
+          "409": 500
+        },
+        "M1": null,
+        "M2": 25,
+        "M6": null,
+        "p95_409_ms": 76.062,
+        "errors": 0,
+        "aborted": 0,
+        "coverage": {
+          "inv201Lines": 0,
+          "k6_201": 0,
+          "inv409Lines": 500,
+          "k6_409": 500
+        }
+      },
+      "p3": {
+        "requests": 500,
+        "byStatus": {
+          "409": 500
+        },
+        "M1": null,
+        "M2": 27,
+        "M6": null,
+        "p95_409_ms": 93.003,
+        "errors": 0,
+        "aborted": 0,
+        "coverage": {
+          "inv201Lines": 0,
+          "k6_201": 0,
+          "inv409Lines": 500,
+          "k6_409": 500
+        }
+      },
+      "p4": {
+        "requests": 500,
+        "byStatus": {
+          "409": 500
+        },
+        "M1": null,
+        "M2": 25,
+        "M6": null,
+        "p95_409_ms": 78.741,
+        "errors": 0,
+        "aborted": 0,
+        "coverage": {
+          "inv201Lines": 0,
+          "k6_201": 0,
+          "inv409Lines": 500,
+          "k6_409": 500
+        }
+      }
+    },
+    "activity": {
+      "samples": 17,
+      "maxLockWaiters": 0,
+      "maxInventoryActive": 1,
+      "maxInventoryConnections": 6
+    },
+    "consistency": {
+      "buyersWithMultipleActive": 0,
+      "pendingWithoutReservation": 0,
+      "reservationsByStatus": {
+        "ACTIVE": 40
+      },
+      "ordersByStatus": {
+        "PENDING_PAYMENT": 40
+      }
+    }
+  },
+  "validity": {
+    "generatorCpuPct": 19.569471624266143,
+    "generatorCpuSource": "max sample inside the measured window",
+    "generatorCpuWindowSamples": 19,
+    "generatorCpuAvgPct": 10.34606957409131,
+    "generatorCpuMaxSamplePct": 79.3713163064833,
+    "generatorMemPeakBytes": 3076485120,
+    "preflightOk": true,
+    "calibrationFailed": false,
+    "droppedIterations": 0,
+    "droppedMeasureIterations": 0,
+    "plannedArrivals": 2000,
+    "seriesRows": 2150,
+    "logsRows": 10940,
+    "logsIncomplete": false
+  }
+}
