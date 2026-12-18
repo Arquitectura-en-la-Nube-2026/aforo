@@ -10,6 +10,8 @@ export interface AppConfig {
   frontendOrigin: string;
   webhookSecret: string;
   authMode: 'cloud' | 'dev';
+  /** Logged as `serviceVersion` (C5): the Cloud Run revision name, set by the platform. */
+  serviceVersion: string;
   http: { connectTimeoutMs: number; responseTimeoutMs: number };
   resilience: {
     failureThreshold: number;
@@ -54,6 +56,7 @@ export function loadConfig(env: Env = process.env): AppConfig {
     frontendOrigin: required(env, 'FRONTEND_ORIGIN').replace(/\/$/, ''),
     webhookSecret: required(env, 'WEBHOOK_SECRET'),
     authMode,
+    serviceVersion: env.K_REVISION || 'local',
     http: {
       connectTimeoutMs: int(env, 'HTTP_CONNECT_TIMEOUT_MS', 500),
       responseTimeoutMs: int(env, 'HTTP_RESPONSE_TIMEOUT_MS', 2000),

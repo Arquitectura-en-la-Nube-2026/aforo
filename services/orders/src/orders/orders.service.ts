@@ -65,6 +65,12 @@ export class OrdersService {
       unitPriceCents: reservation.unitPriceCents,
       totalCents: reservation.totalCents,
     });
+    this.logger.log({
+      event: 'order_created',
+      orderId: order.id,
+      reservationId: order.reservationId,
+      serviceVersion: this.config.serviceVersion,
+    });
     return toOrderCreated(order);
   }
 
