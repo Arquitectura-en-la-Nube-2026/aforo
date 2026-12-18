@@ -1,0 +1,3 @@
+t,event,source,detail
+2026-12-18T13:47:21.000Z,operator_fault_start,operator p4-mark,"{""logTimestamp"":""2026-12-18T13:47:24.249677820Z"",""receiveTimestamp"":""2026-12-18T13:47:24.249677820Z""}"
+2026-12-18T13:51:38.000Z,operator_fault_end,operator p4-mark,"{""logTimestamp"":""2026-12-18T13:51:39.537864679Z"",""receiveTimestamp"":""2026-12-18T13:51:39.537864679Z""}"

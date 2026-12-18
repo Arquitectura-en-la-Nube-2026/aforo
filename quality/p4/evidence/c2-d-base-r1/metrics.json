@@ -1,0 +1,165 @@
+{
+  "runId": "c2-d-base-r1",
+  "extractor": "scripts/c2.metrics.mjs",
+  "measures": {
+    "R1": {
+      "value": 1281,
+      "detail": {
+        "perPopulation": {
+          "pr": 828,
+          "pa": 453
+        },
+        "reservations": 1281,
+        "readAt": "2026-12-18T13:52:00.304Z",
+        "readAfterFaultEndS": null,
+        "readAfterLastRequestS": 62.871,
+        "earliestOrphanExpiresAt": "2026-12-18T13:56:58.960Z"
+      }
+    },
+    "R2": {
+      "value": null,
+      "detail": {
+        "cause": "fault not verified on the platform (no revision transition / payment_retry line found for the operator mark)",
+        "warmupRows": 150,
+        "measureToFaultS": null,
+        "sellOutAt": null
+      }
+    },
+    "R3": {
+      "value": null,
+      "detail": {
+        "cause": "fault not verified on the platform (no revision transition / payment_retry line found for the operator mark)",
+        "warmupRows": 150,
+        "measureToFaultS": null,
+        "sellOutAt": null
+      }
+    },
+    "R4": {
+      "value": 2,
+      "detail": {
+        "oversellRaw": -1385,
+        "buyersWithMultipleActive": 0,
+        "pendingWithoutReservation": 0,
+        "pendingWithInactiveReservation": 0,
+        "selfConflictPr": {
+          "activeReservationExists": 2,
+          "idempotencyConflict": 0,
+          "other409OnRetry": 0
+        },
+        "reservationsByStatus": {
+          "ACTIVE": 3915
+        },
+        "ordersByStatus": {
+          "PENDING_PAYMENT": 2634
+        }
+      }
+    },
+    "R5": {
+      "value": null,
+      "detail": {
+        "stat": "p95 ms, orders http.request latencyMs, payment intents started with the circuit OPEN",
+        "openIntervals": [],
+        "transitions": [],
+        "paymentIntentLines": 0,
+        "aborted": {
+          "lines": 0,
+          "byStatus": {}
+        },
+        "inOpen": 0,
+        "inOpenByStatus": {},
+        "cause": "no circuit_state OPEN line in logs.ndjson",
+        "k6PaymentIntentRows": 661
+      }
+    },
+    "R6": {
+      "value": null,
+      "detail": {
+        "cause": "fault not verified on the platform (no revision transition / payment_retry line found for the operator mark)"
+      }
+    },
+    "requests": {
+      "orders": 6964,
+      "paymentIntents": 661,
+      "byPop": {
+        "pr": {
+          "201": 1323,
+          "409": 2,
+          "500": 3239
+        },
+        "pa": {
+          "201": 1311,
+          "500": 1089
+        },
+        "pi": {
+          "400": 661
+        }
+      }
+    },
+    "outcomes": {
+      "pr": {
+        "buyers": 2400,
+        "final2xx": 1323,
+        "final409": 2,
+        "finalError": 1075,
+        "finalOther": 0,
+        "retried": 1087,
+        "maxAttempts": 3,
+        "retryThen409": 2
+      },
+      "pa": {
+        "buyers": 2400,
+        "final2xx": 1311,
+        "final409": 0,
+        "finalError": 1089,
+        "finalOther": 0,
+        "retried": 0,
+        "maxAttempts": 1,
+        "retryThen409": 0
+      },
+      "pi": {
+        "buyers": 661,
+        "final2xx": 0,
+        "final409": 0,
+        "finalError": 0,
+        "finalOther": 661,
+        "retried": 0,
+        "maxAttempts": 1,
+        "retryThen409": 0
+      }
+    },
+    "retries": 2164,
+    "gaveUp": 2164,
+    "dropped_iterations": 0,
+    "cidPopulationMismatch": 0,
+    "window": {
+      "from": "2026-12-18T13:46:47.000Z",
+      "to": "2026-12-18T13:50:57.433Z"
+    },
+    "sellOutAt": null,
+    "fault": {
+      "none": "fault not verified on the platform (no revision transition / payment_retry line found for the operator mark)"
+    },
+    "warmUp": {
+      "requests": 150,
+      "from": "2026-12-18T13:46:17.923Z",
+      "to": "2026-12-18T13:46:46.156Z"
+    },
+    "p95_orders_all_ms": 278.113
+  },
+  "validity": {
+    "generatorCpuPct": 21.599999999999998,
+    "generatorCpuSource": "max sample inside the measured window",
+    "generatorCpuWindowSamples": 251,
+    "generatorCpuAvgPct": 4.011206504586906,
+    "generatorCpuMaxSamplePct": 41.6,
+    "generatorMemPeakBytes": 3229392896,
+    "preflightOk": true,
+    "calibrationFailed": false,
+    "droppedIterations": 0,
+    "droppedMeasureIterations": 0,
+    "plannedArrivals": 4800,
+    "seriesRows": 7775,
+    "logsRows": 37031,
+    "logsIncomplete": false
+  }
+}
