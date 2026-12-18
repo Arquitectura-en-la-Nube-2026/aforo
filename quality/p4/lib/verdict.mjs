@@ -168,7 +168,9 @@ export function aggregate({ scenario: sidIn, variant, phase, evidence, threshold
     }
     if (def.everyRep && perRep.some((m) => m?.status === 'FAIL')) {
       results.push({ mid, def, status: 'FAIL' });
-      lines.push(`${sid}.${mid} | FAIL | violated on rep(s) ${valid.filter((_, i) => perRep[i]?.status === 'FAIL').map((r) => r.dir).join(', ')} (every rep)`);
+      const failed = valid.filter((_, i) => perRep[i]?.status === 'FAIL').map((r) => r.dir);
+      // Label only (W-11): the rule is unchanged; an everyRep measure fails the aggregate if ANY rep violates it.
+      lines.push(`${sid}.${mid} | FAIL | violated on ${failed.length} of ${valid.length} rep(s): ${failed.join(', ')} (everyRep measure: any violating rep fails the aggregate)`);
       continue;
     }
     const values = perRep.map((m) => m?.value).filter((v) => typeof v === 'number');

@@ -554,3 +554,7 @@ threshold literals, rep independence n/a — C4 abuse cases are not load-based a
 - Source run: c2-a-base-r0; loginsS=7.29; atS = ceil(1.3 x loginsS) + 45 = 55 s (rule of section 11, brief 71 item 1). Output of c2.atS.mjs: `loginsS=7.29 atS=55 predicted measureToFaultS=17.7 s (gate [12, 35])
 scenarios.json c2.A and c2.B: fault.atS = 55; remove fault.atSProvisional; record the r0 id, loginsS and atS in DEVIATIONS section 10 before r1`
 - scenarios.json c2.A and c2.B: fault.atS=55, atSProvisional removed. Fault magnitude and duration unchanged.
+
+### 11.3 verdict.mjs aggregate label (recorded 2026-12-18 05:30 -05, W-11; no rule change)
+- The everyRep FAIL line printed "violated on rep(s) <ids> (every rep)", which read as "violated on every rep" when only some reps violated (C2-B: only r3). Now: "violated on <n> of <N> rep(s): <ids> (everyRep measure: any violating rep fails the aggregate)". Rule, thresholds and verdicts unchanged; selftest 16/16.
+- Re-rendered aggregates (C1-N/P/P100, C2-A/B) in quality/p4/report/aggregates.txt. C2-B: R1/R4 violated on 1 of 3 reps (r3); aggregate FAIL as before.
