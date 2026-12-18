@@ -1,0 +1,3450 @@
+{
+  "startTime": "2026-12-18T16:08:52.153Z",
+  "endTime": "2026-12-18T16:22:55.555Z",
+  "series": {
+    "instance_count": [
+      {
+        "metric": {
+          "labels": {
+            "state": "active"
+          },
+          "type": "run.googleapis.com/container/instance_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "configuration_name": "aforo-catalog",
+            "revision_name": "aforo-catalog-00005-96q",
+            "project_id": "aforo-teamf",
+            "location": "southamerica-east1",
+            "service_name": "aforo-catalog"
+          }
+        },
+        "metricKind": "GAUGE",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:22:05.555Z",
+              "endTime": "2026-12-18T16:22:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:21:05.555Z",
+              "endTime": "2026-12-18T16:21:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:20:05.555Z",
+              "endTime": "2026-12-18T16:20:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:19:05.555Z",
+              "endTime": "2026-12-18T16:19:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:18:05.555Z",
+              "endTime": "2026-12-18T16:18:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:17:05.555Z",
+              "endTime": "2026-12-18T16:17:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:16:05.555Z",
+              "endTime": "2026-12-18T16:16:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:15:05.555Z",
+              "endTime": "2026-12-18T16:15:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:14:05.555Z",
+              "endTime": "2026-12-18T16:14:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:13:05.555Z",
+              "endTime": "2026-12-18T16:13:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:12:05.555Z",
+              "endTime": "2026-12-18T16:12:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:11:05.555Z",
+              "endTime": "2026-12-18T16:11:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:10:05.555Z",
+              "endTime": "2026-12-18T16:10:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:09:05.555Z",
+              "endTime": "2026-12-18T16:09:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "state": "idle"
+          },
+          "type": "run.googleapis.com/container/instance_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "location": "southamerica-east1",
+            "revision_name": "aforo-catalog-00005-96q",
+            "project_id": "aforo-teamf",
+            "service_name": "aforo-catalog",
+            "configuration_name": "aforo-catalog"
+          }
+        },
+        "metricKind": "GAUGE",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:22:05.555Z",
+              "endTime": "2026-12-18T16:22:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:21:05.555Z",
+              "endTime": "2026-12-18T16:21:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:20:05.555Z",
+              "endTime": "2026-12-18T16:20:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:19:05.555Z",
+              "endTime": "2026-12-18T16:19:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:18:05.555Z",
+              "endTime": "2026-12-18T16:18:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:17:05.555Z",
+              "endTime": "2026-12-18T16:17:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:16:05.555Z",
+              "endTime": "2026-12-18T16:16:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:15:05.555Z",
+              "endTime": "2026-12-18T16:15:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:14:05.555Z",
+              "endTime": "2026-12-18T16:14:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:13:05.555Z",
+              "endTime": "2026-12-18T16:13:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:12:05.555Z",
+              "endTime": "2026-12-18T16:12:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:11:05.555Z",
+              "endTime": "2026-12-18T16:11:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:10:05.555Z",
+              "endTime": "2026-12-18T16:10:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:09:05.555Z",
+              "endTime": "2026-12-18T16:09:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "state": "active"
+          },
+          "type": "run.googleapis.com/container/instance_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "project_id": "aforo-teamf",
+            "service_name": "aforo-gateway",
+            "revision_name": "aforo-gateway-00024-x86",
+            "configuration_name": "aforo-gateway",
+            "location": "southamerica-east1"
+          }
+        },
+        "metricKind": "GAUGE",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:22:05.555Z",
+              "endTime": "2026-12-18T16:22:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:21:05.555Z",
+              "endTime": "2026-12-18T16:21:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:20:05.555Z",
+              "endTime": "2026-12-18T16:20:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:19:05.555Z",
+              "endTime": "2026-12-18T16:19:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:18:05.555Z",
+              "endTime": "2026-12-18T16:18:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:17:05.555Z",
+              "endTime": "2026-12-18T16:17:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:16:05.555Z",
+              "endTime": "2026-12-18T16:16:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:15:05.555Z",
+              "endTime": "2026-12-18T16:15:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:14:05.555Z",
+              "endTime": "2026-12-18T16:14:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:13:05.555Z",
+              "endTime": "2026-12-18T16:13:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:12:05.555Z",
+              "endTime": "2026-12-18T16:12:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:11:05.555Z",
+              "endTime": "2026-12-18T16:11:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:10:05.555Z",
+              "endTime": "2026-12-18T16:10:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:09:05.555Z",
+              "endTime": "2026-12-18T16:09:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "state": "idle"
+          },
+          "type": "run.googleapis.com/container/instance_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "configuration_name": "aforo-gateway",
+            "location": "southamerica-east1",
+            "revision_name": "aforo-gateway-00024-x86",
+            "service_name": "aforo-gateway",
+            "project_id": "aforo-teamf"
+          }
+        },
+        "metricKind": "GAUGE",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:22:05.555Z",
+              "endTime": "2026-12-18T16:22:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:21:05.555Z",
+              "endTime": "2026-12-18T16:21:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:20:05.555Z",
+              "endTime": "2026-12-18T16:20:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:19:05.555Z",
+              "endTime": "2026-12-18T16:19:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:18:05.555Z",
+              "endTime": "2026-12-18T16:18:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:17:05.555Z",
+              "endTime": "2026-12-18T16:17:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:16:05.555Z",
+              "endTime": "2026-12-18T16:16:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:15:05.555Z",
+              "endTime": "2026-12-18T16:15:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:14:05.555Z",
+              "endTime": "2026-12-18T16:14:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:13:05.555Z",
+              "endTime": "2026-12-18T16:13:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:12:05.555Z",
+              "endTime": "2026-12-18T16:12:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:11:05.555Z",
+              "endTime": "2026-12-18T16:11:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:10:05.555Z",
+              "endTime": "2026-12-18T16:10:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:09:05.555Z",
+              "endTime": "2026-12-18T16:09:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "state": "active"
+          },
+          "type": "run.googleapis.com/container/instance_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "service_name": "aforo-inventory",
+            "location": "southamerica-east1",
+            "revision_name": "aforo-inventory-00009-jpp",
+            "configuration_name": "aforo-inventory",
+            "project_id": "aforo-teamf"
+          }
+        },
+        "metricKind": "GAUGE",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:22:05.555Z",
+              "endTime": "2026-12-18T16:22:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:21:05.555Z",
+              "endTime": "2026-12-18T16:21:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:20:05.555Z",
+              "endTime": "2026-12-18T16:20:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:19:05.555Z",
+              "endTime": "2026-12-18T16:19:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:18:05.555Z",
+              "endTime": "2026-12-18T16:18:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:17:05.555Z",
+              "endTime": "2026-12-18T16:17:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:16:05.555Z",
+              "endTime": "2026-12-18T16:16:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:15:05.555Z",
+              "endTime": "2026-12-18T16:15:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:14:05.555Z",
+              "endTime": "2026-12-18T16:14:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:13:05.555Z",
+              "endTime": "2026-12-18T16:13:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:12:05.555Z",
+              "endTime": "2026-12-18T16:12:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:11:05.555Z",
+              "endTime": "2026-12-18T16:11:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:10:05.555Z",
+              "endTime": "2026-12-18T16:10:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:09:05.555Z",
+              "endTime": "2026-12-18T16:09:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "state": "idle"
+          },
+          "type": "run.googleapis.com/container/instance_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "service_name": "aforo-inventory",
+            "revision_name": "aforo-inventory-00009-jpp",
+            "configuration_name": "aforo-inventory",
+            "project_id": "aforo-teamf",
+            "location": "southamerica-east1"
+          }
+        },
+        "metricKind": "GAUGE",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:22:05.555Z",
+              "endTime": "2026-12-18T16:22:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:21:05.555Z",
+              "endTime": "2026-12-18T16:21:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:20:05.555Z",
+              "endTime": "2026-12-18T16:20:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:19:05.555Z",
+              "endTime": "2026-12-18T16:19:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:18:05.555Z",
+              "endTime": "2026-12-18T16:18:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:17:05.555Z",
+              "endTime": "2026-12-18T16:17:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:16:05.555Z",
+              "endTime": "2026-12-18T16:16:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:15:05.555Z",
+              "endTime": "2026-12-18T16:15:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:14:05.555Z",
+              "endTime": "2026-12-18T16:14:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:13:05.555Z",
+              "endTime": "2026-12-18T16:13:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:12:05.555Z",
+              "endTime": "2026-12-18T16:12:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:11:05.555Z",
+              "endTime": "2026-12-18T16:11:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:10:05.555Z",
+              "endTime": "2026-12-18T16:10:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:09:05.555Z",
+              "endTime": "2026-12-18T16:09:05.555Z"
+            },
+            "value": {
+              "int64Value": "2"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "state": "active"
+          },
+          "type": "run.googleapis.com/container/instance_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "configuration_name": "aforo-orders",
+            "revision_name": "aforo-orders-00019-wxk",
+            "service_name": "aforo-orders",
+            "location": "southamerica-east1",
+            "project_id": "aforo-teamf"
+          }
+        },
+        "metricKind": "GAUGE",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:22:05.555Z",
+              "endTime": "2026-12-18T16:22:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:21:05.555Z",
+              "endTime": "2026-12-18T16:21:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:20:05.555Z",
+              "endTime": "2026-12-18T16:20:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:19:05.555Z",
+              "endTime": "2026-12-18T16:19:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:18:05.555Z",
+              "endTime": "2026-12-18T16:18:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:17:05.555Z",
+              "endTime": "2026-12-18T16:17:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:16:05.555Z",
+              "endTime": "2026-12-18T16:16:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:15:05.555Z",
+              "endTime": "2026-12-18T16:15:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:14:05.555Z",
+              "endTime": "2026-12-18T16:14:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:13:05.555Z",
+              "endTime": "2026-12-18T16:13:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:12:05.555Z",
+              "endTime": "2026-12-18T16:12:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:11:05.555Z",
+              "endTime": "2026-12-18T16:11:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:10:05.555Z",
+              "endTime": "2026-12-18T16:10:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:09:05.555Z",
+              "endTime": "2026-12-18T16:09:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "state": "idle"
+          },
+          "type": "run.googleapis.com/container/instance_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "configuration_name": "aforo-orders",
+            "service_name": "aforo-orders",
+            "revision_name": "aforo-orders-00019-wxk",
+            "project_id": "aforo-teamf",
+            "location": "southamerica-east1"
+          }
+        },
+        "metricKind": "GAUGE",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:22:05.555Z",
+              "endTime": "2026-12-18T16:22:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:21:05.555Z",
+              "endTime": "2026-12-18T16:21:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:20:05.555Z",
+              "endTime": "2026-12-18T16:20:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:19:05.555Z",
+              "endTime": "2026-12-18T16:19:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:18:05.555Z",
+              "endTime": "2026-12-18T16:18:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:17:05.555Z",
+              "endTime": "2026-12-18T16:17:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:16:05.555Z",
+              "endTime": "2026-12-18T16:16:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:15:05.555Z",
+              "endTime": "2026-12-18T16:15:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:14:05.555Z",
+              "endTime": "2026-12-18T16:14:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:13:05.555Z",
+              "endTime": "2026-12-18T16:13:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:12:05.555Z",
+              "endTime": "2026-12-18T16:12:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:11:05.555Z",
+              "endTime": "2026-12-18T16:11:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:10:05.555Z",
+              "endTime": "2026-12-18T16:10:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:09:05.555Z",
+              "endTime": "2026-12-18T16:09:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "state": "active"
+          },
+          "type": "run.googleapis.com/container/instance_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "configuration_name": "aforo-prewarmer",
+            "project_id": "aforo-teamf",
+            "service_name": "aforo-prewarmer",
+            "revision_name": "aforo-prewarmer-00003-gen",
+            "location": "southamerica-east1"
+          }
+        },
+        "metricKind": "GAUGE",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:22:05.555Z",
+              "endTime": "2026-12-18T16:22:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:21:05.555Z",
+              "endTime": "2026-12-18T16:21:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:20:05.555Z",
+              "endTime": "2026-12-18T16:20:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:19:05.555Z",
+              "endTime": "2026-12-18T16:19:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:18:05.555Z",
+              "endTime": "2026-12-18T16:18:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:17:05.555Z",
+              "endTime": "2026-12-18T16:17:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:16:05.555Z",
+              "endTime": "2026-12-18T16:16:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:15:05.555Z",
+              "endTime": "2026-12-18T16:15:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:14:05.555Z",
+              "endTime": "2026-12-18T16:14:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:13:05.555Z",
+              "endTime": "2026-12-18T16:13:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:12:05.555Z",
+              "endTime": "2026-12-18T16:12:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:11:05.555Z",
+              "endTime": "2026-12-18T16:11:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:10:05.555Z",
+              "endTime": "2026-12-18T16:10:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:09:05.555Z",
+              "endTime": "2026-12-18T16:09:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "state": "idle"
+          },
+          "type": "run.googleapis.com/container/instance_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "service_name": "aforo-prewarmer",
+            "location": "southamerica-east1",
+            "configuration_name": "aforo-prewarmer",
+            "project_id": "aforo-teamf",
+            "revision_name": "aforo-prewarmer-00003-gen"
+          }
+        },
+        "metricKind": "GAUGE",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:22:05.555Z",
+              "endTime": "2026-12-18T16:22:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:21:05.555Z",
+              "endTime": "2026-12-18T16:21:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:20:05.555Z",
+              "endTime": "2026-12-18T16:20:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:19:05.555Z",
+              "endTime": "2026-12-18T16:19:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:18:05.555Z",
+              "endTime": "2026-12-18T16:18:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:17:05.555Z",
+              "endTime": "2026-12-18T16:17:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:16:05.555Z",
+              "endTime": "2026-12-18T16:16:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:15:05.555Z",
+              "endTime": "2026-12-18T16:15:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:14:05.555Z",
+              "endTime": "2026-12-18T16:14:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:13:05.555Z",
+              "endTime": "2026-12-18T16:13:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:12:05.555Z",
+              "endTime": "2026-12-18T16:12:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:11:05.555Z",
+              "endTime": "2026-12-18T16:11:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:10:05.555Z",
+              "endTime": "2026-12-18T16:10:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:09:05.555Z",
+              "endTime": "2026-12-18T16:09:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "state": "active"
+          },
+          "type": "run.googleapis.com/container/instance_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "project_id": "aforo-teamf",
+            "service_name": "aforo-queue",
+            "configuration_name": "aforo-queue",
+            "revision_name": "aforo-queue-00024-t6s",
+            "location": "southamerica-east1"
+          }
+        },
+        "metricKind": "GAUGE",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:22:05.555Z",
+              "endTime": "2026-12-18T16:22:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:21:05.555Z",
+              "endTime": "2026-12-18T16:21:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:20:05.555Z",
+              "endTime": "2026-12-18T16:20:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:19:05.555Z",
+              "endTime": "2026-12-18T16:19:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:18:05.555Z",
+              "endTime": "2026-12-18T16:18:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:17:05.555Z",
+              "endTime": "2026-12-18T16:17:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:16:05.555Z",
+              "endTime": "2026-12-18T16:16:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:15:05.555Z",
+              "endTime": "2026-12-18T16:15:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:14:05.555Z",
+              "endTime": "2026-12-18T16:14:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:13:05.555Z",
+              "endTime": "2026-12-18T16:13:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:12:05.555Z",
+              "endTime": "2026-12-18T16:12:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:11:05.555Z",
+              "endTime": "2026-12-18T16:11:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:10:05.555Z",
+              "endTime": "2026-12-18T16:10:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:09:05.555Z",
+              "endTime": "2026-12-18T16:09:05.555Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "state": "idle"
+          },
+          "type": "run.googleapis.com/container/instance_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "location": "southamerica-east1",
+            "service_name": "aforo-queue",
+            "revision_name": "aforo-queue-00024-t6s",
+            "configuration_name": "aforo-queue",
+            "project_id": "aforo-teamf"
+          }
+        },
+        "metricKind": "GAUGE",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:22:05.555Z",
+              "endTime": "2026-12-18T16:22:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:21:05.555Z",
+              "endTime": "2026-12-18T16:21:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:20:05.555Z",
+              "endTime": "2026-12-18T16:20:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:19:05.555Z",
+              "endTime": "2026-12-18T16:19:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:18:05.555Z",
+              "endTime": "2026-12-18T16:18:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:17:05.555Z",
+              "endTime": "2026-12-18T16:17:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:16:05.555Z",
+              "endTime": "2026-12-18T16:16:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:15:05.555Z",
+              "endTime": "2026-12-18T16:15:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:14:05.555Z",
+              "endTime": "2026-12-18T16:14:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:13:05.555Z",
+              "endTime": "2026-12-18T16:13:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:12:05.555Z",
+              "endTime": "2026-12-18T16:12:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:11:05.555Z",
+              "endTime": "2026-12-18T16:11:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:10:05.555Z",
+              "endTime": "2026-12-18T16:10:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:09:05.555Z",
+              "endTime": "2026-12-18T16:09:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "state": "active"
+          },
+          "type": "run.googleapis.com/container/instance_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "configuration_name": "aforo-web",
+            "revision_name": "aforo-web-00005-2kx",
+            "project_id": "aforo-teamf",
+            "location": "southamerica-east1",
+            "service_name": "aforo-web"
+          }
+        },
+        "metricKind": "GAUGE",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:10:05.555Z",
+              "endTime": "2026-12-18T16:10:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:09:05.555Z",
+              "endTime": "2026-12-18T16:09:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "state": "idle"
+          },
+          "type": "run.googleapis.com/container/instance_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "configuration_name": "aforo-web",
+            "project_id": "aforo-teamf",
+            "service_name": "aforo-web",
+            "location": "southamerica-east1",
+            "revision_name": "aforo-web-00005-2kx"
+          }
+        },
+        "metricKind": "GAUGE",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:10:05.555Z",
+              "endTime": "2026-12-18T16:10:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:09:05.555Z",
+              "endTime": "2026-12-18T16:09:05.555Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          }
+        ]
+      }
+    ],
+    "request_count": {
+      "error": "monitoring 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Quota exceeded for quota metric 'Time series queries' and limit 'Time series queries per minute' of service 'monitoring.googleapis.com' for consumer 'project_number:32555940559'.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@"
+    },
+    "startup_latencies": [
+      {
+        "metric": {
+          "type": "run.googleapis.com/container/startup_latencies"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "location": "southamerica-east1",
+            "revision_name": "aforo-catalog-00005-96q",
+            "project_id": "aforo-teamf",
+            "configuration_name": "aforo-catalog",
+            "service_name": "aforo-catalog"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "DISTRIBUTION",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:21:00.001Z",
+              "endTime": "2026-12-18T16:22:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:20:00.001Z",
+              "endTime": "2026-12-18T16:21:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:19:00.001Z",
+              "endTime": "2026-12-18T16:20:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:18:00.001Z",
+              "endTime": "2026-12-18T16:19:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:17:00.001Z",
+              "endTime": "2026-12-18T16:18:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:16:00.001Z",
+              "endTime": "2026-12-18T16:17:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:15:00.001Z",
+              "endTime": "2026-12-18T16:16:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:14:00.001Z",
+              "endTime": "2026-12-18T16:15:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:13:00.001Z",
+              "endTime": "2026-12-18T16:14:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:12:00.001Z",
+              "endTime": "2026-12-18T16:13:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:11:00.001Z",
+              "endTime": "2026-12-18T16:12:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:10:00.001Z",
+              "endTime": "2026-12-18T16:11:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:09:00.001Z",
+              "endTime": "2026-12-18T16:10:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:08:00.001Z",
+              "endTime": "2026-12-18T16:09:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "type": "run.googleapis.com/container/startup_latencies"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "project_id": "aforo-teamf",
+            "location": "southamerica-east1",
+            "configuration_name": "aforo-gateway",
+            "revision_name": "aforo-gateway-00024-x86",
+            "service_name": "aforo-gateway"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "DISTRIBUTION",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:21:00.001Z",
+              "endTime": "2026-12-18T16:22:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:20:00.001Z",
+              "endTime": "2026-12-18T16:21:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:19:00.001Z",
+              "endTime": "2026-12-18T16:20:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:18:00.001Z",
+              "endTime": "2026-12-18T16:19:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:17:00.001Z",
+              "endTime": "2026-12-18T16:18:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:16:00.001Z",
+              "endTime": "2026-12-18T16:17:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:15:00.001Z",
+              "endTime": "2026-12-18T16:16:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:14:00.001Z",
+              "endTime": "2026-12-18T16:15:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:13:00.001Z",
+              "endTime": "2026-12-18T16:14:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:12:00.001Z",
+              "endTime": "2026-12-18T16:13:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:11:00.001Z",
+              "endTime": "2026-12-18T16:12:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:10:00.001Z",
+              "endTime": "2026-12-18T16:11:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:09:00.001Z",
+              "endTime": "2026-12-18T16:10:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:08:00.001Z",
+              "endTime": "2026-12-18T16:09:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "type": "run.googleapis.com/container/startup_latencies"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "project_id": "aforo-teamf",
+            "revision_name": "aforo-inventory-00009-jpp",
+            "location": "southamerica-east1",
+            "service_name": "aforo-inventory",
+            "configuration_name": "aforo-inventory"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "DISTRIBUTION",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:21:00.001Z",
+              "endTime": "2026-12-18T16:22:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:20:00.001Z",
+              "endTime": "2026-12-18T16:21:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:19:00.001Z",
+              "endTime": "2026-12-18T16:20:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:18:00.001Z",
+              "endTime": "2026-12-18T16:19:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:17:00.001Z",
+              "endTime": "2026-12-18T16:18:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:16:00.001Z",
+              "endTime": "2026-12-18T16:17:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:15:00.001Z",
+              "endTime": "2026-12-18T16:16:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:14:00.001Z",
+              "endTime": "2026-12-18T16:15:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:13:00.001Z",
+              "endTime": "2026-12-18T16:14:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:12:00.001Z",
+              "endTime": "2026-12-18T16:13:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:11:00.001Z",
+              "endTime": "2026-12-18T16:12:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:10:00.001Z",
+              "endTime": "2026-12-18T16:11:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:09:00.001Z",
+              "endTime": "2026-12-18T16:10:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:08:00.001Z",
+              "endTime": "2026-12-18T16:09:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "type": "run.googleapis.com/container/startup_latencies"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "configuration_name": "aforo-orders",
+            "revision_name": "aforo-orders-00019-wxk",
+            "project_id": "aforo-teamf",
+            "location": "southamerica-east1",
+            "service_name": "aforo-orders"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "DISTRIBUTION",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:21:00.001Z",
+              "endTime": "2026-12-18T16:22:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:20:00.001Z",
+              "endTime": "2026-12-18T16:21:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:19:00.001Z",
+              "endTime": "2026-12-18T16:20:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:18:00.001Z",
+              "endTime": "2026-12-18T16:19:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:17:00.001Z",
+              "endTime": "2026-12-18T16:18:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:16:00.001Z",
+              "endTime": "2026-12-18T16:17:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:15:00.001Z",
+              "endTime": "2026-12-18T16:16:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:14:00.001Z",
+              "endTime": "2026-12-18T16:15:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:13:00.001Z",
+              "endTime": "2026-12-18T16:14:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:12:00.001Z",
+              "endTime": "2026-12-18T16:13:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:11:00.001Z",
+              "endTime": "2026-12-18T16:12:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:10:00.001Z",
+              "endTime": "2026-12-18T16:11:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:09:00.001Z",
+              "endTime": "2026-12-18T16:10:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:08:00.001Z",
+              "endTime": "2026-12-18T16:09:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "type": "run.googleapis.com/container/startup_latencies"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "service_name": "aforo-prewarmer",
+            "location": "southamerica-east1",
+            "project_id": "aforo-teamf",
+            "revision_name": "aforo-prewarmer-00003-gen",
+            "configuration_name": "aforo-prewarmer"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "DISTRIBUTION",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:21:00.001Z",
+              "endTime": "2026-12-18T16:22:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:20:00.001Z",
+              "endTime": "2026-12-18T16:21:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:19:00.001Z",
+              "endTime": "2026-12-18T16:20:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:18:00.001Z",
+              "endTime": "2026-12-18T16:19:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:17:00.001Z",
+              "endTime": "2026-12-18T16:18:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:16:00.001Z",
+              "endTime": "2026-12-18T16:17:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:15:00.001Z",
+              "endTime": "2026-12-18T16:16:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:14:00.001Z",
+              "endTime": "2026-12-18T16:15:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:13:00.001Z",
+              "endTime": "2026-12-18T16:14:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:12:00.001Z",
+              "endTime": "2026-12-18T16:13:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:11:00.001Z",
+              "endTime": "2026-12-18T16:12:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:10:00.001Z",
+              "endTime": "2026-12-18T16:11:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:09:00.001Z",
+              "endTime": "2026-12-18T16:10:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:08:00.001Z",
+              "endTime": "2026-12-18T16:09:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "type": "run.googleapis.com/container/startup_latencies"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "location": "southamerica-east1",
+            "service_name": "aforo-queue",
+            "revision_name": "aforo-queue-00024-t6s",
+            "configuration_name": "aforo-queue",
+            "project_id": "aforo-teamf"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "DISTRIBUTION",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:21:00.001Z",
+              "endTime": "2026-12-18T16:22:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:20:00.001Z",
+              "endTime": "2026-12-18T16:21:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:19:00.001Z",
+              "endTime": "2026-12-18T16:20:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:18:00.001Z",
+              "endTime": "2026-12-18T16:19:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:17:00.001Z",
+              "endTime": "2026-12-18T16:18:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:16:00.001Z",
+              "endTime": "2026-12-18T16:17:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:15:00.001Z",
+              "endTime": "2026-12-18T16:16:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:14:00.001Z",
+              "endTime": "2026-12-18T16:15:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:13:00.001Z",
+              "endTime": "2026-12-18T16:14:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:12:00.001Z",
+              "endTime": "2026-12-18T16:13:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:11:00.001Z",
+              "endTime": "2026-12-18T16:12:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:10:00.001Z",
+              "endTime": "2026-12-18T16:11:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:09:00.001Z",
+              "endTime": "2026-12-18T16:10:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:08:00.001Z",
+              "endTime": "2026-12-18T16:09:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "type": "run.googleapis.com/container/startup_latencies"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "location": "southamerica-east1",
+            "configuration_name": "aforo-web",
+            "project_id": "aforo-teamf",
+            "revision_name": "aforo-web-00005-2kx",
+            "service_name": "aforo-web"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "DISTRIBUTION",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-18T16:08:00.001Z",
+              "endTime": "2026-12-18T16:09:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "exponentialBuckets": {
+                    "numFiniteBuckets": 106,
+                    "growthFactor": 1.1,
+                    "scale": 10
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "max_request_concurrencies": {
+      "error": "monitoring 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Quota exceeded for quota metric 'Time series queries' and limit 'Time series queries per minute' of service 'monitoring.googleapis.com' for consumer 'project_number:32555940559'.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@"
+    }
+  }
+}
