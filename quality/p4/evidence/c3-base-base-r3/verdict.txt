@@ -1,0 +1,7 @@
+C3.S1 | FAIL | 3284 ms (<= 2000 ms) [REPO E-01]
+C3.S2 | PASS | 0 (== 0) [REPO E-01]
+C3.S3 | PASS | 0 (== 0) [ASSUMPTION derived from E-01 (a lost stream = perceived lost place); the breakdown is the informative measure. Little's-law prediction committed in quality/p4/c3/prediction.md before the first C3 run]
+C3.S4 | PASS | 3.132 s (<= 60 s) [ASSUMPTION (E-03 recovery bound transferred)]
+C3.S5 | PASS | 11.733 s (<= 90 s) [REPO E-01]
+C3.S6 | FAIL | 511 (== 0) [REPO E-01]
+c3-base-base-r3 | FAIL | S1=3284! S2=0 S3=0 S4=3.132 S5=11.733 S6=511!
