@@ -18,6 +18,10 @@ export interface InventoryConfig {
   tC1: boolean;
   /** Socket cap of the T(C1) keep-alive agent. */
   tC1TasksMaxSockets: number;
+  /** Tactic T1' (DEF-06), default off: roll the reserve transaction back when X-Request-Deadline cannot be met. */
+  deadlineRollback: boolean;
+  /** Minimum remaining budget (ms) right before COMMIT; below it the transaction rolls back. */
+  deadlineRollbackMarginMs: number;
 }
 
 function required(env: NodeJS.ProcessEnv, name: string): string {
@@ -45,6 +49,11 @@ export function loadInventoryConfig(env = process.env): InventoryConfig {
   const tC1TasksMaxSockets = Number(env.T_C1_TASKS_MAX_SOCKETS ?? 16);
   if (!Number.isInteger(tC1TasksMaxSockets) || tC1TasksMaxSockets < 1)
     throw new Error("T_C1_TASKS_MAX_SOCKETS must be a positive integer");
+  const rollbackRaw = (env.DEADLINE_ROLLBACK?.trim() || "off").toLowerCase();
+  if (rollbackRaw !== "on" && rollbackRaw !== "off") throw new Error("DEADLINE_ROLLBACK must be on or off");
+  const deadlineRollbackMarginMs = Number(env.DEADLINE_ROLLBACK_MARGIN_MS?.trim() || 200);
+  if (!Number.isInteger(deadlineRollbackMarginMs) || deadlineRollbackMarginMs < 0)
+    throw new Error("DEADLINE_ROLLBACK_MARGIN_MS must be a non-negative integer");
   const cloud = expiryScheduler === "cloud-tasks";
 
   return {
@@ -64,5 +73,7 @@ export function loadInventoryConfig(env = process.env): InventoryConfig {
     tasksInvokerServiceAccount: cloud ? required(env, "TASKS_INVOKER_SERVICE_ACCOUNT") : "",
     tC1: tC1Raw === "on",
     tC1TasksMaxSockets,
+    deadlineRollback: rollbackRaw === "on",
+    deadlineRollbackMarginMs,
   };
 }

@@ -66,8 +66,14 @@ export class ReservationsService {
    * transaction back, so nothing is decremented. The expiry task is enqueued after the commit;
    * if that is lost, the housekeeping sweep expires the reservation within a minute (ADR-0003).
    */
-  async reserve(input: CreateReservation): Promise<Reservation> {
+  async reserve(input: CreateReservation, deadlineAtMs?: number): Promise<Reservation> {
     const reservationId = randomUUID();
+    // T1' (DEF-06): only with the flag on AND a valid X-Request-Deadline; otherwise the current path.
+    const deadline = this.config.deadlineRollback ? deadlineAtMs : undefined;
+    if (deadline !== undefined && deadline - Date.now() <= 0) {
+      this.logDeadlineRollback(deadline, "on_arrival", reservationId);
+      throw this.deadlineError();
+    }
     const reservation = await this.db.tx(async (q) => {
       const rules = await q.query<{ max_tickets_per_person: number; reservation_ttl_seconds: number }>(
         `SELECT max_tickets_per_person, reservation_ttl_seconds FROM event_projection
@@ -128,6 +134,13 @@ export class ReservationsService {
         );
       }
 
+      // T1' (DEF-06), last step before COMMIT: if the caller's budget is (nearly) gone, throw so the
+      // transaction rolls back and no reservation survives. The COMMIT itself is not covered.
+      if (deadline !== undefined && deadline - Date.now() < this.config.deadlineRollbackMarginMs) {
+        this.logDeadlineRollback(deadline, "before_commit", reservationId);
+        throw this.deadlineError();
+      }
+
       return {
         reservationId,
         status: "ACTIVE" as const,
@@ -149,6 +162,27 @@ export class ReservationsService {
       });
     }
     return reservation;
+  }
+
+  /**
+   * No generic timeout/unavailable code exists in contracts/openapi/inventory.yaml or conventions.md
+   * (PAYMENT_UNAVAILABLE is payment-specific), so this maps to the existing INTERNAL (500). The caller has
+   * already given up; Orders maps any inventory 5xx to INTERNAL as well. Errors are not stored by the
+   * idempotency interceptor, so a retry with the same key runs again.
+   */
+  private deadlineError(): DomainError {
+    return new DomainError("INTERNAL", "Request deadline exceeded; reservation rolled back");
+  }
+
+  private logDeadlineRollback(deadline: number, phase: "on_arrival" | "before_commit", reservationId: string): void {
+    this.logger.write("WARNING", "deadline_rollback", {
+      event: "deadline_rollback",
+      correlationId: getCorrelationId(),
+      phase,
+      reservationId,
+      remainingMs: deadline - Date.now(),
+      marginMs: this.config.deadlineRollbackMarginMs,
+    });
   }
 
   /** ACTIVE → CONFIRMED and the buyer's total grows. If expire won the race, returns EXPIRED. */

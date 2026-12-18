@@ -101,6 +101,23 @@ TEST_DATABASE_URL=postgres://inventory:test@127.0.0.1:5432/inventory_test npm te
 The concurrency test prints one `concurrency_evidence` line (counts, p50/p95) for the artifact. To
 run it against `dev`, see the header of `test/concurrency/concurrency.test.cjs`.
 
+## Tactic T1': deadline rollback (flag, default off)
+
+DEF-06: Orders gives up after 2.0 s but Inventory can still commit, leaving a seat held until the TTL.
+Internal header (not in the OpenAPI contract): `X-Request-Deadline: <absolute UTC epoch milliseconds>`, sent by
+Orders on `POST /internal/v1/reservations` when `DEADLINE_INTO_INVENTORY=on`. With `DEADLINE_ROLLBACK=on` and a
+valid header (digits only, otherwise ignored):
+
+1. Deadline already passed on arrival: rejected before the transaction opens.
+2. As the last step inside the reserve transaction (after the per-person limit check), if
+   `deadline - now < DEADLINE_ROLLBACK_MARGIN_MS`, it throws and the transaction rolls back: no reservation,
+   seats not decremented.
+
+Both answer `INTERNAL` (500): no timeout/unavailable code exists in this contract and none was invented.
+A retry with the same `Idempotency-Key` runs again (errors are not stored). Each trigger logs
+`deadline_rollback` with `phase`, `remainingMs`, `marginMs`. No release call is involved. Residual window: the
+COMMIT itself and the network return can still exceed the caller's timeout.
+
 ## Configuration
 
 See [.env.example](.env.example).
@@ -109,6 +126,9 @@ See [.env.example](.env.example).
 | -------- | ------- | ------- |
 | `T_C1` | `off` | Tactic T(C1). `on`: the Cloud Tasks `createTask` call uses a dedicated keep-alive `https.Agent` and the access token is fetched once at boot. `off`: the shared `HttpClient`, unchanged. |
 | `T_C1_TASKS_MAX_SOCKETS` | `16` | Socket cap of that agent (only with `T_C1=on`). |
+
+| `DEADLINE_ROLLBACK` | `off` | Tactic T1' (DEF-06). `on`: see below. `off`: unchanged, the header is ignored. |
+| `DEADLINE_ROLLBACK_MARGIN_MS` | `200` | Minimum remaining budget right before COMMIT (only with `DEADLINE_ROLLBACK=on`). |
 
 The mode is logged once at boot (`tactic.t_c1`). Terraform sets `T_C1=on` together with a larger
 `DB_POOL_MAX` and a single instance (`t_c1` switch in `infra/envs/dev`).

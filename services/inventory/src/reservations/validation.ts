@@ -38,3 +38,15 @@ export function parseCreateReservation(body: unknown): CreateReservation {
     buyerId: input.buyerId as string,
   };
 }
+
+/**
+ * X-Request-Deadline (internal header, tactic T1'): absolute UTC epoch milliseconds, digits only.
+ * Anything else (missing, empty, negative, decimal, ISO date, garbage) yields undefined, which means
+ * "no deadline" and the current behaviour.
+ */
+export function parseRequestDeadline(raw: string | string[] | undefined): number | undefined {
+  const value = (Array.isArray(raw) ? raw[0] : raw)?.trim();
+  if (!value || !/^\d{1,16}$/.test(value)) return undefined;
+  const ms = Number(value);
+  return Number.isSafeInteger(ms) && ms > 0 ? ms : undefined;
+}
