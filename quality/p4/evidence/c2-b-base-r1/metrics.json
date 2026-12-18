@@ -1,0 +1,163 @@
+{
+  "runId": "c2-b-base-r1",
+  "extractor": "scripts/c2.metrics.mjs",
+  "measures": {
+    "R1": {
+      "value": 0,
+      "detail": {
+        "perPopulation": {},
+        "reservations": 0,
+        "readAt": "2026-12-18T05:23:00.828Z",
+        "readAfterFaultEndS": 163.176,
+        "readAfterLastRequestS": 61.323,
+        "earliestOrphanExpiresAt": null
+      }
+    },
+    "R2": {
+      "value": 9.991,
+      "detail": {
+        "preFaultRequests": 358,
+        "preFaultSpanS": 18.011,
+        "preFaultP95Ms": 194.841,
+        "recoveredP95TargetMs": 389.682,
+        "sellOutAt": "2026-12-18T05:21:39.606Z",
+        "first2xxAfterFaultEnd": "2026-12-18T05:20:17.742Z",
+        "windowRecoveredAt": "2026-12-18T05:20:27.643Z",
+        "windowP95Ms": 237.396,
+        "tau": "2026-12-18T05:20:27.643Z",
+        "recovered": true,
+        "warmupRows": 150,
+        "measureToFaultS": 18.011
+      }
+    },
+    "R3": {
+      "value": 0.378,
+      "detail": {
+        "stat": "max s, k6 entry duration, requests overlapping the fault window",
+        "window": {
+          "from": "2026-12-18T05:20:17.643Z",
+          "to": "2026-12-18T05:20:27.643Z",
+          "rule": "[fault_start, fault_end + R2]"
+        },
+        "requests": 204,
+        "maxByPop": {
+          "pr": 0.297,
+          "pa": 0.378,
+          "pi": null
+        },
+        "byStatus": {
+          "201": 204
+        },
+        "faultOnly": {
+          "window": {
+            "from": "2026-12-18T05:20:17.643Z",
+            "to": "2026-12-18T05:20:17.652Z"
+          },
+          "value": 0.228,
+          "requests": 4,
+          "diagnosticOnly": true
+        },
+        "warmupRows": 150,
+        "measureToFaultS": 18.011,
+        "sellOutAt": "2026-12-18T05:21:39.606Z"
+      }
+    },
+    "R4": {
+      "value": 0,
+      "detail": {
+        "oversellRaw": 0,
+        "buyersWithMultipleActive": 0,
+        "pendingWithoutReservation": 0,
+        "pendingWithInactiveReservation": 0,
+        "selfConflictPr": {
+          "activeReservationExists": 0,
+          "idempotencyConflict": 0,
+          "other409OnRetry": 0
+        },
+        "reservationsByStatus": {
+          "ACTIVE": 2000
+        },
+        "ordersByStatus": {
+          "PENDING_PAYMENT": 2000
+        }
+      }
+    },
+    "requests": {
+      "orders": 2400,
+      "paymentIntents": 0,
+      "byPop": {
+        "pr": {
+          "201": 1000,
+          "409": 200
+        },
+        "pa": {
+          "201": 1000,
+          "409": 200
+        },
+        "pi": {}
+      }
+    },
+    "outcomes": {
+      "pr": {
+        "buyers": 1200,
+        "final2xx": 1000,
+        "final409": 200,
+        "finalError": 0,
+        "finalOther": 0,
+        "retried": 0,
+        "maxAttempts": 1,
+        "retryThen409": 0
+      },
+      "pa": {
+        "buyers": 1200,
+        "final2xx": 1000,
+        "final409": 200,
+        "finalError": 0,
+        "finalOther": 0,
+        "retried": 0,
+        "maxAttempts": 1,
+        "retryThen409": 0
+      }
+    },
+    "retries": 0,
+    "gaveUp": 0,
+    "dropped_iterations": 0,
+    "cidPopulationMismatch": 0,
+    "window": {
+      "from": "2026-12-18T05:19:59.632Z",
+      "to": "2026-12-18T05:21:59.505Z"
+    },
+    "sellOutAt": "2026-12-18T05:21:39.606Z",
+    "fault": {
+      "start": "2026-12-18T05:20:17.643Z",
+      "end": "2026-12-18T05:20:17.652Z",
+      "startSource": "job",
+      "endSource": "job",
+      "instantaneous": true,
+      "measureToFaultS": 18.011,
+      "verified": true
+    },
+    "warmUp": {
+      "requests": 150,
+      "from": "2026-12-18T05:19:31.215Z",
+      "to": "2026-12-18T05:19:58.757Z"
+    },
+    "p95_orders_all_ms": 212.672
+  },
+  "validity": {
+    "generatorCpuPct": 18.07228915662651,
+    "generatorCpuSource": "max sample inside the measured window",
+    "generatorCpuWindowSamples": 121,
+    "generatorCpuAvgPct": 2.732498722534493,
+    "generatorCpuMaxSamplePct": 31.845841784989858,
+    "generatorMemPeakBytes": 1863757824,
+    "preflightOk": true,
+    "calibrationFailed": false,
+    "droppedIterations": 0,
+    "droppedMeasureIterations": 0,
+    "plannedArrivals": 2400,
+    "seriesRows": 2550,
+    "logsRows": 14900,
+    "logsIncomplete": false
+  }
+}
