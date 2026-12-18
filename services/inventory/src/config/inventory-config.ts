@@ -14,6 +14,10 @@ export interface InventoryConfig {
   /** This service's own URL: the expiry task calls SELF_URL/internal/v1/reservations/{id}/expire. */
   selfUrl: string;
   tasksInvokerServiceAccount: string;
+  /** Tactic T(C1), default off: keep-alive agent and a warmed token for the Cloud Tasks call. */
+  tC1: boolean;
+  /** Socket cap of the T(C1) keep-alive agent. */
+  tC1TasksMaxSockets: number;
 }
 
 function required(env: NodeJS.ProcessEnv, name: string): string {
@@ -36,6 +40,11 @@ export function loadInventoryConfig(env = process.env): InventoryConfig {
   if (expiryScheduler !== "cloud-tasks" && expiryScheduler !== "local") {
     throw new Error("EXPIRY_SCHEDULER must be cloud-tasks or local");
   }
+  const tC1Raw = env.T_C1?.trim() || "off";
+  if (tC1Raw !== "on" && tC1Raw !== "off") throw new Error("T_C1 must be on or off");
+  const tC1TasksMaxSockets = Number(env.T_C1_TASKS_MAX_SOCKETS ?? 16);
+  if (!Number.isInteger(tC1TasksMaxSockets) || tC1TasksMaxSockets < 1)
+    throw new Error("T_C1_TASKS_MAX_SOCKETS must be a positive integer");
   const cloud = expiryScheduler === "cloud-tasks";
 
   return {
@@ -53,5 +62,7 @@ export function loadInventoryConfig(env = process.env): InventoryConfig {
       "",
     ),
     tasksInvokerServiceAccount: cloud ? required(env, "TASKS_INVOKER_SERVICE_ACCOUNT") : "",
+    tC1: tC1Raw === "on",
+    tC1TasksMaxSockets,
   };
 }
