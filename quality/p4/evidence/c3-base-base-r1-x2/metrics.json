@@ -1,0 +1,406 @@
+{
+  "runId": "c3-base-base-r1-x2",
+  "extractor": "scripts/c3.metrics.mjs",
+  "measures": {
+    "S1": {
+      "value": 2697,
+      "detail": {
+        "sample": "join latency of 201; non-201 / no answer = join timeout (right-censored)",
+        "n": 3000,
+        "failedJoins": 0,
+        "unservedCensored": 0,
+        "p95Answered201Only": 2697,
+        "p50": 93,
+        "max": 4398,
+        "environment": {
+          "variant": "BASE",
+          "coverage": {
+            "planned": 3000,
+            "tasksReported": 30,
+            "tasksExpected": 30,
+            "buyerRows": 3000,
+            "joinRows": 3000,
+            "unserved": 0
+          },
+          "lateStartS": 0,
+          "t0Check": {
+            "ok": true,
+            "causes": [],
+            "lateStartS": 0,
+            "detail": {
+              "aforo-gateway": {
+                "prewarmMin": 1,
+                "maxInLast3Min": 1,
+                "atFirstArrival": 1,
+                "buckets": 3
+              },
+              "aforo-queue": {
+                "prewarmMin": 1,
+                "maxInLast3Min": 1,
+                "atFirstArrival": 1,
+                "buckets": 3
+              }
+            }
+          },
+          "lateArrivals": 0,
+          "maxLagMs": 102,
+          "firstArrival": "2026-12-18T23:53:45.060Z",
+          "streams": {
+            "peak": 240,
+            "meanOverSpan": 182.7,
+            "spanS": 65.9
+          },
+          "logs": {
+            "queueRouteLines": 12016,
+            "gateway": 6008,
+            "queue": 6008,
+            "logsIncomplete": false
+          }
+        }
+      }
+    },
+    "S2": {
+      "value": 0,
+      "detail": {
+        "client5xx": 0,
+        "clientByStatus": {},
+        "serverGateway5xx": 0,
+        "gatewayLinesJoin": 3004,
+        "gatewayLinesStream": 3004,
+        "appAnsweredJoin": 3000,
+        "appAnsweredStream": 3000,
+        "logsComplete": true,
+        "environment": {
+          "variant": "BASE",
+          "coverage": {
+            "planned": 3000,
+            "tasksReported": 30,
+            "tasksExpected": 30,
+            "buyerRows": 3000,
+            "joinRows": 3000,
+            "unserved": 0
+          },
+          "lateStartS": 0,
+          "t0Check": {
+            "ok": true,
+            "causes": [],
+            "lateStartS": 0,
+            "detail": {
+              "aforo-gateway": {
+                "prewarmMin": 1,
+                "maxInLast3Min": 1,
+                "atFirstArrival": 1,
+                "buckets": 3
+              },
+              "aforo-queue": {
+                "prewarmMin": 1,
+                "maxInLast3Min": 1,
+                "atFirstArrival": 1,
+                "buckets": 3
+              }
+            }
+          },
+          "lateArrivals": 0,
+          "maxLagMs": 102,
+          "firstArrival": "2026-12-18T23:53:45.060Z",
+          "streams": {
+            "peak": 240,
+            "meanOverSpan": 182.7,
+            "spanS": 65.9
+          },
+          "logs": {
+            "queueRouteLines": 12016,
+            "gateway": 6008,
+            "queue": 6008,
+            "logsIncomplete": false
+          }
+        }
+      }
+    },
+    "S3": {
+      "value": 0,
+      "detail": {
+        "planned": 3000,
+        "admitted": 3000,
+        "notAdmitted": 0,
+        "unservedArrivals": 0,
+        "byCause": {},
+        "byPhase": {},
+        "byPhaseCause": {},
+        "rejoin": {
+          "attempted": 0,
+          "kept": 0,
+          "notKept": 0,
+          "byStatus": {}
+        },
+        "admittedOnJoin": 0,
+        "environment": {
+          "variant": "BASE",
+          "coverage": {
+            "planned": 3000,
+            "tasksReported": 30,
+            "tasksExpected": 30,
+            "buyerRows": 3000,
+            "joinRows": 3000,
+            "unserved": 0
+          },
+          "lateStartS": 0,
+          "t0Check": {
+            "ok": true,
+            "causes": [],
+            "lateStartS": 0,
+            "detail": {
+              "aforo-gateway": {
+                "prewarmMin": 1,
+                "maxInLast3Min": 1,
+                "atFirstArrival": 1,
+                "buckets": 3
+              },
+              "aforo-queue": {
+                "prewarmMin": 1,
+                "maxInLast3Min": 1,
+                "atFirstArrival": 1,
+                "buckets": 3
+              }
+            }
+          },
+          "lateArrivals": 0,
+          "maxLagMs": 102,
+          "firstArrival": "2026-12-18T23:53:45.060Z",
+          "streams": {
+            "peak": 240,
+            "meanOverSpan": 182.7,
+            "spanS": 65.9
+          },
+          "logs": {
+            "queueRouteLines": 12016,
+            "gateway": 6008,
+            "queue": 6008,
+            "logsIncomplete": false
+          }
+        }
+      }
+    },
+    "S4": {
+      "value": 6.547,
+      "detail": {
+        "endOfArrivals": "2026-12-18T23:54:44.981Z",
+        "probes": 4,
+        "probesAdmitted": 4,
+        "byCause": {},
+        "censored": false,
+        "environment": {
+          "variant": "BASE",
+          "coverage": {
+            "planned": 3000,
+            "tasksReported": 30,
+            "tasksExpected": 30,
+            "buyerRows": 3000,
+            "joinRows": 3000,
+            "unserved": 0
+          },
+          "lateStartS": 0,
+          "t0Check": {
+            "ok": true,
+            "causes": [],
+            "lateStartS": 0,
+            "detail": {
+              "aforo-gateway": {
+                "prewarmMin": 1,
+                "maxInLast3Min": 1,
+                "atFirstArrival": 1,
+                "buckets": 3
+              },
+              "aforo-queue": {
+                "prewarmMin": 1,
+                "maxInLast3Min": 1,
+                "atFirstArrival": 1,
+                "buckets": 3
+              }
+            }
+          },
+          "lateArrivals": 0,
+          "maxLagMs": 102,
+          "firstArrival": "2026-12-18T23:53:45.060Z",
+          "streams": {
+            "peak": 240,
+            "meanOverSpan": 182.7,
+            "spanS": 65.9
+          },
+          "logs": {
+            "queueRouteLines": 12016,
+            "gateway": 6008,
+            "queue": 6008,
+            "logsIncomplete": false
+          }
+        }
+      }
+    },
+    "S5": {
+      "value": 6.866,
+      "detail": {
+        "source": "logs: first request start of the first gateway instance beyond the baseline",
+        "extraInstances": 2,
+        "pre": {
+          "aforo-gateway": {
+            "instancesAtFirstLogin": 1,
+            "instancesAtFirstArrival": 1,
+            "peakInstances": 3,
+            "instancesWithLogLines": 3,
+            "extraCandidates": 2,
+            "cappedByMonitoring": false
+          },
+          "aforo-queue": {
+            "instancesAtFirstLogin": 1,
+            "instancesAtFirstArrival": 1,
+            "peakInstances": 2,
+            "instancesWithLogLines": 2,
+            "extraCandidates": 2,
+            "cappedByMonitoring": true
+          }
+        },
+        "environment": {
+          "variant": "BASE",
+          "coverage": {
+            "planned": 3000,
+            "tasksReported": 30,
+            "tasksExpected": 30,
+            "buyerRows": 3000,
+            "joinRows": 3000,
+            "unserved": 0
+          },
+          "lateStartS": 0,
+          "t0Check": {
+            "ok": true,
+            "causes": [],
+            "lateStartS": 0,
+            "detail": {
+              "aforo-gateway": {
+                "prewarmMin": 1,
+                "maxInLast3Min": 1,
+                "atFirstArrival": 1,
+                "buckets": 3
+              },
+              "aforo-queue": {
+                "prewarmMin": 1,
+                "maxInLast3Min": 1,
+                "atFirstArrival": 1,
+                "buckets": 3
+              }
+            }
+          },
+          "lateArrivals": 0,
+          "maxLagMs": 102,
+          "firstArrival": "2026-12-18T23:53:45.060Z",
+          "streams": {
+            "peak": 240,
+            "meanOverSpan": 182.7,
+            "spanS": 65.9
+          },
+          "logs": {
+            "queueRouteLines": 12016,
+            "gateway": 6008,
+            "queue": 6008,
+            "logsIncomplete": false
+          }
+        }
+      }
+    },
+    "S6": {
+      "value": 531,
+      "detail": {
+        "breakdown": {
+          "aforo-gateway": {
+            "extraInstances": 2,
+            "coldStartRequests": 380,
+            "startupWindowMs": 3022.1275
+          },
+          "aforo-queue": {
+            "extraInstances": 1,
+            "coldStartRequests": 151,
+            "startupWindowMs": 3021.828
+          }
+        },
+        "pre": {
+          "aforo-gateway": {
+            "instancesAtFirstLogin": 1,
+            "instancesAtFirstArrival": 1,
+            "peakInstances": 3,
+            "instancesWithLogLines": 3,
+            "extraCandidates": 2,
+            "cappedByMonitoring": false
+          },
+          "aforo-queue": {
+            "instancesAtFirstLogin": 1,
+            "instancesAtFirstArrival": 1,
+            "peakInstances": 2,
+            "instancesWithLogLines": 2,
+            "extraCandidates": 2,
+            "cappedByMonitoring": true
+          }
+        },
+        "environment": {
+          "variant": "BASE",
+          "coverage": {
+            "planned": 3000,
+            "tasksReported": 30,
+            "tasksExpected": 30,
+            "buyerRows": 3000,
+            "joinRows": 3000,
+            "unserved": 0
+          },
+          "lateStartS": 0,
+          "t0Check": {
+            "ok": true,
+            "causes": [],
+            "lateStartS": 0,
+            "detail": {
+              "aforo-gateway": {
+                "prewarmMin": 1,
+                "maxInLast3Min": 1,
+                "atFirstArrival": 1,
+                "buckets": 3
+              },
+              "aforo-queue": {
+                "prewarmMin": 1,
+                "maxInLast3Min": 1,
+                "atFirstArrival": 1,
+                "buckets": 3
+              }
+            }
+          },
+          "lateArrivals": 0,
+          "maxLagMs": 102,
+          "firstArrival": "2026-12-18T23:53:45.060Z",
+          "streams": {
+            "peak": 240,
+            "meanOverSpan": 182.7,
+            "spanS": 65.9
+          },
+          "logs": {
+            "queueRouteLines": 12016,
+            "gateway": 6008,
+            "queue": 6008,
+            "logsIncomplete": false
+          }
+        }
+      }
+    }
+  },
+  "validity": {
+    "generatorCpuPct": 2.3762376237623783,
+    "generatorCpuSource": "max sample inside the measured window",
+    "generatorCpuWindowSamples": 2011,
+    "generatorCpuAvgPct": 0.3155295677010339,
+    "generatorCpuMaxSamplePct": 6.8897637795275575,
+    "generatorMemPeakBytes": 127553536,
+    "preflightOk": true,
+    "calibrationFailed": false,
+    "droppedIterations": 0,
+    "droppedMeasureIterations": null,
+    "plannedArrivals": 3000,
+    "seriesRows": 9012,
+    "logsRows": 15136,
+    "logsIncomplete": false
+  }
+}
