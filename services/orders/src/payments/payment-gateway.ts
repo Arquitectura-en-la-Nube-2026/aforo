@@ -18,6 +18,8 @@ export interface GatewayPayment {
 export interface CallContext {
   idempotencyKey: string;
   correlationId: string;
+  /** T1: absolute deadline (epoch ms) of the inbound request. Absent = no deadline (T1 off, refunds). */
+  deadlineAtMs?: number;
 }
 
 /** Port. Today the mock-payment-gateway function, tomorrow Wompi: only the adapter changes. */

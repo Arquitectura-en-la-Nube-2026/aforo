@@ -104,3 +104,11 @@ run it against `dev`, see the header of `test/concurrency/concurrency.test.cjs`.
 ## Configuration
 
 See [.env.example](.env.example).
+
+| Variable | Default | Meaning |
+| -------- | ------- | ------- |
+| `T_C1` | `off` | Tactic T(C1). `on`: the Cloud Tasks `createTask` call uses a dedicated keep-alive `https.Agent` and the access token is fetched once at boot. `off`: the shared `HttpClient`, unchanged. |
+| `T_C1_TASKS_MAX_SOCKETS` | `16` | Socket cap of that agent (only with `T_C1=on`). |
+
+The mode is logged once at boot (`tactic.t_c1`). Terraform sets `T_C1=on` together with a larger
+`DB_POOL_MAX` and a single instance (`t_c1` switch in `infra/envs/dev`).

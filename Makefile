@@ -45,9 +45,12 @@ CUR_FAULT  = $(call tf_switch,mock_fault_mode,none)
 # Every apply keeps the current flags; only make p4-flag (quality/p4) overrides P4_FLAGS.
 CUR_P4_FLAGS = $(call tf_switch,p4_flags_json,{})
 P4_FLAGS ?= $(CUR_P4_FLAGS)
+# T(C1) (infra/envs/dev/variables.tf): kept across applies like the other switches; override with T_C1=true|false.
+CUR_T_C1 = $(call tf_switch,t_c1,false)
+T_C1 ?= $(CUR_T_C1)
 
 # $(1) env_on · $(2) redis_enabled · $(3) mock_fault_mode · P4_FLAGS
-tf_apply = $(TF) apply -input=false $(TF_APPLY_FLAGS) -var env_on=$(1) -var redis_enabled=$(2) -var mock_fault_mode=$(3) -var 'p4_flags_json=$(P4_FLAGS)'
+tf_apply = $(TF) apply -input=false $(TF_APPLY_FLAGS) -var env_on=$(1) -var redis_enabled=$(2) -var mock_fault_mode=$(3) -var 'p4_flags_json=$(P4_FLAGS)' -var t_c1=$(T_C1)
 
 .PHONY: tf-init tf-state
 tf-init:
@@ -58,12 +61,12 @@ tf-state: tf-init
 	@$(TF) output -json >/dev/null
 
 .PHONY: status
-status: tf-state ## Show the runtime switches (env_on, redis_enabled, mock_fault_mode, p4_flags_json)
-	@echo "env_on=$(CUR_ENV_ON) redis_enabled=$(CUR_REDIS) mock_fault_mode=$(CUR_FAULT) p4_flags_json='$(CUR_P4_FLAGS)'"
+status: tf-state ## Show the runtime switches (env_on, redis_enabled, mock_fault_mode, p4_flags_json, t_c1)
+	@echo "env_on=$(CUR_ENV_ON) redis_enabled=$(CUR_REDIS) mock_fault_mode=$(CUR_FAULT) p4_flags_json='$(CUR_P4_FLAGS)' t_c1=$(CUR_T_C1)"
 
 .PHONY: plan
 plan: tf-state ## terraform plan for dev with the current switches
-	$(TF) plan -input=false $(TF_PLAN_FLAGS) -var env_on=$(CUR_ENV_ON) -var redis_enabled=$(CUR_REDIS) -var mock_fault_mode=$(CUR_FAULT) -var 'p4_flags_json=$(P4_FLAGS)'
+	$(TF) plan -input=false $(TF_PLAN_FLAGS) -var env_on=$(CUR_ENV_ON) -var redis_enabled=$(CUR_REDIS) -var mock_fault_mode=$(CUR_FAULT) -var 'p4_flags_json=$(P4_FLAGS)' -var t_c1=$(T_C1)
 
 .PHONY: apply
 apply: tf-state ## Apply infra changes, keeping the current switches

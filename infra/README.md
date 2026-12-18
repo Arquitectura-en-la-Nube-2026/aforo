@@ -88,13 +88,15 @@ Topic and subscription names must match [contracts/events/README.md](../contract
 
 The only things that change between "off", "on" and "demo". They are Terraform variables, and
 `outputs.tf` exposes each one back (`switch_env_on`, `switch_redis_enabled`,
-`switch_mock_fault_mode`) so the Makefile can read the current value before every apply.
+`switch_mock_fault_mode`, `switch_t_c1`) so the Makefile can read the current value before every apply.
 
 | Variable | Default | `true` / value means | Changed by |
 | -------- | ------- | -------------------- | ---------- |
 | `env_on` | `false` | Cloud SQL `activation_policy = ALWAYS`; Cloud Scheduler jobs not paused | `make up`, `make down` |
 | `redis_enabled` | `false` | Memorystore exists; queue subscriptions + DLQs exist; `queue` and `gateway` get `REDIS_URL` | `make redis-up`, `make redis-down`, `make down` |
 | `mock_fault_mode` | `none` | `FAULT_MODE` env of `mock-payment-gateway` (`none`/`error`/`timeout`) | `make fault MODE=…`; `make down` resets it |
+
+| `t_c1` | `false` | Tactic T(C1): inventory gets `T_C1=on`, `DB_POOL_MAX=6`, `max_instances=1` (6 DB connections either way) | `make apply T_C1=true` / `T_C1=false`; kept by every other target |
 
 Never run `terraform apply` by hand: it would reset every switch to its default.
 
@@ -141,7 +143,7 @@ together.
 
 | Unit | Max instances | Concurrency | CPU | `DB_POOL_MAX` | DB connections |
 | ---- | :-----------: | :---------: | --- | :-----------: | :------------: |
-| inventory | 3 | 80 | request-based | 2 | 6 |
+| inventory | 3 (`t_c1=true`: **1**) | 80 | request-based | 2 (`t_c1=true`: **6**) | 6 (same either way) |
 | orders | **1** (single circuit breaker) | 80 | request-based | 3 | 3 |
 | catalog | 2 | 80 | request-based | 2 | 4 |
 | migration job | 1, one at a time | — | — | 1 | 1 |
@@ -151,6 +153,9 @@ together.
 | queue | 2 | 250 | **always allocated** (SSE + admission timer) | — | — |
 | functions | 5 (`prewarmer`: 1) | 1 (default) | — | — | — |
 | **Total DB connections** | | | | | **19 of 22** |
+
+`t_c1` (tactic T(C1)) moves inventory's 6 connections from 3 instances x 2 to 1 instance x 6: the
+total stays 19 of 22. While it is on, inventory cannot scale out.
 
 All `min_instance_count = 0`; during a sales window the pre-warmer raises `gateway` and `queue` to 1 (D-21).
 
