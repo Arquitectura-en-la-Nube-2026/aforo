@@ -52,6 +52,7 @@ locals {
     module.topic_event_published.dlq_topics,
     module.topic_sales_rules_configured.dlq_topics,
     module.topic_reservation_expired.dlq_topics,
+    module.topic_order_paid.dlq_topics,
   )
 }
 
@@ -237,4 +238,34 @@ resource "google_service_account_iam_member" "mock_acts_as_tasks_invoker" {
   service_account_id = google_service_account.tasks_invoker.name
   role               = "roles/iam.serviceAccountUser"
   member             = module.mock_payment_gateway.service_account_member
+}
+
+# ---- ticket-issuance-stub (C6 trial; never applied outside the trial window) -------
+
+module "ticket_issuance_stub" {
+  source = "../../modules/cloud-function"
+
+  name                  = "ticket-issuance-stub"
+  project_id            = var.project_id
+  region                = var.region
+  entry_point           = "ticketIssuanceStub"
+  source_bucket         = google_storage_bucket.functions.name
+  build_service_account = google_service_account.functions_build.id
+  timeout_seconds       = 30
+  invokers              = [google_service_account.pubsub_push.member]
+
+  env = {
+    LOG_LEVEL        = "info"
+    GCP_PROJECT_ID   = var.project_id
+    INBOX_COLLECTION = "ticket_issuance_inbox"
+  }
+
+  depends_on = [google_project_iam_member.functions_build]
+}
+
+# Durable inbox: the consumer writes one Firestore document per messageId.
+resource "google_project_iam_member" "ticket_issuance_stub_firestore" {
+  project = var.project_id
+  role    = "roles/datastore.user"
+  member  = module.ticket_issuance_stub.service_account_member
 }

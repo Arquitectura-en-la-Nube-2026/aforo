@@ -95,4 +95,11 @@ module "topic_order_paid" {
   project_number       = data.google_project.this.number
   publishers           = [module.orders.service_account_member]
   push_service_account = google_service_account.pubsub_push.email
+
+  subscriptions = {
+    ticket-issuance-order-paid = {
+      endpoint = "https://aforo-ticket-issuance-stub-${data.google_project.this.number}.${var.region}.run.app/events/ticket-issuance-order-paid"
+      audience = "https://aforo-ticket-issuance-stub-${data.google_project.this.number}.${var.region}.run.app"
+    }
+  }
 }

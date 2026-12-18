@@ -1,0 +1,22 @@
+{
+  "name": "@aforo/ticket-issuance-stub",
+  "version": "0.1.0",
+  "private": true,
+  "description": "C6 trial: OrderPaid consumer stub with durable deduplication (not a product component)",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "lint": "tsc --noEmit -p tsconfig.json",
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@google-cloud/firestore": "^9.3.0",
+    "@google-cloud/functions-framework": "^5.0.0"
+  },
+  "devDependencies": {
+    "@aforo/common": "*",
+    "@types/node": "^24.19.1",
+    "esbuild": "^0.28.0",
+    "typescript": "^5.8.0"
+  }
+}
