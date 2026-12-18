@@ -1,0 +1,4 @@
+t,event,source,detail
+2026-12-18T12:28:53.000Z,operator_fault_start,operator p4-mark,"{""logTimestamp"":""2026-12-18T12:28:53.897428055Z"",""receiveTimestamp"":""2026-12-18T12:28:53.897428055Z""}"
+2026-12-18T12:30:33.279Z,fault_start,platform,"{""source"":""platform"",""fault"":""FLT-03"",""revisions"":[""aforo-orders-00008-227""],""start"":{""ms"":1797597033279,""readyMs"":1797597033279,""trafficFullMs"":1797597033016,""revision"":""aforo-orders-00008-227""},""end"":{""ms"":null,""cause"":""no restored orders revision created during the run""}}"
+2026-12-18T12:30:40.000Z,operator_fault_end,operator p4-mark,"{""logTimestamp"":""2026-12-18T12:30:41.912085221Z"",""receiveTimestamp"":""2026-12-18T12:30:41.912085221Z""}"

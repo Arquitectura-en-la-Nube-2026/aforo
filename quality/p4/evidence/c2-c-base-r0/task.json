@@ -1,0 +1,14 @@
+{
+  "task": 0,
+  "tasks": 1,
+  "start": "2026-12-18T12:27:25.465Z",
+  "script": "scripts/c2.js",
+  "scriptStart": "2026-12-18T12:27:26.373Z",
+  "spawnMs": 1797596846373,
+  "scriptEnd": "2026-12-18T12:31:12.223Z",
+  "exit": {
+    "code": 0,
+    "signal": null
+  },
+  "end": "2026-12-18T12:32:13.731Z"
+}
