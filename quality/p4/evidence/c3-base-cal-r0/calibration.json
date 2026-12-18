@@ -1,0 +1,12 @@
+{
+  "judgedOverAllTasks": {
+    "calibrationFailed": false,
+    "reasons": [],
+    "cpuMaxPct": 5.158730158730163,
+    "cpuLimitPct": 70,
+    "dropped": 0,
+    "requests": 9000,
+    "planned": 3000
+  },
+  "calibrationFailed": false
+}

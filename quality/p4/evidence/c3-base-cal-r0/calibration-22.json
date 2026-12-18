@@ -1,0 +1,13 @@
+{
+  "calibrationFailed": false,
+  "reasons": [],
+  "generatorCpuMaxWindowPct": 4.761904761904767,
+  "generatorCpuSource": "max sample inside the measured window",
+  "generatorCpuAvgPct": 0.5021410307753937,
+  "generatorCpuMaxPct": 4.761904761904767,
+  "generatorMemPeakBytes": 115105792,
+  "requests": 300,
+  "plannedArrivals": 100,
+  "achievedRatePerS": 5.066882853668424,
+  "droppedIterations": 0
+}

@@ -1,0 +1,2 @@
+calibration | PASS | cpuMax=5.159% (<= 70%) dropped=0 (== 0) requests=9000 (>= planned 3000)
+c3-base-cal-r0 | CAL-PASS | cpuMax=5.159% (<= 70%) dropped=0 (== 0) requests=9000 (>= planned 3000)
