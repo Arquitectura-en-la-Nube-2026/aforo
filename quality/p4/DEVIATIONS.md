@@ -596,5 +596,5 @@ scenarios.json c2.A and c2.B: fault.atS = 55; remove fault.atSProvisional; recor
   - `accessToken()` cached one `gcloud auth print-access-token` for the whole process, and it expired during the ~20 min run.
   - So t0Check had no instance counts, and S5/S6 were null.
 - **Fix (tool only; thresholds, stimulus and mechanism unchanged):** the token is re-fetched every 4 min.
-- **r1:** its Cloud Monitoring telemetry is re-acquired for the *same* window (`monitoring.json` startTime/endTime). Then metrics, t0Check and verdict are recomputed with the unchanged p4-run step 7b code. No load is re-run.
-- The original verdict file is kept as `verdict.inconclusive-401.txt`.
+- **r1 stays INCONCLUSIVE (not re-acquired):** its *launch-time* cool-down check had already failed on its own (queue max 2 > min 1, `run.json.cooldownLaunch=false`). Re-acquiring the 401'd telemetry cannot change the verdict.
+- Per README (at most one extra run per INCONCLUSIVE), `c3-base-base-r1-x2` runs after r2 and r3, with the same GATE-B config and the same cool-down procedure. The INCONCLUSIVE r1 stays in the index with its cause.
