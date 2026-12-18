@@ -1,0 +1,204 @@
+{
+  "runId": "c5-x-base-r2",
+  "extractor": "scripts/c5.metrics.mjs",
+  "measures": {
+    "D1": {
+      "value": null,
+      "detail": {
+        "rollout": {
+          "window": {
+            "from": "2026-12-18T17:13:26.000Z",
+            "to": "2026-12-18T17:38:30.000Z",
+            "shiftStart": "2026-12-18T17:13:36.000Z",
+            "revision100": "2026-12-18T17:37:30.000Z",
+            "shiftToFullS": 1434
+          },
+          "coveredByLoad": false,
+          "requests": 1716,
+          "requestsByClass": {
+            "order": 1201,
+            "get": 343,
+            "events": 172
+          },
+          "failedRequests": 0,
+          "unservedArrivalsCounted": 0,
+          "failedByClassStatus": {
+            "order": {},
+            "get": {},
+            "events": {}
+          },
+          "postOrdersByStatus": {
+            "201": 1201
+          },
+          "d2SampleSize": 1201,
+          "p95PostOrdersSampleMs": 310.219,
+          "p95PostOrdersAnsweredMs": 310.219,
+          "ratioSample": null,
+          "ratioAllAnswered": null,
+          "ordersRevisionsInWindow": {
+            "aforo-orders-00002-gum": {
+              "lines": 3044,
+              "first": "2026-12-18T17:35:08.583Z",
+              "last": "2026-12-18T17:38:29.961Z",
+              "serviceVersions": []
+            }
+          },
+          "changedRevisionLines": 0,
+          "ttlConfounded": false,
+          "cause": "rollout window not fully covered by measured load (load 2026-12-18T17:35:38.530Z .. 2026-12-18T17:50:40.491Z)"
+        },
+        "rollback": {
+          "window": {
+            "from": "2026-12-18T17:38:21.000Z",
+            "to": "2026-12-18T17:39:42.000Z",
+            "shiftStart": "2026-12-18T17:38:31.000Z",
+            "revision100": "2026-12-18T17:38:42.000Z",
+            "shiftToFullS": 11
+          },
+          "coveredByLoad": true,
+          "requests": 811,
+          "requestsByClass": {
+            "order": 568,
+            "get": 162,
+            "events": 81
+          },
+          "failedRequests": 0,
+          "unservedArrivalsCounted": 0,
+          "failedByClassStatus": {
+            "order": {},
+            "get": {},
+            "events": {}
+          },
+          "postOrdersByStatus": {
+            "201": 568
+          },
+          "d2SampleSize": 568,
+          "p95PostOrdersSampleMs": 323.266,
+          "p95PostOrdersAnsweredMs": 323.266,
+          "ratioSample": null,
+          "ratioAllAnswered": null,
+          "ordersRevisionsInWindow": {
+            "aforo-orders-00002-gum": {
+              "lines": 1295,
+              "first": "2026-12-18T17:38:21.046Z",
+              "last": "2026-12-18T17:39:41.900Z",
+              "serviceVersions": []
+            }
+          },
+          "changedRevisionLines": 0,
+          "ttlConfounded": false,
+          "ratioCause": "no deploy_start mark in timeline.csv (make p4-mark EVENT=deploy_start right before make deploy): baseline end unknown"
+        },
+        "rolloutD1": null,
+        "rollbackD1": 0,
+        "marks": [
+          {
+            "t": "2026-12-18T17:13:36.000Z",
+            "event": "shift_start",
+            "source": "operator p4-mark"
+          },
+          {
+            "t": "2026-12-18T17:37:08.000Z",
+            "event": "deploy_start",
+            "source": "operator p4-mark"
+          },
+          {
+            "t": "2026-12-18T17:37:30.000Z",
+            "event": "revision_100",
+            "source": "operator p4-mark"
+          },
+          {
+            "t": "2026-12-18T17:38:31.000Z",
+            "event": "shift_start",
+            "source": "operator p4-mark"
+          },
+          {
+            "t": "2026-12-18T17:38:42.000Z",
+            "event": "revision_100",
+            "source": "operator p4-mark"
+          }
+        ],
+        "extraShiftPairsIgnored": 0,
+        "measuredRequests": 9000,
+        "requestsByClass": {
+          "order": 6300,
+          "get": 1800,
+          "events": 900
+        },
+        "unservedArrivals": 0,
+        "load": {
+          "from": "2026-12-18T17:35:38.530Z",
+          "to": "2026-12-18T17:50:40.491Z"
+        },
+        "ordersLogLines": 23389,
+        "revisions": {
+          "aforo-orders-00002-gum": {
+            "lines": 4223,
+            "first": "2026-12-18T17:35:08.583Z",
+            "last": "2026-12-18T17:39:43.670Z",
+            "serviceVersions": []
+          },
+          "aforo-orders-00028-seg": {
+            "lines": 19166,
+            "first": "2026-12-18T17:39:43.718Z",
+            "last": "2026-12-18T17:53:00.067Z",
+            "serviceVersions": [
+              "aforo-orders-00028-seg"
+            ]
+          }
+        },
+        "changedServiceVersions": [
+          "aforo-orders-00028-seg"
+        ],
+        "changedRevisionServedAfterRollout": true
+      }
+    },
+    "D2": {
+      "value": null,
+      "detail": {
+        "warmUpOrdersCreated": 150,
+        "baseline": {
+          "to": null,
+          "from": "2026-12-18T17:35:38.530Z",
+          "deployStart": null,
+          "spanS": null,
+          "samples": 0,
+          "postOrdersByStatus": {},
+          "p95PostOrdersSampleMs": null,
+          "p95PostOrdersAnsweredMs": null,
+          "cause": "no deploy_start mark in timeline.csv (make p4-mark EVENT=deploy_start right before make deploy): baseline end unknown"
+        },
+        "rolloutRatioSample": null,
+        "rollbackRatioSample": null,
+        "rolloutRatioAllAnswered": null,
+        "rollbackRatioAllAnswered": null
+      }
+    },
+    "D3": {
+      "value": 11,
+      "detail": {
+        "rollbackShiftStart": "2026-12-18T17:38:31.000Z",
+        "rollbackRevision100": "2026-12-18T17:38:42.000Z",
+        "source": "operator p4-mark",
+        "lastChangedRevisionLineAfterRollbackShift": "2026-12-18T17:53:00.067Z",
+        "logLowerBoundS": 869.067
+      }
+    }
+  },
+  "validity": {
+    "generatorCpuPct": 22.554890219560875,
+    "generatorCpuSource": "max sample inside the measured window",
+    "generatorCpuWindowSamples": 903,
+    "generatorCpuAvgPct": 2.3691557423782483,
+    "generatorCpuMaxSamplePct": 58.134920634920626,
+    "generatorMemPeakBytes": 5704671232,
+    "preflightOk": true,
+    "calibrationFailed": false,
+    "droppedIterations": 0,
+    "droppedMeasureIterations": 0,
+    "plannedArrivals": null,
+    "seriesRows": 9150,
+    "logsRows": 50210,
+    "logsIncomplete": true
+  }
+}

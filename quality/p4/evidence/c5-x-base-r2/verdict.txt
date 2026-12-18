@@ -1,0 +1,5 @@
+C5.D1 | MISSING | no value (== 0)
+C5.D2 | MISSING | no value (<= 1.5)
+C5.D3 | PASS | 11 s (<= 60 s) [ASSUMPTION (8.3 s MEASURED in docs/evidence/deployment + E-03 bound)]
+C5.D4 | MISSING | no value (== 1)
+c5-x-base-r2 | INCOMPLETE | D1=- D2=- D3=11 D4=-
