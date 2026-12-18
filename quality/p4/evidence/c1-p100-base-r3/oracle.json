@@ -1,0 +1,111 @@
+{
+  "preflight": {
+    "preflightWaitS": 30.033,
+    "t": "2026-12-18T01:17:19.664Z",
+    "ok": true,
+    "causes": [],
+    "sectors": [
+      {
+        "event_id": "f48d20f4-5b6c-42de-b761-cb58320d8fce",
+        "sector_id": "47591f98-f5f6-4102-a616-9bbffc41c233",
+        "capacity": 100,
+        "available": 100
+      }
+    ],
+    "activeReservations": 0,
+    "waitingLocks": 0,
+    "idleInTransaction": 0,
+    "connections": [
+      {
+        "usename": "cloudsqladmin",
+        "datname": "cloudsqladmin",
+        "n": 2
+      },
+      {
+        "usename": "inventory",
+        "datname": "inventory",
+        "n": 1
+      },
+      {
+        "usename": "qa_reader",
+        "datname": "inventory",
+        "n": 1
+      },
+      {
+        "usename": "qa_reader",
+        "datname": "orders",
+        "n": 1
+      }
+    ]
+  },
+  "orphans": {
+    "t": "2026-12-18T01:19:29.597Z",
+    "seats": 0,
+    "reservations": 0,
+    "perPopulation": {},
+    "ids": [],
+    "earliestExpiresAt": null
+  },
+  "consistency": {
+    "t": "2026-12-18T01:19:29.617Z",
+    "oversell": 0,
+    "perSector": [
+      {
+        "sectorId": "47591f98-f5f6-4102-a616-9bbffc41c233",
+        "capacity": 100,
+        "available": 0,
+        "reserved": 100,
+        "oversell": 0,
+        "availabilityDrift": 0
+      }
+    ],
+    "buyersWithMultipleActive": 0,
+    "pendingWithoutReservation": 0,
+    "pendingWithInactiveReservation": 0,
+    "reservationsByStatus": {
+      "ACTIVE": 36
+    },
+    "ordersByStatus": {
+      "PENDING_PAYMENT": 36
+    },
+    "ordersWithMultiplePayments": 0,
+    "orderIds": [
+      "c154b991-d609-4b38-bb26-28e60971e12c",
+      "c895a2ab-23e6-4e91-809a-2f386187290e",
+      "eaeb92a3-3e2d-4efc-8fb9-f079caf9cafd",
+      "90e7f00e-d554-4c34-86d7-ee30cff1804c",
+      "d3806c0f-9d6c-43f7-86fa-df0cf603d700",
+      "865cb46f-82fe-4a35-837b-0db79ee78efe",
+      "aed21aa7-fe6e-4961-8ee8-43ba7d6cc889",
+      "de235c12-7cf1-488d-9948-8819f6de9ecd",
+      "1630547c-18d2-4500-a562-1782c575b818",
+      "e33ade6f-67c5-416c-be25-5f366f867918",
+      "efaa311f-1291-4e83-abab-51e37a80340e",
+      "b8710651-4bd2-4615-86f5-aa7db9b2316d",
+      "51c3225f-5903-4698-b6a5-4ee2ed8b66ec",
+      "deeedcc4-6540-4a89-8813-eb6d45f85d93",
+      "b8af17d0-ae24-4499-8d15-fa63475e7594",
+      "8f0e0755-7459-4cb5-be0a-20ab1e897ad3",
+      "cf9f3fff-8d6b-4f72-ae24-7db6ef5f5689",
+      "31bcf30d-4a31-43b2-ac70-4d588a9cae83",
+      "15bf9681-c203-43b4-9d72-3f84dd511d06",
+      "d3f053e2-de21-45cd-b34a-c5f6a49161c4",
+      "1dc51b5b-b68d-4809-8d5a-02231aa2a0f2",
+      "5334e66d-4fbe-4557-bf74-3eb37e5690ee",
+      "da128b2a-5828-4419-8665-c089d12e53d9",
+      "7ef946de-8875-4c6f-82eb-e3d246bf604b",
+      "7bd28ad4-804a-4e37-a4a1-6dc12249112b",
+      "9ba24190-ebe8-4f30-96e4-f28fdf6a593f",
+      "9333c34c-8e67-4fb6-b6be-cbd81b8f72d9",
+      "1fa42716-05bc-47df-8534-609708db40d3",
+      "6ebe6b68-6865-401c-899d-6ee517d95ebe",
+      "ab0fff43-8dd6-4522-9748-cd62bac045f0",
+      "9fa65661-b825-400e-b790-6b6a78d06fc0",
+      "b264cfca-cad9-41ab-8dfb-eca2121ab32d",
+      "44859878-67d0-450c-b225-7b6c25ddb211",
+      "c5b9395a-5d62-4690-a8eb-90fb72429a4c",
+      "7c980c92-cfc3-4b34-97c3-6610a033f185",
+      "2d4a0159-4abe-422b-9417-d1c3a9c302d2"
+    ]
+  }
+}
