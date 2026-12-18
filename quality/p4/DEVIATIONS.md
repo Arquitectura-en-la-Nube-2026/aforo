@@ -585,3 +585,7 @@ scenarios.json c2.A and c2.B: fault.atS = 55; remove fault.atSProvisional; recor
   - r2 stays INCOMPLETE as-is.
   - None of them form the verdict. The C5 verdict is computed over **r4–r6** (3 counted reps, same procedure).
   - The tool aggregate over all base reps is shown with this note.
+
+### 11.7 C3 GATE-B: representational equivalence (recorded 2026-12-18 16:18 -05, before C3 BASE cal/r1; rule pre-approved by Julian, W-25)
+- Gate smoke `c3-gate-base-r0`: c3 gate | INCOMPLETE | the smoke sent 4466 < 6100 requests: it cannot exercise the quota (23 distinct IPs vs 100 required (ceil(3000 x 2 / 60)); 4466 requests sent (>= 6100 needed), 194.2 per IP on average, max 374 on one IP; 429: 1706 client / 1706 gateway log)
+- `RATE_LIMIT_QUEUE_PER_MIN` raised to 6000 (= requiredIps x quota: the whole modelled wave from one egress IP is not limited) via `p4-flag gateway`, during C3 only, removed after r3 and before C4. Declared validity threat: C3 measures the waiting room without the per-IP limiter; with AC5 cut, the limiter is not verified anywhere in P4 (report section 7).
