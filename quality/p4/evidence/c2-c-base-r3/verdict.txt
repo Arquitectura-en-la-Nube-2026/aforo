@@ -1,0 +1,7 @@
+C2.R1 | FAIL | 465 seats (== 0 seats) [REPO E-02 (0 seats held 60 s after)]
+C2.R2 | MISSING | no value (<= 60 s)
+C2.R3 | MISSING | no value (<= 5 s)
+C2.R4 | PASS | 0 (== 0) [REPO E-02 + state-machines.md; self-409 = ASSUMPTION (an idempotent retry must not punish the client, orders.service.ts:41-45)]
+C2.R5 | n/a | variant C not in ["D"]
+C2.R6 | n/a | variant C not in ["D"]
+c2-c-base-r3 | FAIL | R1=465! R2=- R3=- R4=0
