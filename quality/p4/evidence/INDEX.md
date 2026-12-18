@@ -48,3 +48,4 @@ Columns: run id · scenario-variant · verdict (with INCONCLUSIVE cause) · git 
 | c2-c-base-r3 | C2-C | FAIL (cal c2-d-cal-r0) | 217e33424b0b | 3f0ec3882477 | aforo-p4-runner-rwmlf | 2026-12-18T13:33:37.312Z |
 | c2-d-base-r1 | C2-D | FAIL (cal c2-d-cal-r0) | dce929093900 | 3f0ec3882477 | aforo-p4-runner-9lw9b | 2026-12-18T13:45:05.388Z |
 | c2-a-ctl-r1 | C2-A | FAIL (cal c2-a-cal-r0) | 293bef34ab83 | 3f0ec3882477 | aforo-p4-runner-pvnmv | 2026-12-18T14:03:58.948Z |
+| c2-a-t1-r0 | C2-A | FAIL | eb4f48e9c0f7 | 3f0ec3882477 | aforo-p4-runner-clgpq | 2026-12-18T14:17:41.081Z |
