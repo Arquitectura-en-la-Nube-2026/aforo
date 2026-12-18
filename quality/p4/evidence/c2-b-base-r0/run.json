@@ -1,0 +1,39 @@
+{
+  "runId": "c2-b-base-r0",
+  "scenario": "c2",
+  "variant": "B",
+  "phase": "base",
+  "rep": 0,
+  "gitSha": "ef065c9c838236f16766c66fa13b676c67dd0a70",
+  "thresholdsSha256": "3f0ec3882477d00a57a63396ef5eb13ecb214ad65a645946849cdd5893f1fe3d",
+  "thresholdsCommit": "2e23a64457c0606930e4eb943591539ac13151a8",
+  "thresholdsTag": "f0f861fa325ebf846d7e3a40545a0b76f5416265",
+  "operator": "Dave",
+  "job": "aforo-p4-runner",
+  "tasks": 1,
+  "correlationPrefix": "p4-c2-b-base-r0",
+  "correlationHex": "30b22ddd",
+  "eventId": "0ce0aa1f-9823-4b32-a06b-2e92eb5b4fe7",
+  "sectorId": "5b7b3d62-c513-4d86-a524-ff6402f7812b",
+  "warmupEventId": "75728ddb-57d9-4b5c-8b6c-d3b8b9895d0f",
+  "warmupSectorId": "fb193e7d-79d1-4204-b9a0-b4bdaa69587f",
+  "capacity": 2000,
+  "envCheck": {
+    "ok": true,
+    "status": "OK"
+  },
+  "start": "2026-12-18T05:05:58.595Z",
+  "end": "2026-12-18T05:12:10.282Z",
+  "jobExit": 0,
+  "jobExecution": "aforo-p4-runner-hnfcl",
+  "preflightWaitS": 120.153,
+  "logs": {
+    "count": 15020,
+    "complete": true,
+    "filter": "timestamp>=\"2026-12-18T05:05:11.640Z\" AND timestamp<=\"2026-12-18T05:14:10.282Z\" AND jsonPayload.correlationId=~\"^30b22ddd-\""
+  },
+  "logsIncomplete": false,
+  "clockOffsetMs": -491,
+  "generatorMemPeakBytes": 1943347200,
+  "generatorCpuPct": 14.800000000000002
+}

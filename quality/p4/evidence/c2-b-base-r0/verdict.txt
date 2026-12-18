@@ -1,0 +1,7 @@
+C2.R1 | FAIL | 44 seats (== 0 seats) [REPO E-02 (0 seats held 60 s after)]
+C2.R2 | PASS | 15.649 s (<= 60 s) [REPO E-03 (recovery bound)]
+C2.R3 | PASS | 2.099 s (<= 5 s) [ASSUMPTION: full design budget = orders->inventory connect 0.5 + response 2.0 (config.ts) + orders pool acquire 2.0 (db.service.ts:19 connectionTimeoutMillis) + 0.5 gateway hop. Beyond this the design has broken its own budget (analogous to L4 QS-3)]
+C2.R4 | FAIL | 5 (== 0) [REPO E-02 + state-machines.md; self-409 = ASSUMPTION (an idempotent retry must not punish the client, orders.service.ts:41-45)]
+C2.R5 | n/a | variant B not in ["D"]
+C2.R6 | n/a | variant B not in ["D"]
+c2-b-base-r0 | FAIL | R1=44! R2=15.649 R3=2.099 R4=5!
