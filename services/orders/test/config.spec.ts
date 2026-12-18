@@ -24,3 +24,15 @@ describe('config', () => {
     expect(() => loadConfig(rest)).toThrow('DATABASE_URL');
   });
 });
+
+describe('config: T1 deadline flag', () => {
+  const env = parseEnv(join(__dirname, '..', '.env.example'));
+
+  it('defaults to off with the documented budget', () => {
+    expect(loadConfig(env).deadline).toEqual({ enabled: false, budgetMs: 4500, minRemainingMs: 300, safetyMarginMs: 100 });
+  });
+  it('parses on and rejects other values', () => {
+    expect(loadConfig({ ...env, DEADLINE_PROPAGATION: 'on' }).deadline.enabled).toBe(true);
+    expect(() => loadConfig({ ...env, DEADLINE_PROPAGATION: 'yes' })).toThrow('DEADLINE_PROPAGATION');
+  });
+});

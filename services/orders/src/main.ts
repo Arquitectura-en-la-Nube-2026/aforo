@@ -32,6 +32,12 @@ async function bootstrap(): Promise<void> {
 
   await app.listen(config.port, '0.0.0.0');
   logger.log({ event: 'startup', port: config.port });
+  logger.log({
+    event: 'deadline_propagation',
+    mode: config.deadline.enabled ? 'on' : 'off',
+    budgetMs: config.deadline.budgetMs,
+    minRemainingMs: config.deadline.minRemainingMs,
+  });
 }
 
 bootstrap().catch((err) => {
