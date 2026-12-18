@@ -31,3 +31,14 @@ AI-assisted (Claude Code sub-agent), wall clock UTC 2026-12-18. Human implementa
 | Read trial branch, cloud-function and pubsub-topic modules | 17:00 | 17:03 | |
 | Write `modules/push-consumer`, move ticket-issuance-stub onto it, drop its dlq_topics line and map entry | 17:03 | 17:09 | |
 | `terraform fmt`, `init -backend=false`, `validate` (never plan/apply) | 17:09 | 17:10 | valid |
+
+### Phase B - second consumer `expiry-audit-stub` (measurement)
+| Step | Start | End | Notes |
+|---|---|---|---|
+| Copy/adapt function from ticket-issuance-stub (ReservationExpired, own inbox collection), tests | 17:10 | 17:12 | |
+| One `push-consumer` block in `infra/envs/dev/functions.tf` | 17:12 | 17:13 | no subscription-map entry needed |
+| `npm install`, build common, 6/6 tests, tsc, bundle, `terraform fmt -check` + `validate` | 17:13 | 17:15 | |
+| Measure and write results | 17:15 | 17:18 | |
+
+Phase A about 0.17 h (10 min), phase B about 0.13 h (8 min), AI-assisted wall clock. Human implementation hours: 0.
+Deployment steps a live run of phase B would need are the same as for the first trial (plan, apply, function source zip, poison, redelivery, revert); not executed.

@@ -35,3 +35,36 @@ Not written, deploy-only: `.github/workflows/function-ticket-issuance-stub.yml` 
 - Strictly I1 > 0, so the verdict is FAIL as defined, though no runtime unit was touched.
 - Recommendation (not implemented): the juan-jose.md tactic, an intermediary: a Terraform `consumer` module that bundles subscription, DLQ, DLQ-alert trigger and store IAM (and a light `@aforo/common/envelope` subpath if bundle size matters).
 - Limitations: AI-assisted effort is not comparable to human hours; trial not run live.
+
+## 4. Re-verification (tactic: intermediary Terraform module)
+> Tactic from `juan-jose.md` (reduce coupling, use an intermediary), applied in infrastructure where the coupling was measured. Phase A = refactor, phase B = second consumer `expiry-audit-stub` on `aforo.inventory.reservation-expired`. Design-time only, never planned or applied.
+
+### Tactic: `infra/modules/push-consumer`
+One block wires: the function (wraps `modules/cloud-function`, invokable only by the push SA), its OIDC push subscription with retry 10 s to 60 s and 5 attempts, its DLQ topic and Pub/Sub agent grants, its `dlq-monitor` Eventarc trigger, and `roles/datastore.user` for the durable inbox. The module owns its own trigger, so nothing aggregates DLQs per consumer. `ticket-issuance-stub` was moved onto it (its map entry, its `dlq_topics` line and its IAM resource are gone). `prewarmer`, `dlq-monitor`, `mock-payment-gateway` were NOT moved: they are not push-with-inbox consumers (bespoke IAM, Cloud Tasks) and moving them would churn applied state for no measured benefit. The Nest services' subscriptions stay in `modules/pubsub-topic`.
+
+### Tactic cost (phase A, one-time)
+| File | Added | Removed |
+|---|---|---|
+| `infra/modules/push-consumer/{main,variables,outputs}.tf` (new) | 200 | 0 |
+| `infra/modules/pubsub-topic/outputs.tf` (`id` output) | 5 | 0 |
+| `infra/envs/dev/functions.tf` (ticket block rewritten, IAM resource and `dlq_topics` line removed) | 15 | 12 |
+| `infra/envs/dev/messaging.tf` (map entry removed) | 0 | 7 |
+Total 6 files, +220 / -19 (commit 4eb1bd6). `terraform fmt -check` clean and `terraform validate` valid (`init -backend=false`, no backend, never plan/apply).
+
+### Measures before -> after
+| Id | Before (trial 1) | After (phase B, `expiry-audit-stub`) | Verdict |
+|---|---|---|---|
+| I1 | 7 counted lines | **0** counted lines | PASS (== 0) |
+| I2 | 0 | **0** existing tests changed (new tests only inside the new folder; ticket-issuance-stub still 6/6) | PASS (== 0) |
+| I4 | about 0.12 h | phase A about 0.17 h, phase B about 0.13 h (AI-assisted wall clock; no human implementation hours) | reported |
+| I5 | unit evidence only | unit evidence only: 6/6 tests (400 on malformed, dedup, dedup across restart); live Firestore not verified | PASS on unit, live pending |
+| I3 | pending | pending (needs dev, a ReservationExpired source and Julian's window) | PENDING |
+
+I1 phase B detail (diff outside `functions/expiry-audit-stub/`): `infra/envs/dev/functions.tf` +32 = one module block and its section comment (not counted); `package-lock.json` +18 (generated workspace registration, reported, NOT counted, pre-declared). No subscription-map entry was needed, no IAM, no `dlq_topics`. Counted: 0.
+
+### Analysis
+- The per-consumer IAM (6 lines) and the DLQ-trigger registration (1 line) were infrastructure coupling; moving them inside the module removes them from the consumer's edit set, so I1 reaches 0.
+- The module needs no aggregation line because it creates its own Eventarc trigger instead of feeding `local.dlq_topics`.
+- Trade-offs: a module abstraction to maintain (it duplicates the subscription and DLQ logic of `modules/pubsub-topic`, which can drift); a one-time refactor (+220/-19 lines); measured outside `main` and design-time only; the new topic would still need `id` exposed (done for all topics).
+- Caveat: a consumer on a NEW topic still needs one `module.topic_*` to exist; a function build workflow and `Makefile` FUNCTIONS entry remain per-function deploy edits (not counted by the rule, not written).
+- Limitations: AI-assisted effort is not comparable to human hours; no apply, so Eventarc/IAM behaviour is validated syntactically only.

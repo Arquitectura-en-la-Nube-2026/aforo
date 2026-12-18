@@ -272,3 +272,35 @@ module "ticket_issuance_stub" {
 
   depends_on = [google_project_iam_member.functions_build]
 }
+
+# ---- expiry-audit-stub (C6 re-verification, phase B; never applied outside the trial window) ---
+
+module "expiry_audit_stub" {
+  source = "../../modules/push-consumer"
+
+  name                  = "expiry-audit-stub"
+  subscription_name     = "expiry-audit-reservation-expired"
+  topic_id              = module.topic_reservation_expired.id
+  entry_point           = "expiryAuditStub"
+  project_id            = var.project_id
+  project_number        = data.google_project.this.number
+  region                = var.region
+  source_bucket         = google_storage_bucket.functions.name
+  build_service_account = google_service_account.functions_build.id
+  push_service_account = {
+    email  = google_service_account.pubsub_push.email
+    member = google_service_account.pubsub_push.member
+  }
+  dlq_monitor = {
+    function_name            = module.dlq_monitor.name
+    eventarc_service_account = google_service_account.eventarc.email
+  }
+
+  env = {
+    LOG_LEVEL        = "info"
+    GCP_PROJECT_ID   = var.project_id
+    INBOX_COLLECTION = "expiry_audit_inbox"
+  }
+
+  depends_on = [google_project_iam_member.functions_build]
+}
