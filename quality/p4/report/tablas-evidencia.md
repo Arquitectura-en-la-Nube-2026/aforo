@@ -49,6 +49,22 @@ Generado por `quality/p4/report/gen-tables.mjs` a partir de `quality/p4/evidence
 | c2-c-base-r3 | C2-C | C | base | 3 | contada | FAIL (cal c2-d-cal-r0) | n/d | n/d | n/d | n/d | n/d | 217e33424b0b |
 | c2-d-base-r1 | C2-D | D | base | 1 | contada | FAIL (cal c2-d-cal-r0) | n/d | n/d | n/d | n/d | n/d | dce929093900 |
 | c2-a-ctl-r1 | C2-A | A | ctl | 1 | contada | FAIL (cal c2-a-cal-r0) | n/d | n/d | n/d | n/d | n/d | 293bef34ab83 |
+| c2-a-t1-r0 | C2-A | A | t1 | 0 | condicionamiento (r0, descartado) | FAIL | n/d | n/d | n/d | n/d | n/d | eb4f48e9c0f7 |
+| c2-a-t1-r1 | C2-A | A | t1 | 1 | contada | FAIL (cal c2-a-cal-r0) | n/d | n/d | n/d | n/d | n/d | 7f2441419165 |
+| c2-a-t1-r2 | C2-A | A | t1 | 2 | contada | FAIL (cal c2-a-cal-r0) | n/d | n/d | n/d | n/d | n/d | 863d0c812fc5 |
+| c2-a-t1-r3 | C2-A | A | t1 | 3 | contada | FAIL (cal c2-a-cal-r0) | n/d | n/d | n/d | n/d | n/d | 678f078bf782 |
+| c2-a-ctl-r2 | C2-A | A | ctl | 2 | contada | FAIL (cal c2-a-cal-r0) | n/d | n/d | n/d | n/d | n/d | 461c56f800b4 |
+| c2-a-t1p-r0 | C2-A | A | t1p | 0 | condicionamiento (r0, descartado) | FAIL | n/d | n/d | n/d | n/d | n/d | 9b38c3a5ce33 |
+| c2-a-t1p-r1 | C2-A | A | t1p | 1 | contada | FAIL (cal c2-a-cal-r0) | n/d | n/d | n/d | n/d | n/d | 0eb5dad02998 |
+| c2-a-t1p-r2 | C2-A | A | t1p | 2 | contada | FAIL (cal c2-a-cal-r0) | n/d | n/d | n/d | n/d | n/d | fc79c400bfbc |
+| c2-a-t1p-r3 | C2-A | A | t1p | 3 | contada | FAIL (cal c2-a-cal-r0) | n/d | n/d | n/d | n/d | n/d | 79febf105697 |
+| c2-b-t1p-r0 | C2-B | B | t1p | 0 | condicionamiento (r0, descartado) | PASS | n/d | n/d | n/d | n/d | n/d | 69d97b84f3c2 |
+| c2-b-t1p-r1 | C2-B | B | t1p | 1 | contada | FAIL (cal c2-a-cal-r0) | n/d | n/d | n/d | n/d | n/d | 4a2ea34a8ffa |
+| c2-b-t1p-r2 | C2-B | B | t1p | 2 | contada | FAIL (cal c2-a-cal-r0) | n/d | n/d | n/d | n/d | n/d | d39c5692f2bb |
+| c2-b-t1p-r3 | C2-B | B | t1p | 3 | contada | PASS (cal c2-a-cal-r0) | n/d | n/d | n/d | n/d | n/d | 96685ca92046 |
+| c5-x-base-r1 | C5-X | X | base | 1 | contada | PASS | n/d | n/d | n/d | n/d | n/d | cb2fc4319af3 |
+| c5-x-base-r2 | C5-X | X | base | 2 | contada | INCOMPLETE | n/d | n/d | n/d | n/d | n/d | a2b895d60244 |
+| c5-x-base-r3 | C5-X | X | base | 3 | contada | FAIL | n/d | n/d | n/d | n/d | n/d | 0be86d2475cf |
 
 ## C1: mediana de las repeticiones contadas (r1..r3)
 
@@ -108,3 +124,19 @@ Notas: M6 de C1-N es el p95 de entrada (k6) de cada rep; `C1.M6` en `thresholds.
 | c2-c-base-r3 | c2-c-base-r3 \| FAIL \| R1=465! R2=- R3=- R4=0 |
 | c2-d-base-r1 | c2-d-base-r1 \| FAIL \| R1=1281! R2=- R3=- R4=2! R5=- R6=- |
 | c2-a-ctl-r1 | c2-a-ctl-r1 \| FAIL \| R1=59! R2=11.007 R3=2.269 R4=17! |
+| c2-a-t1-r0 | c2-a-t1-r0 \| FAIL \| R1=67! R2=11.499 R3=2.207 R4=26! |
+| c2-a-t1-r1 | c2-a-t1-r1 \| FAIL \| R1=63! R2=10.993 R3=2.317 R4=22! |
+| c2-a-t1-r2 | c2-a-t1-r2 \| FAIL \| R1=72! R2=12.73 R3=2.277 R4=29! |
+| c2-a-t1-r3 | c2-a-t1-r3 \| FAIL \| R1=61! R2=10.796 R3=2.208 R4=19! |
+| c2-a-ctl-r2 | c2-a-ctl-r2 \| FAIL \| R1=65! R2=12.628 R3=2.195 R4=4! |
+| c2-a-t1p-r0 | c2-a-t1p-r0 \| FAIL \| R1=2! R2=11.599 R3=2.216 R4=0 |
+| c2-a-t1p-r1 | c2-a-t1p-r1 \| FAIL \| R1=4! R2=10.8 R3=2.182 R4=1! |
+| c2-a-t1p-r2 | c2-a-t1p-r2 \| FAIL \| R1=4! R2=10.785 R3=2.161 R4=1! |
+| c2-a-t1p-r3 | c2-a-t1p-r3 \| FAIL \| R1=5! R2=10.795 R3=2.282 R4=1! |
+| c2-b-t1p-r0 | c2-b-t1p-r0 \| PASS \| R1=0 R2=9.907 R3=0.316 R4=0 |
+| c2-b-t1p-r1 | c2-b-t1p-r1 \| FAIL \| R1=2! R2=15.376 R3=2.201 R4=1! |
+| c2-b-t1p-r2 | c2-b-t1p-r2 \| FAIL \| R1=2! R2=15.311 R3=2.271 R4=1! |
+| c2-b-t1p-r3 | c2-b-t1p-r3 \| PASS \| R1=0 R2=9.987 R3=0.492 R4=0 |
+| c5-x-base-r1 | c5-x-base-r1 \| PASS \| D1=0 D2=1.064 D3=23 D4=- |
+| c5-x-base-r2 | c5-x-base-r2 \| INCOMPLETE \| D1=- D2=- D3=11 D4=- |
+| c5-x-base-r3 | c5-x-base-r3 \| FAIL \| D1=2! D2=1.115 D3=19 D4=- |
