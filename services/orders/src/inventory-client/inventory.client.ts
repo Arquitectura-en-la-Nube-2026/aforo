@@ -16,6 +16,8 @@ export interface CallContext {
   idempotencyKey: string;
   correlationId: string;
   buyerId?: string;
+  /** Absolute UTC epoch ms; sent as X-Request-Deadline when set (tactic T1', DEF-06). */
+  deadlineAtMs?: number;
 }
 
 const INVENTORY_AUDIENCE = 'aforo-inventory';
@@ -53,6 +55,7 @@ export class InventoryClient {
           ...(await this.auth.header(INVENTORY_AUDIENCE)),
           'idempotency-key': ctx.idempotencyKey,
           'x-correlation-id': ctx.correlationId,
+          ...(ctx.deadlineAtMs !== undefined ? { 'x-request-deadline': String(ctx.deadlineAtMs) } : {}),
         },
       });
     } catch (err) {
