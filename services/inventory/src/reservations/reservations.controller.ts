@@ -1,7 +1,7 @@
-import { Body, Controller, HttpCode, Param, Post, UseInterceptors } from "@nestjs/common";
+import { Body, Controller, Headers, HttpCode, Param, Post, UseInterceptors } from "@nestjs/common";
 import { IdempotencyInterceptor } from "@aforo/common/nest";
 import { ReservationsService, type Reservation, type ReservationTransition } from "./reservations.service";
-import { parseCreateReservation, uuidParam } from "./validation";
+import { parseCreateReservation, parseRequestDeadline, uuidParam } from "./validation";
 
 /**
  * Internal API: only Orders and Cloud Tasks reach it (Cloud Run IAM). No pass check (D-07); the
@@ -13,8 +13,11 @@ export class ReservationsController {
 
   @Post()
   @UseInterceptors(IdempotencyInterceptor)
-  create(@Body() body: unknown): Promise<Reservation> {
-    return this.reservations.reserve(parseCreateReservation(body));
+  create(
+    @Body() body: unknown,
+    @Headers("x-request-deadline") deadline?: string | string[],
+  ): Promise<Reservation> {
+    return this.reservations.reserve(parseCreateReservation(body), parseRequestDeadline(deadline));
   }
 
   @Post(":reservationId/confirm")
