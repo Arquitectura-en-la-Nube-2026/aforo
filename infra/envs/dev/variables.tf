@@ -30,6 +30,12 @@ variable "redis_enabled" {
   default     = false
 }
 
+variable "t_c1" {
+  description = "Tactic T(C1) (C1 load test): inventory T_C1=on (keep-alive Cloud Tasks calls), DB_POOL_MAX=6 and max_instances=1. Same 6 DB connections as the default (3 instances x 2). Default false = current behaviour."
+  type        = bool
+  default     = false
+}
+
 variable "mock_fault_mode" {
   description = "FAULT_MODE of mock-payment-gateway."
   type        = string

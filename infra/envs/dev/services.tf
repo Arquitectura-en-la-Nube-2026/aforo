@@ -171,7 +171,7 @@ module "inventory" {
   name          = "inventory"
   project_id    = var.project_id
   region        = var.region
-  max_instances = 3
+  max_instances = var.t_c1 ? 1 : 3 # T(C1): one instance with the whole 6-connection budget
   invokers = [
     module.gateway.service_account_member,
     module.orders.service_account_member,
@@ -188,11 +188,11 @@ module "inventory" {
 
   env = merge(local.common_env, {
     GCP_REGION                    = var.region
-    DB_POOL_MAX                   = "2"
+    DB_POOL_MAX                   = var.t_c1 ? "6" : "2" # 6 connections either way (3 x 2, or 1 x 6)
     TOPIC_RESERVATION_EXPIRED     = "aforo.inventory.reservation-expired"
     EXPIRY_SCHEDULER              = "cloud-tasks"
     TASKS_QUEUE                   = "reservation-expiry"
     SELF_URL                      = local.run_url.inventory
     TASKS_INVOKER_SERVICE_ACCOUNT = google_service_account.tasks_invoker.email
-  }, lookup(local.p4_flags, "inventory", {}))
+  }, var.t_c1 ? { T_C1 = "on" } : {}, lookup(local.p4_flags, "inventory", {}))
 }
