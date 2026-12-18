@@ -1,0 +1,3 @@
+t,event,source,detail
+2026-12-18T04:13:30.449Z,fault_start,job,"{""fault"":""FLT-01"",""sectorId"":""41a93d5c-4fbd-4a8c-8a1c-96ebdee43d2f"",""rows"":1}"
+2026-12-18T04:13:35.457Z,fault_end,job,"{""fault"":""FLT-01""}"
