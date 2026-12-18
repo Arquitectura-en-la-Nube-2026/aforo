@@ -1,0 +1,8 @@
+C1.M1 | FAIL | 410 ms (<= 300 ms) [REPO E-02 (Entrega 3 section 4; docs/evidence/e02-concurrency)]
+C1.M2 | report | 42 ms (report; no verdict)
+C1.M3 | PASS | 0 seats (== 0 seats) [REPO E-02]
+C1.M4 | PASS | 0 (== 0) [REPO E-02 (0 errors from exhausted connections)]
+C1.M5 | report | 0 seats (report; no verdict)
+C1.M6 | FAIL | 905.066 ms (<= 613.714 ms) [secondary] [ASSUMPTION: the heavier load is compared to the nominal condition of the same system (L4 QS-1/QS-2); factor 2 = margin the team accepts for an opening]
+C1.R_recovery | n/a | variant P100 not in ["R"]
+c1-p100-base-r2 | FAIL | M1=410! M2=42 M3=0 M4=0 M5=0 M6=905.066!
