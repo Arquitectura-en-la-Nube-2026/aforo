@@ -568,3 +568,20 @@ scenarios.json c2.A and c2.B: fault.atS = 55; remove fault.atSProvisional; recor
 - T1 as merged (#79, DEADLINE_PROPAGATION) bounds only the payment-intent call; DEF-06 (quality/p4/report/def-06.md) is on createOrder → inventory. T1 re-verification limited to C2-A (c2-a-t1-r0..r3); B t1 skipped (W-15 option b).
 - T1' = #81 (inventory DEADLINE_ROLLBACK, margin 200 ms: budget check right before COMMIT → ROLLBACK + INTERNAL 500) + #82 (orders DEADLINE_INTO_INVENTORY: header `X-Request-Deadline` = absolute UTC epoch ms = now + HTTP_RESPONSE_TIMEOUT_MS 2000). Header name is internal (READMEs); contracts unchanged. Residual window: COMMIT + return after the check.
 - Run ids: control on the new images (flags off) = c2-a-ctl-r2 (c2-a-ctl-r1 was the control for T1); T1' runs use phase `t1p` (c2-a-t1p-r0..r3, c2-b-t1p-r0..r3). Stimulus, atS=55, fault magnitude and thresholds unchanged. Deploy: `make deploy SERVICE=inventory` then `orders` from main (targeted, not deploy-all), no run in flight.
+
+### 11.6 C5 r1–r3 rollback target wrong (operator bug); corrected reps r4–r6 count (recorded 2026-12-18 13:25 -05, before C5 r4; W-20)
+- **Bug 1 (operator script, not the platform):**
+  - What: the C5 operator read the rollback target as `status.traffic[0].revisionName`, the first traffic entry (a 0 % tagged revision), not the revision at 100 % before the shift.
+  - Effect: r1–r3 rolled back to `aforo-orders-00002-gum` (image `sha256:dff0bd81…`, built 2026-12-09) instead of `aforo-orders-00020-glp` (`sha256:502c5ed8…`, serving before r1).
+  - Duration: orders served that image from the r1 rollback (12:15 -05) until it was restored after r3.
+- **Bug 2:**
+  - `make deploy` lists the dispatch run 5 s after `gh workflow run`, so it can watch the *previous* run. In r2 it did: r2 watched r1's run 50346304798, its shift_start mark reused r1's time, and r2 is INCOMPLETE.
+  - This race is in `make deploy` on `main`. It is reported as a finding, not fixed in the window.
+- **Fix, in the operator only (stimulus, thresholds and mechanism unchanged):**
+  - Rollback target = the single revision at `percent==100` before the deploy, with its image digest logged. The run aborts if there isn't exactly one.
+  - The GitHub run is resolved as the `workflow_dispatch` run of `service-orders.yml` created after deploy_start (60 s skew slack). It is watched to completion before `c5.shift.mjs --mark`.
+- **Reporting:**
+  - r1 and r3 stay reported. Their rollout window is valid; their rollback window is a threat to validity because the target is the wrong version.
+  - r2 stays INCOMPLETE as-is.
+  - None of them form the verdict. The C5 verdict is computed over **r4–r6** (3 counted reps, same procedure).
+  - The tool aggregate over all base reps is shown with this note.
