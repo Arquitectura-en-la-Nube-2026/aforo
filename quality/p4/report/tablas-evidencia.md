@@ -47,7 +47,7 @@ Generado por `quality/p4/report/gen-tables.mjs` a partir de `quality/p4/evidence
 | c2-c-base-r1 | C2-C | C | base | 1 | contada | FAIL (cal c2-d-cal-r0) | n/d | n/d | n/d | n/d | n/d | ac5de5a74ca6 |
 | c2-c-base-r2 | C2-C | C | base | 2 | contada | FAIL (cal c2-d-cal-r0) | n/d | n/d | n/d | n/d | n/d | 65d6dfeefca9 |
 | c2-c-base-r3 | C2-C | C | base | 3 | contada | FAIL (cal c2-d-cal-r0) | n/d | n/d | n/d | n/d | n/d | 217e33424b0b |
-| c2-d-base-r1 | C2-D | D | base | 1 | contada | FAIL (cal c2-d-cal-r0) | n/d | n/d | n/d | n/d | n/d | dce929093900 |
+| c2-d-base-r1 | C2-D | D | base | 1 | no verificado (1 rep, indicativa) | no verificado (1 rep, indicativa; el job registró FAIL) | n/d | n/d | n/d | n/d | n/d | dce929093900 |
 | c2-a-ctl-r1 | C2-A | A | ctl | 1 | contada | FAIL (cal c2-a-cal-r0) | n/d | n/d | n/d | n/d | n/d | 293bef34ab83 |
 | c2-a-t1-r0 | C2-A | A | t1 | 0 | condicionamiento (r0, descartado) | FAIL | n/d | n/d | n/d | n/d | n/d | eb4f48e9c0f7 |
 | c2-a-t1-r1 | C2-A | A | t1 | 1 | contada | FAIL (cal c2-a-cal-r0) | n/d | n/d | n/d | n/d | n/d | 7f2441419165 |
@@ -122,7 +122,7 @@ Notas: M6 de C1-N es el p95 de entrada (k6) de cada rep; `C1.M6` en `thresholds.
 | c2-c-base-r1 | c2-c-base-r1 \| FAIL \| R1=1! R2=- R3=- R4=0 |
 | c2-c-base-r2 | c2-c-base-r2 \| FAIL \| R1=1037! R2=- R3=- R4=3! |
 | c2-c-base-r3 | c2-c-base-r3 \| FAIL \| R1=465! R2=- R3=- R4=0 |
-| c2-d-base-r1 | c2-d-base-r1 \| FAIL \| R1=1281! R2=- R3=- R4=2! R5=- R6=- |
+| c2-d-base-r1 | c2-d-base-r1 \| FAIL \| R1=1281! R2=- R3=- R4=2! R5=- R6=- (no verificado: 1 rep, indicativa) |
 | c2-a-ctl-r1 | c2-a-ctl-r1 \| FAIL \| R1=59! R2=11.007 R3=2.269 R4=17! |
 | c2-a-t1-r0 | c2-a-t1-r0 \| FAIL \| R1=67! R2=11.499 R3=2.207 R4=26! |
 | c2-a-t1-r1 | c2-a-t1-r1 \| FAIL \| R1=63! R2=10.993 R3=2.317 R4=22! |
@@ -140,3 +140,6 @@ Notas: M6 de C1-N es el p95 de entrada (k6) de cada rep; `C1.M6` en `thresholds.
 | c5-x-base-r1 | c5-x-base-r1 \| PASS \| D1=0 D2=1.064 D3=23 D4=- |
 | c5-x-base-r2 | c5-x-base-r2 \| INCOMPLETE \| D1=- D2=- D3=11 D4=- |
 | c5-x-base-r3 | c5-x-base-r3 \| FAIL \| D1=2! D2=1.115 D3=19 D4=- |
+## Amenazas a la validez registradas
+
+`c2-a-cal-r0` y `c2-d-cal-r0` cubren la calibración de A/B y C/D; `c1-n-cal-r2` quedó anulada por un escaneo ZAP solapado (se repitió como `c1-n-cal-r3`); `c1-p-cal-r1` falló por el arranque del calentamiento (corregido, `c1-p-cal-r2` pasa); `c1-f-base-r1` se anuló (DEVIATIONS 6).

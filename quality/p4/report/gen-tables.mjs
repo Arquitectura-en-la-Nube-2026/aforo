@@ -20,12 +20,14 @@ const parse = (id) => {
 };
 const role = (id, p) => {
   if (id.startsWith('smoke')) return 'humo';
+  if (id === 'c2-d-base-r1') return 'no verificado (1 rep, indicativa)';
   if (id === 'c1-f-base-r1') return 'anulada (DEVIATIONS 6)';
   if (p.phase === 'cal') return 'calibracion';
   if (p.variant === 'f' || p.variant === 'k') return 'exploratoria (REPORT)';
   return p.rep === 0 ? 'condicionamiento (r0, descartado)' : 'contada';
 };
 
+const D_NOTE = (id, v) => (id === 'c2-d-base-r1' ? `no verificado (1 rep, indicativa; el job registró ${v.split(' ')[0]})` : v);
 const out = [];
 out.push('# Tablas de evidencia (generadas)');
 out.push('');
@@ -42,7 +44,7 @@ for (const [id, scen, verdict, sha] of rows) {
   const m = existsSync(mp) ? JSON.parse(readFileSync(mp, 'utf8')) : null;
   const isC1 = scen.startsWith('C1');
   const cells = isC1 && m ? ['M1', 'M2', 'M3', 'M4', 'M6'].map((k) => mval(m, k)) : ['n/d', 'n/d', 'n/d', 'n/d', 'n/d'];
-  out.push(`| ${id} | ${scen} | ${p.variant.toUpperCase()} | ${p.phase} | ${p.rep} | ${role(id, p)} | ${verdict} | ${cells.join(' | ')} | ${sha} |`);
+  out.push(`| ${id} | ${scen} | ${p.variant.toUpperCase()} | ${p.phase} | ${p.rep} | ${role(id, p)} | ${D_NOTE(id, verdict)} | ${cells.join(' | ')} | ${sha} |`);
   if (isC1 && m && p.phase !== 'cal' && p.rep >= 1 && !['f', 'k'].includes(p.variant)) {
     (byKey[`${scen}-${p.phase}`] ||= []).push({ id, p, m, verdict });
   }
@@ -74,8 +76,11 @@ for (const [id] of rows) {
   const vp = join(ev, id, 'verdict.txt');
   if (!existsSync(vp)) continue;
   const lines = readFileSync(vp, 'utf8').trim().split('\n');
-  out.push(`| ${id} | ${lines[lines.length - 1].replace(/\|/g, '\\|')} |`);
+  out.push(`| ${id} | ${lines[lines.length - 1].replace(/\|/g, '\\|')}${id === 'c2-d-base-r1' ? ' (no verificado: 1 rep, indicativa)' : ''} |`);
 }
+out.push('## Amenazas a la validez registradas');
+out.push('');
+out.push('`c2-a-cal-r0` y `c2-d-cal-r0` cubren la calibración de A/B y C/D; `c1-n-cal-r2` quedó anulada por un escaneo ZAP solapado (se repitió como `c1-n-cal-r3`); `c1-p-cal-r1` falló por el arranque del calentamiento (corregido, `c1-p-cal-r2` pasa); `c1-f-base-r1` se anuló (DEVIATIONS 6).');
 out.push('');
 writeFileSync(join(here, 'tablas-evidencia.md'), out.join('\n'));
 console.log(`tablas-evidencia.md: ${rows.length} runs`);
