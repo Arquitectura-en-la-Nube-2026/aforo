@@ -1,0 +1,230 @@
+{
+  "runId": "c5-x-base-r1",
+  "extractor": "scripts/c5.metrics.mjs",
+  "measures": {
+    "D1": {
+      "value": 0,
+      "detail": {
+        "rollout": {
+          "window": {
+            "from": "2026-12-18T17:13:26.000Z",
+            "to": "2026-12-18T17:14:54.000Z",
+            "shiftStart": "2026-12-18T17:13:36.000Z",
+            "revision100": "2026-12-18T17:13:54.000Z",
+            "shiftToFullS": 18
+          },
+          "coveredByLoad": true,
+          "requests": 881,
+          "requestsByClass": {
+            "order": 617,
+            "get": 176,
+            "events": 88
+          },
+          "failedRequests": 0,
+          "unservedArrivalsCounted": 0,
+          "failedByClassStatus": {
+            "order": {},
+            "get": {},
+            "events": {}
+          },
+          "postOrdersByStatus": {
+            "201": 617
+          },
+          "d2SampleSize": 617,
+          "p95PostOrdersSampleMs": 296.144,
+          "p95PostOrdersAnsweredMs": 296.144,
+          "ratioSample": 1.052,
+          "ratioAllAnswered": 1.052,
+          "ordersRevisionsInWindow": {
+            "aforo-orders-00020-glp": {
+              "lines": 321,
+              "first": "2026-12-18T17:13:26.035Z",
+              "last": "2026-12-18T17:13:39.917Z",
+              "serviceVersions": [
+                "aforo-orders-00020-glp"
+              ]
+            },
+            "aforo-orders-00025-pim": {
+              "lines": 1703,
+              "first": "2026-12-18T17:13:39.935Z",
+              "last": "2026-12-18T17:14:53.921Z",
+              "serviceVersions": [
+                "aforo-orders-00025-pim"
+              ]
+            }
+          },
+          "changedRevisionLines": 2024,
+          "ttlConfounded": false
+        },
+        "rollback": {
+          "window": {
+            "from": "2026-12-18T17:14:45.000Z",
+            "to": "2026-12-18T17:16:18.000Z",
+            "shiftStart": "2026-12-18T17:14:55.000Z",
+            "revision100": "2026-12-18T17:15:18.000Z",
+            "shiftToFullS": 23
+          },
+          "coveredByLoad": true,
+          "requests": 931,
+          "requestsByClass": {
+            "order": 652,
+            "get": 186,
+            "events": 93
+          },
+          "failedRequests": 0,
+          "unservedArrivalsCounted": 0,
+          "failedByClassStatus": {
+            "order": {},
+            "get": {},
+            "events": {}
+          },
+          "postOrdersByStatus": {
+            "201": 652
+          },
+          "d2SampleSize": 652,
+          "p95PostOrdersSampleMs": 299.548,
+          "p95PostOrdersAnsweredMs": 299.548,
+          "ratioSample": 1.064,
+          "ratioAllAnswered": 1.064,
+          "ordersRevisionsInWindow": {
+            "aforo-orders-00025-pim": {
+              "lines": 715,
+              "first": "2026-12-18T17:14:45.043Z",
+              "last": "2026-12-18T17:15:16.107Z",
+              "serviceVersions": [
+                "aforo-orders-00025-pim"
+              ]
+            },
+            "aforo-orders-00002-gum": {
+              "lines": 991,
+              "first": "2026-12-18T17:15:16.847Z",
+              "last": "2026-12-18T17:16:17.924Z",
+              "serviceVersions": []
+            }
+          },
+          "changedRevisionLines": 715,
+          "ttlConfounded": false
+        },
+        "rolloutD1": 0,
+        "rollbackD1": 0,
+        "marks": [
+          {
+            "t": "2026-12-18T17:10:26.000Z",
+            "event": "deploy_start",
+            "source": "operator p4-mark"
+          },
+          {
+            "t": "2026-12-18T17:13:36.000Z",
+            "event": "shift_start",
+            "source": "operator p4-mark"
+          },
+          {
+            "t": "2026-12-18T17:13:54.000Z",
+            "event": "revision_100",
+            "source": "operator p4-mark"
+          },
+          {
+            "t": "2026-12-18T17:14:55.000Z",
+            "event": "shift_start",
+            "source": "operator p4-mark"
+          },
+          {
+            "t": "2026-12-18T17:15:18.000Z",
+            "event": "revision_100",
+            "source": "operator p4-mark"
+          }
+        ],
+        "extraShiftPairsIgnored": 0,
+        "measuredRequests": 9000,
+        "requestsByClass": {
+          "order": 6300,
+          "get": 1800,
+          "events": 900
+        },
+        "unservedArrivals": 0,
+        "load": {
+          "from": "2026-12-18T17:08:56.809Z",
+          "to": "2026-12-18T17:23:56.805Z"
+        },
+        "ordersLogLines": 21154,
+        "revisions": {
+          "aforo-orders-00020-glp": {
+            "lines": 6962,
+            "first": "2026-12-18T17:08:27.084Z",
+            "last": "2026-12-18T17:13:39.917Z",
+            "serviceVersions": [
+              "aforo-orders-00020-glp"
+            ]
+          },
+          "aforo-orders-00025-pim": {
+            "lines": 2211,
+            "first": "2026-12-18T17:13:39.935Z",
+            "last": "2026-12-18T17:15:16.107Z",
+            "serviceVersions": [
+              "aforo-orders-00025-pim"
+            ]
+          },
+          "aforo-orders-00002-gum": {
+            "lines": 11981,
+            "first": "2026-12-18T17:15:16.847Z",
+            "last": "2026-12-18T17:26:09.791Z",
+            "serviceVersions": []
+          }
+        },
+        "changedServiceVersions": [
+          "aforo-orders-00020-glp",
+          "aforo-orders-00025-pim"
+        ],
+        "changedRevisionServedAfterRollout": true
+      }
+    },
+    "D2": {
+      "value": 1.064,
+      "detail": {
+        "warmUpOrdersCreated": 149,
+        "baseline": {
+          "to": "2026-12-18T17:10:16.000Z",
+          "from": "2026-12-18T17:08:56.809Z",
+          "deployStart": "2026-12-18T17:10:26.000Z",
+          "spanS": 79.191,
+          "samples": 553,
+          "postOrdersByStatus": {
+            "201": 553
+          },
+          "p95PostOrdersSampleMs": 281.622,
+          "p95PostOrdersAnsweredMs": 281.622
+        },
+        "rolloutRatioSample": 1.052,
+        "rollbackRatioSample": 1.064,
+        "rolloutRatioAllAnswered": 1.052,
+        "rollbackRatioAllAnswered": 1.064
+      }
+    },
+    "D3": {
+      "value": 23,
+      "detail": {
+        "rollbackShiftStart": "2026-12-18T17:14:55.000Z",
+        "rollbackRevision100": "2026-12-18T17:15:18.000Z",
+        "source": "operator p4-mark",
+        "lastChangedRevisionLineAfterRollbackShift": "2026-12-18T17:15:16.107Z",
+        "logLowerBoundS": 21.107
+      }
+    }
+  },
+  "validity": {
+    "generatorCpuPct": 28.742514970059887,
+    "generatorCpuSource": "max sample inside the measured window",
+    "generatorCpuWindowSamples": 900,
+    "generatorCpuAvgPct": 2.4448501221584817,
+    "generatorCpuMaxSamplePct": 64.01590457256461,
+    "generatorMemPeakBytes": 5692919808,
+    "preflightOk": true,
+    "calibrationFailed": false,
+    "droppedIterations": 0,
+    "droppedMeasureIterations": 0,
+    "plannedArrivals": null,
+    "seriesRows": 9150,
+    "logsRows": 48125,
+    "logsIncomplete": false
+  }
+}

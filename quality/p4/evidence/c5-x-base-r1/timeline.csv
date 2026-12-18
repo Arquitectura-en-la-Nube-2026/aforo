@@ -1,0 +1,6 @@
+t,event,source,detail
+2026-12-18T17:10:26.000Z,deploy_start,operator p4-mark,"{""logTimestamp"":""2026-12-18T17:10:27.706046827Z"",""receiveTimestamp"":""2026-12-18T17:10:27.706046827Z""}"
+2026-12-18T17:13:36.000Z,shift_start,operator p4-mark,"{""logTimestamp"":""2026-12-18T17:13:54.445875591Z"",""receiveTimestamp"":""2026-12-18T17:13:54.445875591Z""}"
+2026-12-18T17:13:54.000Z,revision_100,operator p4-mark,"{""logTimestamp"":""2026-12-18T17:13:55.657869999Z"",""receiveTimestamp"":""2026-12-18T17:13:55.657869999Z""}"
+2026-12-18T17:14:55.000Z,shift_start,operator p4-mark,"{""logTimestamp"":""2026-12-18T17:15:01.461247575Z"",""receiveTimestamp"":""2026-12-18T17:15:01.461247575Z""}"
+2026-12-18T17:15:18.000Z,revision_100,operator p4-mark,"{""logTimestamp"":""2026-12-18T17:15:20.819052408Z"",""receiveTimestamp"":""2026-12-18T17:15:20.819052408Z""}"
