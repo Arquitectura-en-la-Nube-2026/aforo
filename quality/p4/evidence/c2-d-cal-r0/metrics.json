@@ -1,0 +1,173 @@
+{
+  "runId": "c2-d-cal-r0",
+  "extractor": "scripts/c2.metrics.mjs",
+  "measures": {
+    "R1": {
+      "value": 1051,
+      "detail": {
+        "perPopulation": {
+          "pa": 437,
+          "pr": 614
+        },
+        "reservations": 1051,
+        "readAt": "2026-12-18T05:58:39.131Z",
+        "readAfterFaultEndS": null,
+        "readAfterLastRequestS": 62.379,
+        "earliestOrphanExpiresAt": "2026-12-18T06:04:20.501Z"
+      }
+    },
+    "R2": {
+      "value": null,
+      "detail": {
+        "cause": "no fault_start mark in timeline.csv",
+        "warmupRows": 150,
+        "measureToFaultS": null,
+        "sellOutAt": null
+      }
+    },
+    "R3": {
+      "value": null,
+      "detail": {
+        "cause": "no fault_start mark in timeline.csv",
+        "warmupRows": 150,
+        "measureToFaultS": null,
+        "sellOutAt": null
+      }
+    },
+    "R4": {
+      "value": 0,
+      "detail": {
+        "oversellRaw": -733,
+        "buyersWithMultipleActive": 0,
+        "pendingWithoutReservation": 0,
+        "pendingWithInactiveReservation": 0,
+        "selfConflictPr": {
+          "activeReservationExists": 0,
+          "idempotencyConflict": 0,
+          "other409OnRetry": 0
+        },
+        "reservationsByStatus": {
+          "ACTIVE": 4567
+        },
+        "ordersByStatus": {
+          "PENDING_PAYMENT": 3516
+        }
+      }
+    },
+    "R5": {
+      "value": null,
+      "detail": {
+        "stat": "p95 ms, orders http.request latencyMs, payment intents started with the circuit OPEN",
+        "openIntervals": [],
+        "transitions": [],
+        "paymentIntentLines": 0,
+        "aborted": {
+          "lines": 0,
+          "byStatus": {}
+        },
+        "inOpen": 0,
+        "inOpenByStatus": {},
+        "cause": "no circuit_state OPEN line in logs.ndjson",
+        "k6PaymentIntentRows": 881
+      }
+    },
+    "R6": {
+      "value": null,
+      "detail": {
+        "cause": "no fault_start mark in timeline.csv"
+      }
+    },
+    "requests": {
+      "orders": 6090,
+      "paymentIntents": 881,
+      "byPop": {
+        "pr": {
+          "201": 1766,
+          "500": 1924
+        },
+        "pa": {
+          "201": 1750,
+          "500": 650
+        },
+        "pi": {
+          "400": 881
+        }
+      }
+    },
+    "outcomes": {
+      "pr": {
+        "buyers": 2400,
+        "final2xx": 1766,
+        "final409": 0,
+        "finalError": 634,
+        "finalOther": 0,
+        "retried": 652,
+        "maxAttempts": 3,
+        "retryThen409": 0
+      },
+      "pa": {
+        "buyers": 2400,
+        "final2xx": 1750,
+        "final409": 0,
+        "finalError": 650,
+        "finalOther": 0,
+        "retried": 0,
+        "maxAttempts": 1,
+        "retryThen409": 0
+      },
+      "pi": {
+        "buyers": 881,
+        "final2xx": 0,
+        "final409": 0,
+        "finalError": 0,
+        "finalOther": 881,
+        "retried": 0,
+        "maxAttempts": 1,
+        "retryThen409": 0
+      }
+    },
+    "retries": 1290,
+    "gaveUp": 1284,
+    "dropped_iterations": 0,
+    "cidPopulationMismatch": 0,
+    "window": {
+      "from": "2026-12-18T05:53:24.828Z",
+      "to": "2026-12-18T05:57:36.752Z"
+    },
+    "sellOutAt": null,
+    "fault": {
+      "none": "no fault_start mark in timeline.csv"
+    },
+    "warmUp": {
+      "requests": 150,
+      "from": "2026-12-18T05:52:55.608Z",
+      "to": "2026-12-18T05:53:24.036Z"
+    },
+    "p95_orders_all_ms": 256.9
+  },
+  "validity": {
+    "generatorCpuPct": 19.047619047619047,
+    "generatorCpuSource": "max sample inside the measured window",
+    "generatorCpuWindowSamples": 253,
+    "generatorCpuAvgPct": 2.5397344451484116,
+    "generatorCpuMaxSamplePct": 30.859375,
+    "generatorMemPeakBytes": 3210960896,
+    "preflightOk": true,
+    "calibrationFailed": false,
+    "droppedIterations": 0,
+    "droppedMeasureIterations": 0,
+    "plannedArrivals": 4800,
+    "seriesRows": 7121,
+    "logsRows": 35195,
+    "logsIncomplete": false,
+    "calibration": {
+      "calibrationFailed": false,
+      "reasons": [],
+      "cpuMaxPct": 19.047619047619047,
+      "cpuLimitPct": 70,
+      "dropped": 0,
+      "requests": 6971,
+      "planned": 4800
+    }
+  }
+}

@@ -1,0 +1,2 @@
+calibration | PASS | cpuMax=19.048% (<= 70%) dropped=0 (== 0) requests=6971 (>= planned 4800)
+c2-d-cal-r0 | CAL-PASS | cpuMax=19.048% (<= 70%) dropped=0 (== 0) requests=6971 (>= planned 4800)
