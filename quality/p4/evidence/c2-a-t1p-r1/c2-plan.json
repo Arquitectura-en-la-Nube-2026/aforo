@@ -1,0 +1,16 @@
+{
+  "loginsS": 8.304,
+  "measureS": 120,
+  "spawnMs": 1797608596634,
+  "initDelayMs": 1274,
+  "measureStart": "2026-12-18T15:43:54.939Z",
+  "variant": "A",
+  "measureStartAfterSpawnS": 38.305,
+  "popRatePerS": 10,
+  "warmUpRequests": 150,
+  "warmUpS": 30,
+  "arrivalsPerPop": 1200,
+  "atSFromThisRun": 56,
+  "atSRule": "ceil(1.3 * loginsS) + 45",
+  "runnerFaultAtS": 55
+}
