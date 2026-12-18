@@ -76,6 +76,8 @@ export class OrdersService {
 
   async createPaymentIntent(buyerId: string, orderId: string, idempotencyKey: string, queuePass?: string) {
     const correlationId = getCorrelationId() ?? randomUUID();
+    // T1: the request deadline starts here; undefined when the flag is off.
+    const deadlineAtMs = this.config.deadline.enabled ? Date.now() + this.config.deadline.budgetMs : undefined;
     if (queuePass) this.logger.log({ event: 'queue_pass_received', queuePass });
 
     const order = await this.getOwned(buyerId, orderId);
@@ -90,7 +92,7 @@ export class OrdersService {
         currency: 'COP',
         returnUrl: `${this.config.frontendOrigin}/orders/${order.id}`,
       },
-      { idempotencyKey, correlationId },
+      { idempotencyKey, correlationId, deadlineAtMs },
     );
     await this.payments.insertIfAbsent({
       id: payment.paymentId,

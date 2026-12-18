@@ -66,6 +66,22 @@ The breaker lives in the instance's memory. In dev, Orders runs **at most one in
 (ADR-0005) so the demo shows one breaker; its state is soft (rebuilt on restart) and does not
 break statelessness.
 
+### Tactic T1: deadline propagation + fail fast (flag, default off)
+
+Scenario C2 (payment gateway faults). With `DEADLINE_PROPAGATION=on`, `payment-intents` computes a
+deadline (now + `DEADLINE_BUDGET_MS`); each gateway attempt gets a response timeout of
+`min(HTTP_RESPONSE_TIMEOUT_MS, remaining - DEADLINE_SAFETY_MARGIN_MS)`. If the remaining budget is
+below `DEADLINE_MIN_REMAINING_MS` or the circuit is open, it answers `503 PAYMENT_UNAVAILABLE` at
+once (same code and order state as the timeout path: the order stays `PENDING_PAYMENT`). No deadline
+header is sent downstream because `contracts/conventions.md` defines none. Off: unchanged path.
+
+| Variable | Default | Meaning |
+| -------- | ------- | ------- |
+| `DEADLINE_PROPAGATION` | `off` | `on` / `off` |
+| `DEADLINE_BUDGET_MS` | `4500` | Request budget (C2 R3 max 5.0 s minus 0.5 s) |
+| `DEADLINE_MIN_REMAINING_MS` | `300` | Fail-fast floor |
+| `DEADLINE_SAFETY_MARGIN_MS` | `100` | Margin subtracted from the remaining budget |
+
 ## Suggested modules
 
 `orders/` (aggregate + saga), `payments/` (port `PaymentGateway` + HTTP adapter with the

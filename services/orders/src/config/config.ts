@@ -13,6 +13,8 @@ export interface AppConfig {
   /** Logged as `serviceVersion` (C5): the Cloud Run revision name, set by the platform. */
   serviceVersion: string;
   http: { connectTimeoutMs: number; responseTimeoutMs: number };
+  /** Tactic T1 (C2): deadline propagation + fail fast on the payment call. Off = the current behaviour. */
+  deadline: { enabled: boolean; budgetMs: number; minRemainingMs: number; safetyMarginMs: number };
   resilience: {
     failureThreshold: number;
     resetTimeoutMs: number;
@@ -41,6 +43,13 @@ const int = (env: Env, name: string, fallback?: number): number => {
   return value;
 };
 
+const flag = (env: Env, name: string): boolean => {
+  const raw = (env[name] ?? 'off').trim().toLowerCase();
+  if (raw === 'on') return true;
+  if (raw === 'off' || raw === '') return false;
+  throw new Error(`Env var ${name} must be "on" or "off"`);
+};
+
 export function loadConfig(env: Env = process.env): AppConfig {
   const authMode = env.AUTH_MODE ?? 'cloud';
   if (authMode !== 'cloud' && authMode !== 'dev') throw new Error('AUTH_MODE must be "cloud" or "dev"');
@@ -60,6 +69,14 @@ export function loadConfig(env: Env = process.env): AppConfig {
     http: {
       connectTimeoutMs: int(env, 'HTTP_CONNECT_TIMEOUT_MS', 500),
       responseTimeoutMs: int(env, 'HTTP_RESPONSE_TIMEOUT_MS', 2000),
+    },
+    deadline: {
+      enabled: flag(env, 'DEADLINE_PROPAGATION'),
+      // Default 4500 ms: the C2 guide's R3 threshold is max 5.0 s per request (quality/p4 scenarios.json c2.R3,
+      // an ASSUMPTION there); 500 ms is left for the work around the payment call (pool acquire, DB, reply).
+      budgetMs: int(env, 'DEADLINE_BUDGET_MS', 4500),
+      minRemainingMs: int(env, 'DEADLINE_MIN_REMAINING_MS', 300),
+      safetyMarginMs: int(env, 'DEADLINE_SAFETY_MARGIN_MS', 100),
     },
     resilience: {
       failureThreshold: int(env, 'CB_FAILURE_THRESHOLD', 5),
