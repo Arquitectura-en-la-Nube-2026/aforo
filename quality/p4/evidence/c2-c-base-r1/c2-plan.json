@@ -1,0 +1,16 @@
+{
+  "warmUpRequests": 150,
+  "warmUpS": 32.07,
+  "arrivalsPerPop": 1800,
+  "atSFromThisRun": 63,
+  "initDelayMs": 1388,
+  "loginsS": 13.274,
+  "runnerFaultAtS": null,
+  "measureS": 180,
+  "measureStart": "2026-12-18T13:10:19.713Z",
+  "atSRule": "ceil(1.3 * loginsS) + 45",
+  "measureStartAfterSpawnS": 45.344,
+  "popRatePerS": 10,
+  "spawnMs": 1797599374369,
+  "variant": "C"
+}
