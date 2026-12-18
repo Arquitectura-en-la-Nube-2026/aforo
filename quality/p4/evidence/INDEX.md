@@ -65,3 +65,4 @@ Columns: run id · scenario-variant · verdict (with INCONCLUSIVE cause) · git 
 | c5-x-base-r2 | C5-X | INCOMPLETE | a2b895d60244 | 3f0ec3882477 | aforo-p4-runner-k9jlc | 2026-12-18T17:34:32.070Z |
 | c5-x-base-r3 | C5-X | FAIL | 0be86d2475cf | 3f0ec3882477 | aforo-p4-runner-hpxzf | 2026-12-18T17:59:44.042Z |
 | c5-x-base-r4 | C5-X | PASS | 2cfc1767574d | 3f0ec3882477 | aforo-p4-runner-gdn8n | 2026-12-18T19:46:35.622Z |
+| c5-x-base-r5 | C5-X | PASS | 78afbe7c064b | 3f0ec3882477 | aforo-p4-runner-mdvv6 | 2026-12-18T20:14:28.168Z |
