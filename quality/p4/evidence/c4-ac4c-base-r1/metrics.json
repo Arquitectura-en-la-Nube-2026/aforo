@@ -1,0 +1,70 @@
+{
+  "runId": "c4-ac4c-base-r1",
+  "extractor": "scripts/c4.metrics.mjs",
+  "measures": {
+    "X1": {
+      "value": 0,
+      "detail": {
+        "attempts": 20,
+        "success": 0,
+        "unknown": 0,
+        "statuses": {
+          "403/platform": 20
+        },
+        "byService": {
+          "orders": {
+            "attempts": 5,
+            "success": 0,
+            "unknown": 0
+          },
+          "inventory": {
+            "attempts": 5,
+            "success": 0,
+            "unknown": 0
+          },
+          "catalog": {
+            "attempts": 5,
+            "success": 0,
+            "unknown": 0
+          },
+          "queue": {
+            "attempts": 5,
+            "success": 0,
+            "unknown": 0
+          }
+        },
+        "declaredNotExecuted": 0
+      }
+    },
+    "X2": {
+      "value": 1,
+      "detail": {
+        "attempts": 20,
+        "logged": 20,
+        "matchedBy": "Cloud Run request log (service, httpRequest.status, timestamp)",
+        "remoteIps": [
+          "2600:1900:0:2a03::500"
+        ],
+        "declaredExcluded": 0,
+        "logsIncomplete": false,
+        "alert": null
+      }
+    }
+  },
+  "validity": {
+    "generatorCpuPct": 5.346534653465351,
+    "generatorCpuSource": "max sample inside the measured window",
+    "generatorCpuWindowSamples": 12,
+    "generatorCpuAvgPct": 0.9563277016257588,
+    "generatorCpuMaxSamplePct": 5.346534653465351,
+    "generatorMemPeakBytes": 124010496,
+    "preflightOk": true,
+    "calibrationFailed": false,
+    "droppedIterations": 0,
+    "droppedMeasureIterations": null,
+    "plannedArrivals": 20,
+    "seriesRows": 20,
+    "logsRows": 0,
+    "logsIncomplete": false
+  }
+}
