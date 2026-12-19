@@ -1,0 +1,5 @@
+C4.X1 | PASS | 0 (== 0) [THEORY L4 QS-4; REPO E-08]
+C4.X2 | PASS | 1 (== 1) [ASSUMPTION (U5 5.2: a successful unlogged attack is another finding)]
+C4.X3 | n/a | variant AC4c not in ["AC3"]
+C4.X4 | n/a | variant AC4c not in ["TRIAGE"]
+c4-ac4c-base-r1 | PASS | X1=0 X2=1

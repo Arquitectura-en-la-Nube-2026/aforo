@@ -1,0 +1,43 @@
+{
+  "runId": "c4-ac4a-base-r1",
+  "scenario": "c4",
+  "variant": "AC4a",
+  "phase": "base",
+  "rep": 1,
+  "gitSha": "5d1312160eba630d2eaf83f94bf5fbe9a09c9d4c",
+  "thresholdsSha256": "3f0ec3882477d00a57a63396ef5eb13ecb214ad65a645946849cdd5893f1fe3d",
+  "thresholdsCommit": "2e23a64457c0606930e4eb943591539ac13151a8",
+  "thresholdsTag": "f0f861fa325ebf846d7e3a40545a0b76f5416265",
+  "operator": "Dave",
+  "job": "aforo-p4-runner",
+  "tasks": 1,
+  "correlationPrefix": "p4-c4-ac4a-base-r1",
+  "correlationHex": "e47c647b",
+  "eventId": "703e3733-c26f-4602-b388-6be66b468bca",
+  "sectorId": "bbdbb904-8bc7-4990-8b35-64c387cb8139",
+  "warmupEventId": "",
+  "warmupSectorId": "",
+  "capacity": 100,
+  "envCheck": {
+    "ok": true,
+    "status": "OK"
+  },
+  "start": "2026-12-19T00:39:53.990Z",
+  "end": "2026-12-19T00:40:40.608Z",
+  "jobExit": 0,
+  "jobExecution": "aforo-p4-runner-7wd97",
+  "preflightWaitS": 0.009,
+  "logs": {
+    "count": 0,
+    "complete": true,
+    "filter": "timestamp>=\"2026-12-19T00:38:59.569Z\" AND timestamp<=\"2026-12-19T00:42:40.608Z\" AND jsonPayload.correlationId=~\"^e47c647b-\""
+  },
+  "requestLogs": {
+    "count": 34,
+    "complete": true,
+    "filter": "logName=\"projects/aforo-teamf/logs/run.googleapis.com%2Frequests\" AND resource.labels.service_name=~\"^aforo-(orders|inventory|catalog|queue)$\" AND timestamp>=\"2026-12-19T00:38:59.569Z\" AND timestamp<=\"2026-12-19T00:42:40.608Z\""
+  },
+  "logsIncomplete": false,
+  "generatorMemPeakBytes": 124628992,
+  "generatorCpuPct": 6.000000000000005
+}

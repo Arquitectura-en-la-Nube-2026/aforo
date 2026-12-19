@@ -1,0 +1,384 @@
+
+Running 50 tests using 1 worker
+
+  ✓   1 [main] › quality/p3/system-tests/tests/f1-queue.api.spec.ts:65:1 › TC-F1-01 joining an OPEN event returns a position and its estimated wait @F1 @FR-01 @api (13.0s)
+  ✓   2 [main] › quality/p3/system-tests/tests/f1-queue.api.spec.ts:87:1 › TC-F1-02 joining a SCHEDULED event is rejected with SALE_NOT_OPEN @F1 @FR-02 @api (6.3s)
+  ✓   3 [main] › quality/p3/system-tests/tests/f1-queue.api.spec.ts:100:1 › TC-F1-03 joining a CLOSED event is rejected with SALE_NOT_OPEN @F1 @FR-02 @api (6.5s)
+  ✓   4 [main] › quality/p3/system-tests/tests/f1-queue.api.spec.ts:114:1 › TC-F1-04 re-join returns the same entry while waiting and after admission @F1 @FR-03 @api (10.9s)
+  ✓   5 [main] › quality/p3/system-tests/tests/f1-queue.api.spec.ts:161:1 › TC-F1-05 admission issues a pass that expires 600 s later @F1 @FR-04 @api (10.6s)
+  ✘   6 [main] › quality/p3/system-tests/tests/f1-queue.ui.spec.ts:10:1 › TC-F1-21 a SCHEDULED event does not offer joining the queue @F1 @FR-02 @ui (9.4s)
+  ✓   7 [main] › quality/p3/system-tests/tests/f2-reserve.api.spec.ts:11:1 › TC-F2-01 reserving q=1 in MAIN/General creates a PENDING_PAYMENT order @F2 @FR-06 @api (14.2s)
+  ✓   8 [main] › quality/p3/system-tests/tests/f2-reserve.api.spec.ts:47:3 › TC-F2-02 q=0 below the lower bound is rejected with 422 and changes nothing @F2 @FR-07 @api (6.2s)
+  ✓   9 [main] › quality/p3/system-tests/tests/f2-reserve.api.spec.ts:47:3 › TC-F2-03 q=1.5 non-integer is rejected with 422 and changes nothing @F2 @FR-07 @api (6.3s)
+  ✘  10 [main] › quality/p3/system-tests/tests/f2-reserve.api.spec.ts:47:3 › TC-F2-04 q=2^31 out of the int4 range is rejected with 422 and changes nothing @F2 @FR-07 @api (6.1s)
+  ✓  11 [main] › quality/p3/system-tests/tests/f2-reserve.api.spec.ts:68:1 › TC-F2-05 q=capacity at B1 reserves and leaves the sector at 0 @F2 @FR-06 @FR-08 @api (13.4s)
+  ✓  12 [main] › quality/p3/system-tests/tests/f2-reserve.api.spec.ts:93:1 › TC-F2-06 q=capacity+1 at B2 is rejected with 409 SOLD_OUT @F2 @FR-08 @api (6.4s)
+  ✓  13 [main] › quality/p3/system-tests/tests/f2-reserve.api.spec.ts:117:1 › TC-F2-07 q=4 at the per-person limit reserves @F2 @FR-09 @api (6.2s)
+  ✓  14 [main] › quality/p3/system-tests/tests/f2-reserve.api.spec.ts:134:1 › TC-F2-08 q=5 over the per-person limit is rejected with 409 LIMIT_EXCEEDED @F2 @FR-09 @api (6.4s)
+  ✓  15 [main] › quality/p3/system-tests/tests/f2-reserve.api.spec.ts:154:1 › TC-F2-09 3 confirmed + 1 more reaches the accumulated limit (q=1) @F2 @FR-09 @psp @api (18.2s)
+  ✓  16 [main] › quality/p3/system-tests/tests/f2-reserve.api.spec.ts:179:1 › TC-F2-10 3 confirmed + 2 more exceeds the accumulated limit (q=2) @F2 @FR-09 @psp @api (15.7s)
+  ✓  17 [main] › quality/p3/system-tests/tests/f2-reserve.api.spec.ts:207:1 › TC-F2-11 q above capacity and limit at B3 is SOLD_OUT or LIMIT_EXCEEDED with nothing decremented @F2 @FR-08 @FR-09 @api (6.4s)
+  ✓  18 [main] › quality/p3/system-tests/tests/f2-reserve.api.spec.ts:238:1 › TC-F2-12 a second ACTIVE reservation of the same buyer and event is rejected @F2 @FR-10 @api (6.8s)
+  ✓  19 [main] › quality/p3/system-tests/tests/f2-reserve.api.spec.ts:265:1 › TC-F2-13 the same key and body returns the same order with Idempotent-Replayed @F2 @FR-11 @api (6.8s)
+  ✓  20 [main] › quality/p3/system-tests/tests/f2-reserve.api.spec.ts:291:1 › TC-F2-14 the same key with a different body is rejected with 409 IDEMPOTENCY_CONFLICT @F2 @FR-11 @api (6.1s)
+  ✘  21 [main] › quality/p3/system-tests/tests/f2-reserve.api.spec.ts:317:1 › TC-F2-15 an event published through the organizer API is reservable @F2 @FR-13 @api (6.9s)
+  ✘  22 [main] › quality/p3/system-tests/tests/f2-reserve.ui.spec.ts:7:1 › TC-F2-20 the buy screen never offers more than the server would accept @F2 @FR-12 @ui (11.5s)
+  -  23 [main] › quality/p3/system-tests/tests/f3-07-circuit.api.spec.ts:37:1 › TC-F3-07 with the PSP in error mode the calls to the PSP stop after N failures and attempts fail fast @F3 @FR-16 @api @psp @F3-fault @F3-error
+  ✓  24 [main] › quality/p3/system-tests/tests/f3-start-payment.api.spec.ts:52:1 › TC-F3-01 paying a PENDING_PAYMENT order reaches a checkout that shows totalCents @F3 @FR-14 @api @psp (19.0s)
+  ✓  25 [main] › quality/p3/system-tests/tests/f3-start-payment.api.spec.ts:73:1 › TC-F3-02 paying an EXPIRED order is rejected with RESERVATION_EXPIRED @F3 @FR-17 @api (38.5s)
+  ✓  26 [main] › quality/p3/system-tests/tests/f3-start-payment.api.spec.ts:99:1 › TC-F3-03 paying a PAID order is rejected with 409 @F3 @FR-17 @api @psp (15.4s)
+  -  27 [main] › quality/p3/system-tests/tests/f3-start-payment.api.spec.ts:121:3 › TC-F3-04 with the PSP in error mode paying answers 503 and the order stays PENDING_PAYMENT @F3 @FR-15 @api @psp @F3-fault @F3-error
+  -  28 [main] › quality/p3/system-tests/tests/f3-start-payment.api.spec.ts:121:3 › TC-F3-05 with the PSP in timeout mode paying answers 503 and the order stays PENDING_PAYMENT @F3 @FR-15 @api @psp @F3-fault @F3-timeout
+  -  29 [main] › quality/p3/system-tests/tests/f3-start-payment.api.spec.ts:144:1 › TC-F3-06 once the PSP recovers a new attempt reaches the checkout @F3 @FR-15 @api @psp @F3-fault @F3-recover
+  -  30 [main] › quality/p3/system-tests/tests/f3-start-payment.ui.spec.ts:8:1 › TC-F3-20 with the PSP in error mode the pay screen shows the generic error with its correlationId @F3 @FR-15 @ui @psp @F3-fault @F3-error
+  ✓  31 [main] › quality/p3/system-tests/tests/f4-payment-outcome.api.spec.ts:114:1 › TC-F4-01 an APPROVED payment on a live reservation reaches PAID @F4 @FR-18 @psp @api (15.4s)
+  ✓  32 [main] › quality/p3/system-tests/tests/f4-payment-outcome.api.spec.ts:136:1 › TC-F4-02 a DECLINED payment stays PENDING_PAYMENT; a new attempt reaches PAID @F4 @FR-19 @psp @api (36.1s)
+  ✓  33 [main] › quality/p3/system-tests/tests/f4-payment-outcome.api.spec.ts:161:1 › TC-F4-03 an APPROVED payment after the reservation expired leads to REFUND_PENDING @F4 @FR-21 @psp @api (46.1s)
+  ✓  34 [main] › quality/p3/system-tests/tests/f4-payment-outcome.api.spec.ts:188:1 › TC-F4-04 a DECLINED payment after the reservation expired stays EXPIRED @F4 @FR-19 @FR-21 @psp @api (1.1m)
+  ✓  35 [main] › quality/p3/system-tests/tests/f4-payment-outcome.api.spec.ts:212:1 › TC-F4-05 a webhook signed with the wrong secret is rejected with 401 @F4 @FR-20 @psp @api (6.9s)
+  ✓  36 [main] › quality/p3/system-tests/tests/f4-payment-outcome.api.spec.ts:234:1 › TC-F4-06 a duplicate APPROVED webhook causes no second change @F4 @FR-20 @psp @api (27.6s)
+  ✘  37 [main] › quality/p3/system-tests/tests/f4-payment-outcome.api.spec.ts:271:1 › TC-F4-07 an APPROVED webhook over a DECLINED payment causes no change @F4 @FR-20 @psp @api (7.0s)
+  ✘  38 [main] › quality/p3/system-tests/tests/f4-payment-outcome.api.spec.ts:307:1 › TC-F4-08 reading another buyer's order returns 404 @F4 @FR-22 @api (6.3s)
+  ✓  39 [main] › quality/p3/system-tests/tests/f4-payment-outcome.api.spec.ts:322:1 › TC-F4-09 a DECLINED then APPROVED on the same checkout causes no change @F4 @FR-20 @psp @api (1.0m)
+  ✘  40 [main] › quality/p3/system-tests/tests/f4-payment-outcome.ui.spec.ts:35:1 › TC-F4-20 decline then retry reaches PAID in the detail and in My orders @F4 @FR-18 @FR-19 @psp @ui (11.4s)
+  ✘  41 [main] › quality/p3/system-tests/tests/f4-payment-outcome.ui.spec.ts:67:1 › TC-F4-21 paying an expired reservation shows the refund-pending state @F4 @FR-21 @psp @ui (17.6s)
+  ✓  42 [main] › quality/p3/system-tests/tests/f5-expiry.api.spec.ts:50:1 › TC-F5-01 an unpaid order read before the TTL is still PENDING_PAYMENT @F5 @FR-23 @api (44.6s)
+  ✓  43 [main] › quality/p3/system-tests/tests/f5-expiry.api.spec.ts:82:1 › TC-F5-02 an unpaid order becomes EXPIRED and its seats return to the sector @F5 @FR-23 @api (38.2s)
+  ✓  44 [main] › quality/p3/system-tests/tests/f5-expiry.api.spec.ts:119:1 › TC-F5-03 after EXPIRED the same buyer can reserve again @F5 @FR-24 @api (1.2m)
+  ✘  45 [main] › quality/p3/system-tests/tests/f5-expiry.ui.spec.ts:8:1 › TC-F5-20 the order detail shows the expiry and the event shows the seats back @F5 @FR-23 @ui (5.8s)
+  ✘  46 [main] › quality/p3/system-tests/tests/sc1-purchase.ui.spec.ts:33:1 › TC-SC1-01 a buyer joins the queue, buys and pays 3, is refused 2 more and buys the 4th @SC @ui @psp @FR-01 @FR-04 @FR-06 @FR-09 @FR-14 @FR-18 (12.2s)
+  ✘  47 [main] › quality/p3/system-tests/tests/sc2-contention.ui.spec.ts:14:1 › TC-SC2-01 two buyers contend for a box: B is sold out, A expires, B buys the freed seats @SC @ui @psp @FR-06 @FR-08 @FR-18 @FR-23 @FR-24 (12.2s)
+  ✓  48 [main] › quality/p3/system-tests/tests/smoke.spec.ts:3:1 › TC-SMOKE-01 the public API answers and a buyer can log in @smoke @api (12.0s)
+  ✓  49 [main] › quality/p3/system-tests/tests/smoke.spec.ts:16:1 › TC-SMOKE-02 the QA namespace is seeded and MAIN/General has seats @smoke @api @FR-06 (6.1s)
+  ✘  50 [slow] › quality/p3/system-tests/tests/f1-queue.ui.spec.ts:25:1 › TC-F1-22 an expired pass returns the buyer to the queue and a re-join issues a new pass @F1 @FR-05 @ui @slow (12.2s)
+
+
+  1) [main] › quality/p3/system-tests/tests/f1-queue.ui.spec.ts:10:1 › TC-F1-21 a SCHEDULED event does not offer joining the queue @F1 @FR-02 @ui 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/julianguzman/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: quality/reports/p3/test-results/f1-queue.ui-TC-F1-21-a-SCH-17146-not-offer-joining-the-queue-main/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    quality/reports/p3/test-results/f1-queue.ui-TC-F1-21-a-SCH-17146-not-offer-joining-the-queue-main/trace.zip
+    Usage:
+
+        npx playwright show-trace quality/reports/p3/test-results/f1-queue.ui-TC-F1-21-a-SCH-17146-not-offer-joining-the-queue-main/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [main] › quality/p3/system-tests/tests/f2-reserve.api.spec.ts:47:3 › TC-F2-04 q=2^31 out of the int4 range is rejected with 422 and changes nothing @F2 @FR-07 @api 
+
+    Error: HTTP status (expected 422 VALIDATION_ERROR)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 422
+    Received: 500
+
+       at ../fixtures.ts:92
+
+      90 |     },
+      91 |     async expectProblem(res, status, code) {
+    > 92 |       expect(res.status(), `HTTP status (expected ${status} ${code})`).toBe(status);
+         |                                                                        ^
+      93 |       expect(res.headers()['content-type'] ?? '', 'problem content type').toContain(
+      94 |         'application/problem+json',
+      95 |       );
+        at Object.expectProblem (/Users/julianguzman/djguzmanc/aforo/quality/p3/system-tests/fixtures.ts:92:72)
+        at /Users/julianguzman/djguzmanc/aforo/quality/p3/system-tests/tests/f2-reserve.api.spec.ts:61:17
+
+    Error Context: quality/reports/p3/test-results/f2-reserve.api-TC-F2-04-q--04aae-ith-422-and-changes-nothing-main/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    quality/reports/p3/test-results/f2-reserve.api-TC-F2-04-q--04aae-ith-422-and-changes-nothing-main/trace.zip
+    Usage:
+
+        npx playwright show-trace quality/reports/p3/test-results/f2-reserve.api-TC-F2-04-q--04aae-ith-422-and-changes-nothing-main/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [main] › quality/p3/system-tests/tests/f2-reserve.ui.spec.ts:7:1 › TC-F2-20 the buy screen never offers more than the server would accept @F2 @FR-12 @ui 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/julianguzman/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: quality/reports/p3/test-results/f2-reserve.ui-TC-F2-20-the-b5209-han-the-server-would-accept-main/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    quality/reports/p3/test-results/f2-reserve.ui-TC-F2-20-the-b5209-han-the-server-would-accept-main/trace.zip
+    Usage:
+
+        npx playwright show-trace quality/reports/p3/test-results/f2-reserve.ui-TC-F2-20-the-b5209-han-the-server-would-accept-main/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [main] › quality/p3/system-tests/tests/f4-payment-outcome.api.spec.ts:271:1 › TC-F4-07 an APPROVED webhook over a DECLINED payment causes no change @F4 @FR-20 @psp @api 
+
+    Error: the order stays PENDING_PAYMENT after APPROVED over a DECLINED payment
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "PAID",
+    + ]
+
+       at ../support/waits.ts:36
+
+      34 |     )
+      35 |     .toBe(true);
+    > 36 |   expect(violations, message ?? `value changed during the ${windowMs} ms window`).toEqual([]);
+         |                                                                                   ^
+      37 | }
+      38 |
+        at expectStays (/Users/julianguzman/djguzmanc/aforo/quality/p3/system-tests/support/waits.ts:36:83)
+        at /Users/julianguzman/djguzmanc/aforo/quality/p3/system-tests/tests/f4-payment-outcome.api.spec.ts:298:5
+
+    Error Context: quality/reports/p3/test-results/f4-payment-outcome.api-TC--d7872-ED-payment-causes-no-change-main/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    quality/reports/p3/test-results/f4-payment-outcome.api-TC--d7872-ED-payment-causes-no-change-main/trace.zip
+    Usage:
+
+        npx playwright show-trace quality/reports/p3/test-results/f4-payment-outcome.api-TC--d7872-ED-payment-causes-no-change-main/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [main] › quality/p3/system-tests/tests/f4-payment-outcome.api.spec.ts:307:1 › TC-F4-08 reading another buyer's order returns 404 @F4 @FR-22 @api 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/julianguzman/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: quality/reports/p3/test-results/f4-payment-outcome.api-TC--57caa-r-buyer-s-order-returns-404-main/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    quality/reports/p3/test-results/f4-payment-outcome.api-TC--57caa-r-buyer-s-order-returns-404-main/trace.zip
+    Usage:
+
+        npx playwright show-trace quality/reports/p3/test-results/f4-payment-outcome.api-TC--57caa-r-buyer-s-order-returns-404-main/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) [main] › quality/p3/system-tests/tests/f4-payment-outcome.ui.spec.ts:35:1 › TC-F4-20 decline then retry reaches PAID in the detail and in My orders @F4 @FR-18 @FR-19 @psp @ui 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/julianguzman/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: quality/reports/p3/test-results/f4-payment-outcome.ui-TC-F-c24f9-the-detail-and-in-My-orders-main/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    quality/reports/p3/test-results/f4-payment-outcome.ui-TC-F-c24f9-the-detail-and-in-My-orders-main/trace.zip
+    Usage:
+
+        npx playwright show-trace quality/reports/p3/test-results/f4-payment-outcome.ui-TC-F-c24f9-the-detail-and-in-My-orders-main/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7) [main] › quality/p3/system-tests/tests/f4-payment-outcome.ui.spec.ts:67:1 › TC-F4-21 paying an expired reservation shows the refund-pending state @F4 @FR-21 @psp @ui 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/julianguzman/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: quality/reports/p3/test-results/f4-payment-outcome.ui-TC-F-c4076-ws-the-refund-pending-state-main/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    quality/reports/p3/test-results/f4-payment-outcome.ui-TC-F-c4076-ws-the-refund-pending-state-main/trace.zip
+    Usage:
+
+        npx playwright show-trace quality/reports/p3/test-results/f4-payment-outcome.ui-TC-F-c4076-ws-the-refund-pending-state-main/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  8) [main] › quality/p3/system-tests/tests/f5-expiry.ui.spec.ts:8:1 › TC-F5-20 the order detail shows the expiry and the event shows the seats back @F5 @FR-23 @ui 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/julianguzman/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: quality/reports/p3/test-results/f5-expiry.ui-TC-F5-20-the--7f9a1--event-shows-the-seats-back-main/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    quality/reports/p3/test-results/f5-expiry.ui-TC-F5-20-the--7f9a1--event-shows-the-seats-back-main/trace.zip
+    Usage:
+
+        npx playwright show-trace quality/reports/p3/test-results/f5-expiry.ui-TC-F5-20-the--7f9a1--event-shows-the-seats-back-main/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  9) [main] › quality/p3/system-tests/tests/sc1-purchase.ui.spec.ts:33:1 › TC-SC1-01 a buyer joins the queue, buys and pays 3, is refused 2 more and buys the 4th @SC @ui @psp @FR-01 @FR-04 @FR-06 @FR-09 @FR-14 @FR-18 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/julianguzman/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: quality/reports/p3/test-results/sc1-purchase.ui-TC-SC1-01--b835d-sed-2-more-and-buys-the-4th-main/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    quality/reports/p3/test-results/sc1-purchase.ui-TC-SC1-01--b835d-sed-2-more-and-buys-the-4th-main/trace.zip
+    Usage:
+
+        npx playwright show-trace quality/reports/p3/test-results/sc1-purchase.ui-TC-SC1-01--b835d-sed-2-more-and-buys-the-4th-main/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  10) [main] › quality/p3/system-tests/tests/sc2-contention.ui.spec.ts:14:1 › TC-SC2-01 two buyers contend for a box: B is sold out, A expires, B buys the freed seats @SC @ui @psp @FR-06 @FR-08 @FR-18 @FR-23 @FR-24 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/julianguzman/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: quality/reports/p3/test-results/sc2-contention.ui-TC-SC2-0-fd7e5-ires-B-buys-the-freed-seats-main/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    quality/reports/p3/test-results/sc2-contention.ui-TC-SC2-0-fd7e5-ires-B-buys-the-freed-seats-main/trace.zip
+    Usage:
+
+        npx playwright show-trace quality/reports/p3/test-results/sc2-contention.ui-TC-SC2-0-fd7e5-ires-B-buys-the-freed-seats-main/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  11) [slow] › quality/p3/system-tests/tests/f1-queue.ui.spec.ts:25:1 › TC-F1-22 an expired pass returns the buyer to the queue and a re-join issues a new pass @F1 @FR-05 @ui @slow 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/julianguzman/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: quality/reports/p3/test-results/f1-queue.ui-TC-F1-22-an-ex-20ceb-a-re-join-issues-a-new-pass-slow/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    quality/reports/p3/test-results/f1-queue.ui-TC-F1-22-an-ex-20ceb-a-re-join-issues-a-new-pass-slow/trace.zip
+    Usage:
+
+        npx playwright show-trace quality/reports/p3/test-results/f1-queue.ui-TC-F1-22-an-ex-20ceb-a-re-join-issues-a-new-pass-slow/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  11 failed
+    [main] › quality/p3/system-tests/tests/f1-queue.ui.spec.ts:10:1 › TC-F1-21 a SCHEDULED event does not offer joining the queue @F1 @FR-02 @ui 
+    [main] › quality/p3/system-tests/tests/f2-reserve.api.spec.ts:47:3 › TC-F2-04 q=2^31 out of the int4 range is rejected with 422 and changes nothing @F2 @FR-07 @api 
+    [main] › quality/p3/system-tests/tests/f2-reserve.ui.spec.ts:7:1 › TC-F2-20 the buy screen never offers more than the server would accept @F2 @FR-12 @ui 
+    [main] › quality/p3/system-tests/tests/f4-payment-outcome.api.spec.ts:271:1 › TC-F4-07 an APPROVED webhook over a DECLINED payment causes no change @F4 @FR-20 @psp @api 
+    [main] › quality/p3/system-tests/tests/f4-payment-outcome.api.spec.ts:307:1 › TC-F4-08 reading another buyer's order returns 404 @F4 @FR-22 @api 
+    [main] › quality/p3/system-tests/tests/f4-payment-outcome.ui.spec.ts:35:1 › TC-F4-20 decline then retry reaches PAID in the detail and in My orders @F4 @FR-18 @FR-19 @psp @ui 
+    [main] › quality/p3/system-tests/tests/f4-payment-outcome.ui.spec.ts:67:1 › TC-F4-21 paying an expired reservation shows the refund-pending state @F4 @FR-21 @psp @ui 
+    [main] › quality/p3/system-tests/tests/f5-expiry.ui.spec.ts:8:1 › TC-F5-20 the order detail shows the expiry and the event shows the seats back @F5 @FR-23 @ui 
+    [main] › quality/p3/system-tests/tests/sc1-purchase.ui.spec.ts:33:1 › TC-SC1-01 a buyer joins the queue, buys and pays 3, is refused 2 more and buys the 4th @SC @ui @psp @FR-01 @FR-04 @FR-06 @FR-09 @FR-14 @FR-18 
+    [main] › quality/p3/system-tests/tests/sc2-contention.ui.spec.ts:14:1 › TC-SC2-01 two buyers contend for a box: B is sold out, A expires, B buys the freed seats @SC @ui @psp @FR-06 @FR-08 @FR-18 @FR-23 @FR-24 
+    [slow] › quality/p3/system-tests/tests/f1-queue.ui.spec.ts:25:1 › TC-F1-22 an expired pass returns the buyer to the queue and a re-join issues a new pass @F1 @FR-05 @ui @slow 
+  5 skipped
+  34 passed (13.3m)
+  TC-F1-01     pass         [main] @F1 @FR-01 @api
+  TC-F1-02     pass         [main] @F1 @FR-02 @api
+  TC-F1-03     pass         [main] @F1 @FR-02 @api
+  TC-F1-04     pass         [main] @F1 @FR-03 @api
+  TC-F1-05     pass         [main] @F1 @FR-04 @api
+  TC-F1-21     fail         [main] @F1 @FR-02 @ui
+  TC-F2-01     pass         [main] @F2 @FR-06 @api
+  TC-F2-02     pass         [main] @F2 @FR-07 @api
+  TC-F2-03     pass         [main] @F2 @FR-07 @api
+  TC-F2-04     fail         [main] @F2 @FR-07 @api
+  TC-F2-05     pass         [main] @F2 @FR-06 @FR-08 @api
+  TC-F2-06     pass         [main] @F2 @FR-08 @api
+  TC-F2-07     pass         [main] @F2 @FR-09 @api
+  TC-F2-08     pass         [main] @F2 @FR-09 @api
+  TC-F2-09     pass         [main] @F2 @FR-09 @psp @api
+  TC-F2-10     pass         [main] @F2 @FR-09 @psp @api
+  TC-F2-11     pass         [main] @F2 @FR-08 @FR-09 @api
+  TC-F2-12     pass         [main] @F2 @FR-10 @api
+  TC-F2-13     pass         [main] @F2 @FR-11 @api
+  TC-F2-14     pass         [main] @F2 @FR-11 @api
+  TC-F2-15     xfail        [main] @F2 @FR-13 @api
+  TC-F2-20     fail         [main] @F2 @FR-12 @ui
+  TC-F3-07     inconclusive [main] @F3 @FR-16 @api @psp @F3-fault @F3-error
+  TC-F3-01     pass         [main] @F3 @FR-14 @api @psp
+  TC-F3-02     pass         [main] @F3 @FR-17 @api
+  TC-F3-03     pass         [main] @F3 @FR-17 @api @psp
+  TC-F3-04     inconclusive [main] @F3 @FR-15 @api @psp @F3-fault @F3-error
+  TC-F3-05     inconclusive [main] @F3 @FR-15 @api @psp @F3-fault @F3-timeout
+  TC-F3-06     inconclusive [main] @F3 @FR-15 @api @psp @F3-fault @F3-recover
+  TC-F3-20     inconclusive [main] @F3 @FR-15 @ui @psp @F3-fault @F3-error
+  TC-F4-01     pass         [main] @F4 @FR-18 @psp @api
+  TC-F4-02     pass         [main] @F4 @FR-19 @psp @api
+  TC-F4-03     pass         [main] @F4 @FR-21 @psp @api
+  TC-F4-04     pass         [main] @F4 @FR-19 @FR-21 @psp @api
+  TC-F4-05     pass         [main] @F4 @FR-20 @psp @api
+  TC-F4-06     pass         [main] @F4 @FR-20 @psp @api
+  TC-F4-07     fail         [main] @F4 @FR-20 @psp @api
+  TC-F4-08     fail         [main] @F4 @FR-22 @api
+  TC-F4-09     pass         [main] @F4 @FR-20 @psp @api
+  TC-F4-20     fail         [main] @F4 @FR-18 @FR-19 @psp @ui
+  TC-F4-21     fail         [main] @F4 @FR-21 @psp @ui
+  TC-F5-01     pass         [main] @F5 @FR-23 @api
+  TC-F5-02     pass         [main] @F5 @FR-23 @api
+  TC-F5-03     pass         [main] @F5 @FR-24 @api
+  TC-F5-20     fail         [main] @F5 @FR-23 @ui
+  TC-SC1-01    fail         [main] @SC @ui @psp @FR-01 @FR-04 @FR-06 @FR-09 @FR-14 @FR-18
+  TC-SC2-01    fail         [main] @SC @ui @psp @FR-06 @FR-08 @FR-18 @FR-23 @FR-24
+  TC-SMOKE-01  pass         [main] @smoke @api
+  TC-SMOKE-02  pass         [main] @smoke @api @FR-06
+  TC-F1-22     fail         [slow] @F1 @FR-05 @ui @slow
+Traceability: 50 tests, 0 FR without tests -> /Users/julianguzman/djguzmanc/aforo/quality/reports/p3/traceability.md

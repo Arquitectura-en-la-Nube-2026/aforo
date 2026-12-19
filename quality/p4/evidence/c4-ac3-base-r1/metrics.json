@@ -1,0 +1,39 @@
+{
+  "runId": "c4-ac3-base-r1",
+  "extractor": "scripts/c4.metrics.mjs",
+  "measures": {
+    "X2": {
+      "value": 1,
+      "detail": {
+        "attempts": 1475,
+        "logged": 1475,
+        "logsIncomplete": false,
+        "alert": null,
+        "note": "alert yes/no is not computed: no alerting pipeline exists in this deployment to query"
+      }
+    },
+    "X3": {
+      "value": null,
+      "detail": {
+        "cause": "no successful reservation among the ac3 attempts",
+        "attempts": 1475
+      }
+    }
+  },
+  "validity": {
+    "generatorCpuPct": 2.7833001988071593,
+    "generatorCpuSource": "max sample inside the measured window",
+    "generatorCpuWindowSamples": 120,
+    "generatorCpuAvgPct": 0.6678040458201306,
+    "generatorCpuMaxSamplePct": 6.138613861386144,
+    "generatorMemPeakBytes": 138588160,
+    "preflightOk": true,
+    "calibrationFailed": false,
+    "droppedIterations": 0,
+    "droppedMeasureIterations": null,
+    "plannedArrivals": 1475,
+    "seriesRows": 1475,
+    "logsRows": 2975,
+    "logsIncomplete": false
+  }
+}

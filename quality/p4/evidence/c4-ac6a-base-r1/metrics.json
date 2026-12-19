@@ -1,0 +1,34 @@
+{
+  "runId": "c4-ac6a-base-r1",
+  "extractor": "scripts/c4.metrics.mjs",
+  "measures": {
+    "X1": {
+      "value": null,
+      "detail": {
+        "cause": "no replay rows"
+      }
+    },
+    "X2": {
+      "value": null,
+      "detail": {
+        "cause": "no attempt rows with a correlation id"
+      }
+    }
+  },
+  "validity": {
+    "generatorCpuPct": 8.16993464052288,
+    "generatorCpuSource": "max sample of the whole script (no sample inside the measured window)",
+    "generatorCpuWindowSamples": 0,
+    "generatorCpuAvgPct": 8.16993464052288,
+    "generatorCpuMaxSamplePct": 8.16993464052288,
+    "generatorMemPeakBytes": 124039168,
+    "preflightOk": true,
+    "calibrationFailed": false,
+    "droppedIterations": 0,
+    "droppedMeasureIterations": null,
+    "plannedArrivals": null,
+    "seriesRows": 0,
+    "logsRows": 3,
+    "logsIncomplete": false
+  }
+}

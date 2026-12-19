@@ -1,0 +1,9 @@
+
+Running 11 tests using 1 worker
+
+  ✘   1 [main] › quality/p3/system-tests/tests/f1-queue.ui.spec.ts:10:1 › TC-F1-21 a SCHEDULED event does not offer joining the queue @F1 @FR-02 @ui (2.0m)
+  ✘   2 [main] › quality/p3/system-tests/tests/f2-reserve.api.spec.ts:47:3 › TC-F2-04 q=2^31 out of the int4 range is rejected with 422 and changes nothing @F2 @FR-07 @api (12.7s)
+  ✘   3 [main] › quality/p3/system-tests/tests/f2-reserve.ui.spec.ts:7:1 › TC-F2-20 the buy screen never offers more than the server would accept @F2 @FR-12 @ui (2.0m)
+  ✘   4 [main] › quality/p3/system-tests/tests/f4-payment-outcome.api.spec.ts:271:1 › TC-F4-07 an APPROVED webhook over a DECLINED payment causes no change @F4 @FR-20 @psp @api (14.6s)
+  ✓   5 [main] › quality/p3/system-tests/tests/f4-payment-outcome.api.spec.ts:307:1 › TC-F4-08 reading another buyer's order returns 404 @F4 @FR-22 @api (13.4s)
+  ✘   6 [main] › quality/p3/system-tests/tests/f4-payment-outcome.ui.spec.ts:35:1 › TC-F4-20 decline then retry reaches PAID in the detail and in My orders @F4 @FR-18 @FR-19 @psp @ui (2.0m)

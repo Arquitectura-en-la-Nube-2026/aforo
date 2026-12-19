@@ -1,0 +1,5 @@
+C4.X1 | n/a | variant AC3 not in ["AC4a","AC4b","AC4c","AC5a","AC5b","AC5c","AC6a","AC6b","AC6c"]
+C4.X2 | PASS | 1 (== 1) [ASSUMPTION (U5 5.2: a successful unlogged attack is another finding)]
+C4.X3 | report | no value (report)
+C4.X4 | n/a | variant AC3 not in ["TRIAGE"]
+c4-ac3-base-r1 | PASS | X2=1 X3=-

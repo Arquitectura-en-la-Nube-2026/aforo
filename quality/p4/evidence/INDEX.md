@@ -73,3 +73,8 @@ Columns: run id · scenario-variant · verdict (with INCONCLUSIVE cause) · git 
 | c3-base-base-r2 | C3-BASE | INCONCLUSIVE (C3 cool-down not verified; cal c3-base-cal-r0) | c3210d649a18 | 3f0ec3882477 | aforo-p4-runner-c3-6twx6 | 2026-12-18T22:33:48.872Z |
 | c3-base-base-r3 | C3-BASE | FAIL (cal c3-base-cal-r0) | 625d82ac7225 | 3f0ec3882477 | aforo-p4-runner-c3-45lps | 2026-12-18T23:08:55.175Z |
 | c3-base-base-r1-x2 | C3-BASE | FAIL | bf63aa53bd08 | 3f0ec3882477 | aforo-p4-runner-c3-x74vf | 2026-12-18T23:43:09.827Z |
+| c3-base-base-r2-x2 | C3-BASE | FAIL | 3f912f84f52c | 3f0ec3882477 | aforo-p4-runner-c3-skbr4 | 2026-12-19T00:15:39.009Z |
+| c4-ac3-base-r1 | C4-AC3 | PASS | a643e78f1719 | 3f0ec3882477 | aforo-p4-runner-gnh7p | 2026-12-19T00:35:00.112Z |
+| c4-ac4a-base-r1 | C4-AC4a | PASS | 5d1312160eba | 3f0ec3882477 | aforo-p4-runner-7wd97 | 2026-12-19T00:39:53.990Z |
+| c4-ac4c-base-r1 | C4-AC4c | PASS | f8381187eb5e | 3f0ec3882477 | aforo-p4-runner-zllpm | 2026-12-19T00:43:23.733Z |
+| c4-ac6a-base-r1 | C4-AC6a | INCOMPLETE | 51570628d054 | 3f0ec3882477 | - | 2026-12-19T00:47:20.174Z |

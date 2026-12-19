@@ -1,0 +1,21 @@
+{
+  "metrics": {
+    "p4_planned_arrivals": {
+      "count": 20
+    },
+    "dropped_iterations": {
+      "count": 0
+    }
+  },
+  "ac4": {
+    "variant": "AC4C",
+    "services": [
+      "orders",
+      "inventory",
+      "catalog",
+      "queue"
+    ],
+    "attempts": 20,
+    "executed": 20
+  }
+}

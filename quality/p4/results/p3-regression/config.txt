@@ -1,0 +1,1 @@
+{"orders":{"DEADLINE_PROPAGATION":"on","DEADLINE_INTO_INVENTORY":"on"},"inventory":{"DEADLINE_ROLLBACK":"on"}} T_C1=true
