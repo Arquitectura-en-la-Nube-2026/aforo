@@ -1,6 +1,6 @@
 # Informe P4: verificación de calidad a nivel de sistema (Aforo, Equipo E)
 
-Los IDs de corrida, de medida y los identificadores de código se mantienen tal cual. Todas las cifras salen de `quality/p4/evidence/<run-id>/{metrics.json,verdict.txt}`; las tablas completas (generadas por `gen-tables.mjs`) y las amenazas a la validez ya registradas están en [`tablas-evidencia.md`](tablas-evidencia.md).
+**Estado: todas las corridas terminaron; el entorno se apagó el 18-dic a las 20:25 (verificado).** Los IDs de corrida, de medida y los identificadores de código se mantienen tal cual. Todas las cifras salen de `quality/p4/evidence/<run-id>/{metrics.json,verdict.txt}`; las tablas completas (generadas por `gen-tables.mjs`) y las amenazas a la validez ya registradas están en [`tablas-evidencia.md`](tablas-evidencia.md).
 
 ## 1. Equipo
 
@@ -105,12 +105,40 @@ El operador lanza cada corrida y exporta la evidencia a `quality/p4/evidence/<ru
 |---|---|---|
 | C3 sala de espera (BASE) | **FAIL** (ver C3 más abajo) | Compuerta GATE-B, BASE con 2 reps válidas en FAIL (S1 y S6); FLASH y C3P no se ejecutaron |
 | C4 seguridad (AC3 a AC6) | AC3, AC4a, AC4c **PASS**; AC6a **INCOMPLETO**; X4 triaje sin Trivy | Detalle en "C4: seguridad" más abajo; AC6b/c y AC5a/b/c no se ejecutaron |
-| Trade-offs combinados | **PENDIENTE — se completa al terminar la corrida** | costo, redundancia y riesgo residual de cada táctica; cruces no reverificados y su razón |
-| Regresión de P3 | **PENDIENTE — se completa al terminar la corrida** | Plan: una repetición (x1) de las pruebas de P3 sobre la configuración con tácticas activadas |
+| Trade-offs combinados | Sin corridas dedicadas (recortadas por la ventana, W-17/W-22); argumentados con la evidencia | Ver "Trade-offs combinados" más abajo |
+| Regresión de P3 | 34 pasan, 11 fallan, 5 omitidas; ningún fallo de API es nuevo respecto de P3; la capa UI no se verificó | Ver "Regresión de P3" más abajo |
+
+#### Trade-offs combinados
+
+No se ejecutaron corridas dedicadas de trade-offs (recortadas por la ventana, W-17/W-22); se argumenta con la evidencia ya reunida.
+
+| Táctica | Costo / riesgo residual | Evidencia |
+|---|---|---|
+| T(C1) | Esperas por lock `transactionid` y una sola instancia de inventory: punto único de fallo y sin margen de escala horizontal | Sección 6 |
+| T1' | Cuesta reservas revertidas, es decir compras fallidas adicionales bajo timeout; el margen de 200 ms no se ajustó | 421 líneas `deadline_rollback` en C2-A/B |
+| Conjunto | La regresión de P3 se corrió con todas las tácticas activas a la vez (`T_C1`, `DEADLINE_PROPAGATION`, `DEADLINE_INTO_INVENTORY`, `DEADLINE_ROLLBACK`) | Siguiente subsección |
+
+La verificación cruzada (PD4 3.4) de T(C1) sobre C2, C3 y C5 y de T1' sobre C1 **no se hizo**.
+
+#### Regresión de P3
+
+Suite completa de Playwright de P3 (`quality/p3/system-tests`), namespace `rehearsal` resembrado, con las tácticas combinadas activas (`config.txt`, `sha.txt`). Corrida 19:51-20:05: **34 pasan, 11 fallan, 5 omitidas** (`quality/p4/results/p3-regression/output.txt`). TC-F2-15 figura aparte como xfail (defecto conocido) y no cuenta entre los 11.
+
+| TC | Capa | Clase | Causa |
+|---|---|---|---|
+| TC-F2-04 | API | defecto conocido P3 | q = 2^31 no devuelve 422; ya FAIL en la corrida oficial de P3 |
+| TC-F2-15 | API | defecto conocido P3 | xfail confirmado en P3 |
+| TC-F4-07 | API | defecto conocido P3 | el pedido queda PAID tras APPROVED sobre un pago DECLINED; ya FAIL (FR-20) en la corrida oficial de P3 (`quality/reports/p3/official`), sin evidencia de que lo cause una táctica |
+| TC-F4-08 | API | inestable | falló en la corrida completa y pasó al repetirla |
+| TC-F1-21, TC-F1-22, TC-F2-20, TC-F4-20, TC-F4-21, TC-F5-20, TC-SC1-01, TC-SC2-01 | UI | entorno | `browserType.launch: Executable doesn't exist`: el navegador de Playwright no estaba instalado en el portátil del operador |
+
+Repetición parcial tras instalar el navegador (`output-rerun-ui.txt`, detenida a las 20:20 por el corte de las 20:40): se repitieron 6 de los 11; pasó 1 (TC-F4-08) y fallaron 5 (TC-F1-21, TC-F2-04, TC-F2-20, TC-F4-07, TC-F4-20). La causa de los fallos de UI repetidos **no se analizó** en la ventana (a analizar).
+
+**Conclusión:** no hay evidencia de una regresión introducida por las tácticas en las pruebas de API: los fallos son defectos ya conocidos de P3 (incluido TC-F4-07) y un caso inestable. La capa UI **no quedó verificada** en esta regresión; se declara en 7.2.
 
 #### C3: sala de espera, ola base (3.000 compradores en 60 s)
 
-**Veredicto agregado: FAIL**, sin esperar a `c3-base-base-r2-x2`: S6 (solicitudes servidas por instancias en arranque en frío durante el minuto 1, exigido en cada rep) falla en las dos reps válidas y la mediana de S1 es >= 2.697 ms (umbral <= 2.000 ms [REPO E-01]).
+**Veredicto agregado: FAIL**, confirmado por `c3-base-base-r2-x2` (también FAIL): S6 (solicitudes servidas por instancias en arranque en frío durante el minuto 1, exigido en cada rep) falla en las dos reps válidas y la mediana de S1 es >= 2.697 ms (umbral <= 2.000 ms [REPO E-01]).
 
 - **Compuerta del rate limit (`c3-gate-base-r0`, DEVIATIONS 11.7):** el humo vio **23 IP de salida distintas frente a las 100 requeridas** (ceil(3.000 x 2 / 60)) y **1.706 respuestas 429** (cliente y log del gateway coinciden). La herramienta marcó INCOMPLETE (4.466 < 6.100 peticiones enviadas, consecuencia de los propios 429); por la regla preaprobada por el líder (GATE-A exige >= 100 IP y 0 x 429) es **GATE-B**. `RATE_LIMIT_QUEUE_PER_MIN` se subió a 6.000 solo durante C3 y se retiró antes de C4: **amenaza a la validez declarada** (C3 mide la sala de espera sin el limitador por IP).
 - **Calibración (`c3-base-cal-r0`):** CAL-PASS (CPU máx. 5,16 % <= 70 %, 0 descartadas, 9.000 peticiones).
@@ -121,7 +149,7 @@ El operador lanza cada corrida y exporta la evidencia a `quality/p4/evidence/<ru
 | `c3-base-base-r2` | INCONCLUSIVE | 1.166 | 2,2 | 5,64 | 510 | enfriamiento no verificado (gateway con 2 > 1); el comando del RUNBOOK crea una revisión nueva (DEVIATIONS 11.9) |
 | `c3-base-base-r3` | **FAIL** | 3.284 | 3,13 | 11,73 | 511 | válida |
 | `c3-base-base-r1-x2` | **FAIL** | 2.697 | 6,55 | 6,87 | 531 | válida (repetición extra de r1) |
-| `c3-base-base-r2-x2` | **PENDIENTE** (en curso) | pendiente | pendiente | pendiente | pendiente | repetición extra de r2; no cambia el agregado |
+| `c3-base-base-r2-x2` | **FAIL** | 3.174 | 2,15 | 14,9 | 109 | repetición extra de r2 (S2 = S3 = 0); confirma el agregado |
 
 S2 = 0 y S3 = 0 en todas las reps: el sistema degrada **esperando, no rechazando** (sin 5xx ni flujos cortados), y S4 y S5 pasan. Fallan la latencia de unión (S1) y los arranques en frío (S6).
 
@@ -242,10 +270,11 @@ Ensayo **de diseño** asistido por IA (sub-agente de Claude Code), en la rama `q
 | **T1' con margen no ajustado y sin repetir** | El margen de 200 ms es el inicial; la reducción de huérfanos (65 a 4-5 en A) es una observación de tres reps contra un control de una rep (`c2-a-ctl-r2`); B no tiene control del mismo día. |
 | **C5 r1..r3 con rollback a revisión equivocada** | El veredicto de C5 (PASS 3/3) se calcula solo sobre r4..r6; D4 (33 min) se midió en una sola ejecución de `make deploy-all`. |
 | **C3 con compuerta GATE-B y limitador sin verificar** | El generador salió por 23 IP frente a las 100 requeridas y recibió 1.706 x 429; por eso `RATE_LIMIT_QUEUE_PER_MIN` se subió a 6.000 durante C3 (amenaza a la validez: la sala de espera se midió sin el limitador por IP). Con AC5 recortado, **el limitador por IP no se verifica en ninguna parte de P4**. |
-| **C3 con n = 2 válidas, FLASH y C3P no ejecutadas** | r1 y r2 INCONCLUSIVE por procedimiento (11.8, 11.9); el FAIL se apoya en r3 y r1-x2, más r2-x2 pendiente. La táctica T4 no se reverificó. |
+| **C3 con n = 2 válidas, FLASH y C3P no ejecutadas** | r1 y r2 INCONCLUSIVE por procedimiento (11.8, 11.9); el FAIL se apoya en r3 y r1-x2 y r2-x2 (3 reps válidas en FAIL). La táctica T4 no se reverificó. |
+| **Regresión de P3 sin capa UI** | De los 11 fallos, 8 son de UI por falta del navegador en el portátil del operador y la repetición parcial (6 de 11) no se analizó; la capa UI no está verificada con las tácticas activas. |
 | **C6 de diseño, asistido por IA, sin aplicar** | I3 no ejecutada; I5 solo con Firestore simulado; Terraform solo validado sintácticamente; esfuerzo no comparable con horas humanas; fuera de `main`. |
 | **Sin fallos combinados ni de latencia entre servicios; generador en la misma nube** | Cada FLT se inyecta solo; la red del generador al gateway no representa clientes reales. |
 | **Pase de cola sin verificar (D-07), login simulado (D-06)** | Los caminos de seguridad y de sala de espera no equivalen a producción. |
-| **Reverificación cruzada de tácticas (PD4 3.4)** | A la fecha cada táctica se reverificó solo en su escenario (T(C1) en C1, T1 y T1' en C2, intermediario en C6). No se reverificaron los cruces: T(C1) (instancia única) sobre C2, C3 y C5; T1' sobre C1. Se completan con los trade-offs combinados y la regresión de P3: **PENDIENTE — se completa al terminar la corrida**. |
+| **Reverificación cruzada de tácticas (PD4 3.4)** | Cada táctica se reverificó solo en su escenario (T(C1) en C1, T1 y T1' en C2, intermediario en C6). **No se hizo** la reverificación cruzada de T(C1) (instancia única) sobre C2, C3 y C5, ni la de T1' sobre C1; se argumenta en "Trade-offs combinados" y la regresión de P3 solo cubre el conjunto activado a la vez. |
 | **Trivy sin resultados y C4 incompleto** | Trivy (imagen orders/gateway, fs/config) falló en la corrida 50421509030 con "unable to write results: failed to create output": no hay triaje de CVEs de imagen ni de IaC. AC6a quedó INCOMPLETO (HTTP 422 al crear la orden) y AC6b/c y AC5a/b/c no se ejecutaron: la guarda HMAC y el limitador por IP no tienen evidencia de P4. Ningún candidato de escáner se confirmó con exploit. |
-| **Costo real y resto de limitaciones (contador fragmentado no implementado)** | **PENDIENTE — se completa al terminar la corrida**. |
+| **Costo real y resto de limitaciones (contador fragmentado no implementado)** | El entorno estuvo arriba el viernes 05:30-13:34 y 14:29-20:25 (apagado verificado a las 20:25: Cloud SQL NEVER, sin Memorystore). Costo estimado < US$5 (Cloud SQL db-f1-micro + Memorystore + jobs de Cloud Run) **[ESTIMACIÓN]**, no medido en facturación. Hubo cortes de conectividad con GitHub (se reintentó el push de evidencia) y fallos del operador ya listados en DEVIATIONS. |
