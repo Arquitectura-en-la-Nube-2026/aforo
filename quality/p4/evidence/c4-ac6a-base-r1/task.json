@@ -1,0 +1,14 @@
+{
+  "task": 0,
+  "tasks": 1,
+  "start": "2026-12-19T00:47:35.341Z",
+  "script": "security/ac6.mjs",
+  "scriptStart": "2026-12-19T00:47:36.165Z",
+  "spawnMs": 1797641256165,
+  "scriptEnd": "2026-12-19T00:47:36.776Z",
+  "exit": {
+    "code": 1,
+    "signal": null
+  },
+  "end": "2026-12-19T00:47:37.334Z"
+}

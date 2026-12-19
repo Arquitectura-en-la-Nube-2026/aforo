@@ -1,0 +1,9 @@
+{
+  "source": "/proc/stat",
+  "periodMs": 1000,
+  "cpuAvgPct": 8.16993464052288,
+  "cpuMaxPct": 8.16993464052288,
+  "memPeakBytes": 124039168,
+  "memPeakSource": "cgroup peak",
+  "samples": []
+}
