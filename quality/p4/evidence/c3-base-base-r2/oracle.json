@@ -1,0 +1,70 @@
+{
+  "preflight": {
+    "preflightWaitS": 0.005,
+    "t": "2026-12-18T22:34:03.928Z",
+    "ok": true,
+    "causes": [],
+    "sectors": [
+      {
+        "event_id": "25ee2d56-128d-40af-9002-0c0c0a586558",
+        "sector_id": "78d60129-33ec-45d6-8899-a3dfa8c49129",
+        "capacity": 5000,
+        "available": 5000
+      }
+    ],
+    "activeReservations": 0,
+    "waitingLocks": 0,
+    "idleInTransaction": 0,
+    "connections": [
+      {
+        "usename": "catalog",
+        "datname": "catalog",
+        "n": 1
+      },
+      {
+        "usename": "cloudsqladmin",
+        "datname": "cloudsqladmin",
+        "n": 2
+      },
+      {
+        "usename": "qa_reader",
+        "datname": "inventory",
+        "n": 1
+      },
+      {
+        "usename": "qa_reader",
+        "datname": "orders",
+        "n": 1
+      }
+    ]
+  },
+  "orphans": {
+    "t": "2026-12-18T22:45:29.449Z",
+    "seats": 0,
+    "reservations": 0,
+    "perPopulation": {},
+    "ids": [],
+    "earliestExpiresAt": null
+  },
+  "consistency": {
+    "t": "2026-12-18T22:45:29.498Z",
+    "oversell": -5000,
+    "perSector": [
+      {
+        "sectorId": "78d60129-33ec-45d6-8899-a3dfa8c49129",
+        "capacity": 5000,
+        "available": 5000,
+        "reserved": 0,
+        "oversell": -5000,
+        "availabilityDrift": 0
+      }
+    ],
+    "buyersWithMultipleActive": 0,
+    "pendingWithoutReservation": 0,
+    "pendingWithInactiveReservation": 0,
+    "reservationsByStatus": {},
+    "ordersByStatus": {},
+    "ordersWithMultiplePayments": 0,
+    "orderIds": []
+  }
+}

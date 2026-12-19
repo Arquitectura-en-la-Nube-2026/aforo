@@ -1,0 +1,14 @@
+{
+  "task": 2,
+  "tasks": 30,
+  "start": "2026-12-18T22:05:27.417Z",
+  "script": "scripts/c3-sse.mjs",
+  "scriptStart": "2026-12-18T22:05:27.468Z",
+  "spawnMs": 1797631527468,
+  "scriptEnd": "2026-12-18T22:16:11.969Z",
+  "exit": {
+    "code": 0,
+    "signal": null
+  },
+  "end": "2026-12-18T22:16:11.970Z"
+}

@@ -1,0 +1,334 @@
+{
+  "runId": "c3-base-base-r1",
+  "extractor": "scripts/c3.metrics.mjs",
+  "measures": {
+    "S1": {
+      "value": 1806,
+      "detail": {
+        "sample": "join latency of 201; non-201 / no answer = join timeout (right-censored)",
+        "n": 3000,
+        "failedJoins": 0,
+        "unservedCensored": 0,
+        "p95Answered201Only": 1806,
+        "p50": 95,
+        "max": 4612,
+        "environment": {
+          "variant": "BASE",
+          "coverage": {
+            "planned": 3000,
+            "tasksReported": 30,
+            "tasksExpected": 30,
+            "buyerRows": 3000,
+            "joinRows": 3000,
+            "unserved": 0
+          },
+          "lateStartS": 0,
+          "t0Check": {
+            "ok": false,
+            "causes": [
+              "aforo-gateway: instance_count unavailable in monitoring.json",
+              "aforo-queue: instance_count unavailable in monitoring.json"
+            ],
+            "lateStartS": 0,
+            "detail": {}
+          },
+          "lateArrivals": 0,
+          "maxLagMs": 114,
+          "firstArrival": "2026-12-18T22:15:10.071Z",
+          "streams": {
+            "peak": 240,
+            "meanOverSpan": 178.3,
+            "spanS": 65.7
+          },
+          "logs": {
+            "queueRouteLines": 12016,
+            "gateway": 6008,
+            "queue": 6008,
+            "logsIncomplete": false
+          }
+        }
+      }
+    },
+    "S2": {
+      "value": 0,
+      "detail": {
+        "client5xx": 0,
+        "clientByStatus": {},
+        "serverGateway5xx": 0,
+        "gatewayLinesJoin": 3004,
+        "gatewayLinesStream": 3004,
+        "appAnsweredJoin": 3000,
+        "appAnsweredStream": 3000,
+        "logsComplete": true,
+        "environment": {
+          "variant": "BASE",
+          "coverage": {
+            "planned": 3000,
+            "tasksReported": 30,
+            "tasksExpected": 30,
+            "buyerRows": 3000,
+            "joinRows": 3000,
+            "unserved": 0
+          },
+          "lateStartS": 0,
+          "t0Check": {
+            "ok": false,
+            "causes": [
+              "aforo-gateway: instance_count unavailable in monitoring.json",
+              "aforo-queue: instance_count unavailable in monitoring.json"
+            ],
+            "lateStartS": 0,
+            "detail": {}
+          },
+          "lateArrivals": 0,
+          "maxLagMs": 114,
+          "firstArrival": "2026-12-18T22:15:10.071Z",
+          "streams": {
+            "peak": 240,
+            "meanOverSpan": 178.3,
+            "spanS": 65.7
+          },
+          "logs": {
+            "queueRouteLines": 12016,
+            "gateway": 6008,
+            "queue": 6008,
+            "logsIncomplete": false
+          }
+        }
+      }
+    },
+    "S3": {
+      "value": 0,
+      "detail": {
+        "planned": 3000,
+        "admitted": 3000,
+        "notAdmitted": 0,
+        "unservedArrivals": 0,
+        "byCause": {},
+        "byPhase": {},
+        "byPhaseCause": {},
+        "rejoin": {
+          "attempted": 0,
+          "kept": 0,
+          "notKept": 0,
+          "byStatus": {}
+        },
+        "admittedOnJoin": 0,
+        "environment": {
+          "variant": "BASE",
+          "coverage": {
+            "planned": 3000,
+            "tasksReported": 30,
+            "tasksExpected": 30,
+            "buyerRows": 3000,
+            "joinRows": 3000,
+            "unserved": 0
+          },
+          "lateStartS": 0,
+          "t0Check": {
+            "ok": false,
+            "causes": [
+              "aforo-gateway: instance_count unavailable in monitoring.json",
+              "aforo-queue: instance_count unavailable in monitoring.json"
+            ],
+            "lateStartS": 0,
+            "detail": {}
+          },
+          "lateArrivals": 0,
+          "maxLagMs": 114,
+          "firstArrival": "2026-12-18T22:15:10.071Z",
+          "streams": {
+            "peak": 240,
+            "meanOverSpan": 178.3,
+            "spanS": 65.7
+          },
+          "logs": {
+            "queueRouteLines": 12016,
+            "gateway": 6008,
+            "queue": 6008,
+            "logsIncomplete": false
+          }
+        }
+      }
+    },
+    "S4": {
+      "value": 6.559,
+      "detail": {
+        "endOfArrivals": "2026-12-18T22:16:09.980Z",
+        "probes": 4,
+        "probesAdmitted": 4,
+        "byCause": {},
+        "censored": false,
+        "environment": {
+          "variant": "BASE",
+          "coverage": {
+            "planned": 3000,
+            "tasksReported": 30,
+            "tasksExpected": 30,
+            "buyerRows": 3000,
+            "joinRows": 3000,
+            "unserved": 0
+          },
+          "lateStartS": 0,
+          "t0Check": {
+            "ok": false,
+            "causes": [
+              "aforo-gateway: instance_count unavailable in monitoring.json",
+              "aforo-queue: instance_count unavailable in monitoring.json"
+            ],
+            "lateStartS": 0,
+            "detail": {}
+          },
+          "lateArrivals": 0,
+          "maxLagMs": 114,
+          "firstArrival": "2026-12-18T22:15:10.071Z",
+          "streams": {
+            "peak": 240,
+            "meanOverSpan": 178.3,
+            "spanS": 65.7
+          },
+          "logs": {
+            "queueRouteLines": 12016,
+            "gateway": 6008,
+            "queue": 6008,
+            "logsIncomplete": false
+          }
+        }
+      }
+    },
+    "S5": {
+      "value": null,
+      "detail": {
+        "cause": "prewarmed baseline not observed: need >= 1 gateway and >= 1 queue instance in instance_count before the first arrival (monitoring.json missing or the prewarmer did not warm them)",
+        "pre": {
+          "aforo-gateway": {
+            "instancesAtFirstLogin": null,
+            "instancesAtFirstArrival": null,
+            "peakInstances": null,
+            "instancesWithLogLines": 3,
+            "extraCandidates": 2,
+            "cappedByMonitoring": false
+          },
+          "aforo-queue": {
+            "instancesAtFirstLogin": null,
+            "instancesAtFirstArrival": null,
+            "peakInstances": null,
+            "instancesWithLogLines": 2,
+            "extraCandidates": 2,
+            "cappedByMonitoring": false
+          }
+        },
+        "environment": {
+          "variant": "BASE",
+          "coverage": {
+            "planned": 3000,
+            "tasksReported": 30,
+            "tasksExpected": 30,
+            "buyerRows": 3000,
+            "joinRows": 3000,
+            "unserved": 0
+          },
+          "lateStartS": 0,
+          "t0Check": {
+            "ok": false,
+            "causes": [
+              "aforo-gateway: instance_count unavailable in monitoring.json",
+              "aforo-queue: instance_count unavailable in monitoring.json"
+            ],
+            "lateStartS": 0,
+            "detail": {}
+          },
+          "lateArrivals": 0,
+          "maxLagMs": 114,
+          "firstArrival": "2026-12-18T22:15:10.071Z",
+          "streams": {
+            "peak": 240,
+            "meanOverSpan": 178.3,
+            "spanS": 65.7
+          },
+          "logs": {
+            "queueRouteLines": 12016,
+            "gateway": 6008,
+            "queue": 6008,
+            "logsIncomplete": false
+          }
+        }
+      }
+    },
+    "S6": {
+      "value": null,
+      "detail": {
+        "cause": "prewarmed baseline not observed: need >= 1 gateway and >= 1 queue instance in instance_count before the first arrival (monitoring.json missing or the prewarmer did not warm them)",
+        "pre": {
+          "aforo-gateway": {
+            "instancesAtFirstLogin": null,
+            "instancesAtFirstArrival": null,
+            "peakInstances": null,
+            "instancesWithLogLines": 3,
+            "extraCandidates": 2,
+            "cappedByMonitoring": false
+          },
+          "aforo-queue": {
+            "instancesAtFirstLogin": null,
+            "instancesAtFirstArrival": null,
+            "peakInstances": null,
+            "instancesWithLogLines": 2,
+            "extraCandidates": 2,
+            "cappedByMonitoring": false
+          }
+        },
+        "environment": {
+          "variant": "BASE",
+          "coverage": {
+            "planned": 3000,
+            "tasksReported": 30,
+            "tasksExpected": 30,
+            "buyerRows": 3000,
+            "joinRows": 3000,
+            "unserved": 0
+          },
+          "lateStartS": 0,
+          "t0Check": {
+            "ok": false,
+            "causes": [
+              "aforo-gateway: instance_count unavailable in monitoring.json",
+              "aforo-queue: instance_count unavailable in monitoring.json"
+            ],
+            "lateStartS": 0,
+            "detail": {}
+          },
+          "lateArrivals": 0,
+          "maxLagMs": 114,
+          "firstArrival": "2026-12-18T22:15:10.071Z",
+          "streams": {
+            "peak": 240,
+            "meanOverSpan": 178.3,
+            "spanS": 65.7
+          },
+          "logs": {
+            "queueRouteLines": 12016,
+            "gateway": 6008,
+            "queue": 6008,
+            "logsIncomplete": false
+          }
+        }
+      }
+    }
+  },
+  "validity": {
+    "generatorCpuPct": 3.8000000000000034,
+    "generatorCpuSource": "max sample inside the measured window",
+    "generatorCpuWindowSamples": 1976,
+    "generatorCpuAvgPct": 0.3331225613423583,
+    "generatorCpuMaxSamplePct": 10.420841683366733,
+    "generatorMemPeakBytes": 126996480,
+    "preflightOk": true,
+    "calibrationFailed": false,
+    "droppedIterations": 0,
+    "droppedMeasureIterations": null,
+    "plannedArrivals": 3000,
+    "seriesRows": 9012,
+    "logsRows": 15136,
+    "logsIncomplete": false
+  }
+}

@@ -64,3 +64,12 @@ Columns: run id · scenario-variant · verdict (with INCONCLUSIVE cause) · git 
 | c5-x-base-r1 | C5-X | PASS | cb2fc4319af3 | 3f0ec3882477 | aforo-p4-runner-k56n6 | 2026-12-18T17:07:44.954Z |
 | c5-x-base-r2 | C5-X | INCOMPLETE | a2b895d60244 | 3f0ec3882477 | aforo-p4-runner-k9jlc | 2026-12-18T17:34:32.070Z |
 | c5-x-base-r3 | C5-X | FAIL | 0be86d2475cf | 3f0ec3882477 | aforo-p4-runner-hpxzf | 2026-12-18T17:59:44.042Z |
+| c5-x-base-r4 | C5-X | PASS | 2cfc1767574d | 3f0ec3882477 | aforo-p4-runner-gdn8n | 2026-12-18T19:46:35.622Z |
+| c5-x-base-r5 | C5-X | PASS | 78afbe7c064b | 3f0ec3882477 | aforo-p4-runner-mdvv6 | 2026-12-18T20:14:28.168Z |
+| c5-x-base-r6 | C5-X | PASS | ea6e528eb4c2 | 3f0ec3882477 | aforo-p4-runner-ts46r | 2026-12-18T20:41:16.557Z |
+| c3-gate-base-r0 | C3-GATE | REPORT | 6537452b3ef8 | 3f0ec3882477 | aforo-p4-runner-c3-d47mh | 2026-12-18T21:08:46.726Z |
+| c3-base-cal-r0 | C3-BASE | CAL-PASS | 10875e3f4b2b | 3f0ec3882477 | aforo-p4-runner-c3-xl9jz | 2026-12-18T21:22:42.770Z |
+| c3-base-base-r1 | C3-BASE | INCONCLUSIVE (C3 cool-down not verified; cal c3-base-cal-r0) | 65ec2158ecf2 | 3f0ec3882477 | aforo-p4-runner-c3-mmxbl | 2026-12-18T22:04:51.748Z |
+| c3-base-base-r2 | C3-BASE | INCONCLUSIVE (C3 cool-down not verified; cal c3-base-cal-r0) | c3210d649a18 | 3f0ec3882477 | aforo-p4-runner-c3-6twx6 | 2026-12-18T22:33:48.872Z |
+| c3-base-base-r3 | C3-BASE | FAIL (cal c3-base-cal-r0) | 625d82ac7225 | 3f0ec3882477 | aforo-p4-runner-c3-45lps | 2026-12-18T23:08:55.175Z |
+| c3-base-base-r1-x2 | C3-BASE | FAIL | bf63aa53bd08 | 3f0ec3882477 | aforo-p4-runner-c3-x74vf | 2026-12-18T23:43:09.827Z |

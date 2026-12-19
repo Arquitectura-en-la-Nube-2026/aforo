@@ -23,8 +23,13 @@ export function tryGcloudJson(args, opts) {
 }
 
 let token = null;
+let tokenAt = 0;
+// Re-fetched every 4 min: a token cached for the whole run expired mid-run (c3-base-base-r1 monitoring 401, DEVIATIONS 11.8).
 export function accessToken() {
-  token ??= execFileSync('gcloud', ['auth', 'print-access-token'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  if (!token || Date.now() - tokenAt > 240_000) {
+    token = execFileSync('gcloud', ['auth', 'print-access-token'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+    tokenAt = Date.now();
+  }
   return token;
 }
 

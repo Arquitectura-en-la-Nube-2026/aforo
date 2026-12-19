@@ -585,3 +585,22 @@ scenarios.json c2.A and c2.B: fault.atS = 55; remove fault.atSProvisional; recor
   - r2 stays INCOMPLETE as-is.
   - None of them form the verdict. The C5 verdict is computed over **r4–r6** (3 counted reps, same procedure).
   - The tool aggregate over all base reps is shown with this note.
+
+### 11.7 C3 GATE-B: representational equivalence (recorded 2026-12-18 16:18 -05, before C3 BASE cal/r1; rule pre-approved by Julian, W-25)
+- Gate smoke `c3-gate-base-r0`: c3 gate | INCOMPLETE | the smoke sent 4466 < 6100 requests: it cannot exercise the quota (23 distinct IPs vs 100 required (ceil(3000 x 2 / 60)); 4466 requests sent (>= 6100 needed), 194.2 per IP on average, max 374 on one IP; 429: 1706 client / 1706 gateway log)
+- `RATE_LIMIT_QUEUE_PER_MIN` raised to 6000 (= requiredIps x quota: the whole modelled wave from one egress IP is not limited) via `p4-flag gateway`, during C3 only, removed after r3 and before C4. Declared validity threat: C3 measures the waiting room without the per-IP limiter; with AC5 cut, the limiter is not verified anywhere in P4 (report section 7).
+
+### 11.8 Access-token refresh in `lib/gcp.mjs`; r1 telemetry re-acquired (recorded 2026-12-18 17:24 -05, before C3 BASE r2)
+- `c3-base-base-r1` came out INCONCLUSIVE ("C3 cool-down not verified"). The cause is a tool fault, not the system:
+  - `monitoring.json` holds `instance_count: monitoring 401 (invalid authentication credentials)`.
+  - `accessToken()` cached one `gcloud auth print-access-token` for the whole process, and it expired during the ~20 min run.
+  - So t0Check had no instance counts, and S5/S6 were null.
+- **Fix (tool only; thresholds, stimulus and mechanism unchanged):** the token is re-fetched every 4 min.
+- **r1 stays INCONCLUSIVE (not re-acquired):** its *launch-time* cool-down check had already failed on its own (queue max 2 > min 1, `run.json.cooldownLaunch=false`). Re-acquiring the 401'd telemetry cannot change the verdict.
+- Per README (at most one extra run per INCONCLUSIVE), `c3-base-base-r1-x2` runs after r2 and r3, with the same GATE-B config and the same cool-down procedure. The INCONCLUSIVE r1 stays in the index with its cause.
+
+### 11.9 C3 cool-down: no service update (recorded 2026-12-18 17:46 -05, before C3 BASE r3)
+- The RUNBOOK cool-down (`gcloud run services update <svc> --min-instances=0`) creates a new revision on every call (gateway 00028–00031, one per cool-down). The new revision's instance plus the old one's sum to 2 > min 1 in p4-run's 3-min launch window.
+- So r1 (queue 2 > 1) and r2 (gateway 2 > 1) are INCONCLUSIVE, "C3 cool-down not verified". That is a property of the operator procedure, not of the system under test.
+- From r3 the operator does not update the services. It waits until p4-run's own rule holds, using the same query (instance_count, max over 3 min ≤ service min), then launches. p4-run still verifies at launch and at t0, unchanged.
+- r1-x2 and r2-x2 run once each (at most one extra run per INCONCLUSIVE rep). Both INCONCLUSIVE reps stay in the index with their cause.

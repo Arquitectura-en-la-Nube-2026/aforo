@@ -1,0 +1,5 @@
+C5.D1 | PASS | 0 (== 0) [REPO D-19 (blue/green with smoke before traffic)]
+C5.D2 | PASS | 1.138 (<= 1.5) [ASSUMPTION (tolerated margin for a revision change)]
+C5.D3 | PASS | 15 s (<= 60 s) [ASSUMPTION (8.3 s MEASURED in docs/evidence/deployment + E-03 bound)]
+C5.D4 | MISSING | no value (== 1)
+c5-x-base-r6 | PASS | D1=0 D2=1.138 D3=15 D4=-

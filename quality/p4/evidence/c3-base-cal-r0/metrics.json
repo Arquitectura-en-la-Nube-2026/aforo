@@ -1,0 +1,30 @@
+{
+  "runId": "c3-base-cal-r0",
+  "extractor": "scripts/c3.metrics.mjs",
+  "measures": {},
+  "validity": {
+    "generatorCpuPct": 5.158730158730163,
+    "generatorCpuSource": "max sample inside the measured window",
+    "generatorCpuWindowSamples": 1843,
+    "generatorCpuAvgPct": 0.6169586110680525,
+    "generatorCpuMaxSamplePct": 5.158730158730163,
+    "generatorMemPeakBytes": 119590912,
+    "preflightOk": true,
+    "calibrationFailed": false,
+    "droppedIterations": 0,
+    "droppedMeasureIterations": null,
+    "plannedArrivals": 3000,
+    "seriesRows": 9000,
+    "logsRows": 6000,
+    "logsIncomplete": false,
+    "calibration": {
+      "calibrationFailed": false,
+      "reasons": [],
+      "cpuMaxPct": 5.158730158730163,
+      "cpuLimitPct": 70,
+      "dropped": 0,
+      "requests": 9000,
+      "planned": 3000
+    }
+  }
+}
