@@ -1,0 +1,27 @@
+node quality/p3/tools/p3-check.mjs --ns rehearsal
+p3-check: namespace rehearsal, API https://aforo-gateway-131072608617.southamerica-east1.run.app, version under test 35b7cbb
+P3_FAULT_OBSERVED=none
+
+step       item                       verdict  detail
+1 version  aforo-gateway              OK       66f80d3 ≡ 35b7cbb (no product diff); digest = sha-66f80d3 (aforo-gateway-00032-nap); serving aforo-gateway-00032-b8b
+1 version  aforo-catalog              OK       66f80d3 ≡ 35b7cbb (no product diff); digest = sha-66f80d3 (aforo-catalog-00005-muv); serving aforo-catalog-00005-96q
+1 version  aforo-queue                OK       66f80d3 ≡ 35b7cbb (no product diff); digest = sha-66f80d3 (aforo-queue-00032-qiw); serving aforo-queue-00030-n4d
+1 version  aforo-orders               OK       8afc862 ≡ 35b7cbb (no product diff); digest = sha-8afc862 (aforo-orders-00041-wey); serving aforo-orders-00020-glp
+1 version  aforo-inventory            OK       8afc862 ≡ 35b7cbb (no product diff); digest = sha-8afc862 (aforo-inventory-00009-cez); serving aforo-inventory-00011-c54
+1 version  aforo-web                  OK       66f80d3 ≡ 35b7cbb (no product diff); digest = sha-66f80d3 (aforo-web-00005-cuy); serving aforo-web-00005-2kx
+1 version  mock-payment-gateway       OK       66f80d3d018dd9420b5f6becc1c3af6277cc1a71 ≡ 35b7cbb (no product diff); source md5 = mock-payment-gateway/66f80d3d018dd9420b5f6becc1c3af6277cc1a71.zip
+1 version  FAULT_MODE (observed)      INFO     none
+2 data     API GET /api/v1/events     OK       -> 200
+2 data     MAIN event                 OK       saleState OPEN (expected OPEN)
+2 data     MAIN availability          OK       B1 3/3, B2 3/3, B3 3/3, General 200/200
+2 data     TTL30 event                OK       saleState OPEN (expected OPEN)
+2 data     TTL30 availability         OK       Mesa 10/10, Palco 6/6
+2 data     SCHED event                OK       saleState SCHEDULED (expected SCHEDULED)
+2 data     SCHED availability         OK       General 10/10
+2 data     CLOSED event               OK       saleState CLOSED (expected CLOSED)
+2 data     CLOSED availability        OK       General 10/10
+3 queue    MAIN status                OK       GET /queue/c0bfe4e1-322c-4184-a66e-43e19a1d3ab1/status -> 404 (not in the queue: expected)
+4 warm-up  mock checkout (random id)  OK       GET /mock-gateway/checkout/<v4> -> 404 NOT_FOUND from the mock (expected)
+4 warm-up  GET /api/v1/orders         OK       -> 200
+
+p3-check: OK — see quality/p3/RUNBOOK.md for what to do on each failure
