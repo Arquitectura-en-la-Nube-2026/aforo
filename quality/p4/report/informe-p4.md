@@ -65,7 +65,7 @@ El operador lanza cada corrida y exporta la evidencia a `quality/p4/evidence/<ru
 | Marcas y tablas | `make p4-mark` (`fault_start`, `fault_end`); `node quality/p4/report/gen-tables.mjs` |
 | **Despliegue de un solo comando (PD4 3.3)** | `make deploy-all`: las 9 unidades desde `main`, en serie y en orden de dependencia, con rollback automático si una falla; imprime el tiempo total |
 
-`make deploy-all` despliega código (cada unidad por su workflow de CI, ruta D-19); `make p4-up` solo enciende el entorno de medición (Cloud SQL, Memorystore, jobs, semilla) y no despliega código. Resultado del ensayo (C5-D4, comandos y tiempo total): **PENDIENTE — se completa al terminar la corrida**.
+`make deploy-all` despliega código (cada unidad por su workflow de CI, ruta D-19); `make p4-up` solo enciende el entorno de medición (Cloud SQL, Memorystore, jobs, semilla) y no despliega código. Ensayo (C5-D4, `make deploy-all` del viernes 18-dic por la mañana, C-32): **1 comando**, 9 unidades desde `main` y resultado OK; tiempo total **33 min** frente a ≤ 20 min **[ASUNCIÓN]**. Se reporta tal como se calcula: el criterio de un solo comando se cumple y el tiempo **supera** la cifra supuesta (no figura en `thresholds.json`, donde D4 es solo de cumplimiento: `== 1` comando). No se repitió el ensayo.
 
 ### 5.2 C1: reserva en la apertura (jueves 17-dic, base)
 
@@ -103,14 +103,36 @@ El operador lanza cada corrida y exporta la evidencia a `quality/p4/evidence/<ru
 
 | Escenario | Estado | Qué contendrá |
 |---|---|---|
-| C3 sala de espera (BASE, FLASH, C3P) | **PENDIENTE — se completa al terminar la corrida** | Plan: compuerta del rate limit por IP y BASE x3; S1 a S6, forma de degradación, causas de no-admisión y decisión C3/C3'; línea "Revela / Decisión que fuerza" |
+| C3 sala de espera (BASE) | **FAIL** (ver C3 más abajo) | Compuerta GATE-B, BASE con 2 reps válidas en FAIL (S1 y S6); FLASH y C3P no se ejecutaron |
 | C4 seguridad (AC3 a AC6) | **PENDIENTE — se completa al terminar la corrida** | Plan: AC3, AC4a/c, AC6 y AC5a si hay tiempo; X1 por caso (N = 20), X2, X3 (impacto de AC3, D-07), X4 (triaje SAST/SCA/DAST con la regla de la sección 3); línea "Revela / Decisión que fuerza" |
 | Trade-offs combinados | **PENDIENTE — se completa al terminar la corrida** | costo, redundancia y riesgo residual de cada táctica; cruces no reverificados y su razón |
 | Regresión de P3 | **PENDIENTE — se completa al terminar la corrida** | Plan: una repetición (x1) de las pruebas de P3 sobre la configuración con tácticas activadas |
 
+#### C3: sala de espera, ola base (3.000 compradores en 60 s)
+
+**Veredicto agregado: FAIL**, sin esperar a `c3-base-base-r2-x2`: S6 (solicitudes servidas por instancias en arranque en frío durante el minuto 1, exigido en cada rep) falla en las dos reps válidas y la mediana de S1 es >= 2.697 ms (umbral <= 2.000 ms [REPO E-01]).
+
+- **Compuerta del rate limit (`c3-gate-base-r0`, DEVIATIONS 11.7):** el humo vio **23 IP de salida distintas frente a las 100 requeridas** (ceil(3.000 x 2 / 60)) y **1.706 respuestas 429** (cliente y log del gateway coinciden). La herramienta marcó INCOMPLETE (4.466 < 6.100 peticiones enviadas, consecuencia de los propios 429); por la regla preaprobada por el líder (GATE-A exige >= 100 IP y 0 x 429) es **GATE-B**. `RATE_LIMIT_QUEUE_PER_MIN` se subió a 6.000 solo durante C3 y se retiró antes de C4: **amenaza a la validez declarada** (C3 mide la sala de espera sin el limitador por IP).
+- **Calibración (`c3-base-cal-r0`):** CAL-PASS (CPU máx. 5,16 % <= 70 %, 0 descartadas, 9.000 peticiones).
+
+| Corrida | Veredicto | S1 p95 join (ms) | S4 (s) | S5 (s) | S6 | Nota |
+|---|---|---|---|---|---|---|
+| `c3-base-base-r1` | INCONCLUSIVE | 1.806 | 6,56 | n/d | n/d | enfriamiento no verificado (cola con 2 instancias > mín. 1) y token vencido, 401 en Monitoring (DEVIATIONS 11.8) |
+| `c3-base-base-r2` | INCONCLUSIVE | 1.166 | 2,2 | 5,64 | 510 | enfriamiento no verificado (gateway con 2 > 1); el comando del RUNBOOK crea una revisión nueva (DEVIATIONS 11.9) |
+| `c3-base-base-r3` | **FAIL** | 3.284 | 3,13 | 11,73 | 511 | válida |
+| `c3-base-base-r1-x2` | **FAIL** | 2.697 | 6,55 | 6,87 | 531 | válida (repetición extra de r1) |
+| `c3-base-base-r2-x2` | **PENDIENTE** (en curso) | pendiente | pendiente | pendiente | pendiente | repetición extra de r2; no cambia el agregado |
+
+S2 = 0 y S3 = 0 en todas las reps: el sistema degrada **esperando, no rechazando** (sin 5xx ni flujos cortados), y S4 y S5 pasan. Fallan la latencia de unión (S1) y los arranques en frío (S6).
+
+- **Diagnóstico: arranques en frío.** El mínimo prewarmed de 1 instancia de gateway y 1 de queue no absorbe la ola: durante el minuto 1 las solicitudes las sirven instancias que aún arrancan (S6 = 510 a 531 solicitudes) y el p95 de unión sube a 2,7-3,3 s; la mediana de S1 es 55 ms en r3, así que el problema es la cola de la distribución.
+- **Contra la predicción (`quality/p4/c3/prediction.md`, ley de Little, fijada antes de medir):** concuerda en la forma de la carga (r3: pico 253 flujos concurrentes frente a ~250 previstos, media 151,9 frente a ~150) y en el signo de B2 (**S6 > 0**) y de B4 (S2 = S3 = 0); no se contrastó el resto de filas de la predicción en este informe.
+- **Táctica candidata (T4, aumentar recursos, prevista en la sección 3):** subir el mínimo prewarmed y los recursos de gateway y queue para que el arranque en frío no caiga dentro de la ola. **No reverificada** en esta ventana por falta de tiempo (cada rep cuesta ~30 min con su enfriamiento); es el siguiente paso.
+- **Revela / Decisión que fuerza:** revela que el prewarm de una instancia por servicio no cubre una ola de 50 llegadas/s y que el RUNBOOK de enfriamiento tiene un defecto de procedimiento; fuerza a dimensionar el mínimo de instancias (T4) y a esperar el enfriamiento sin actualizar el servicio.
+
 #### C5: desplegabilidad bajo carga (variante X, cambio de revisión de orders)
 
-**Veredicto: PENDIENTE (r4–r6 en curso).** Las reps r1 a r3 se reportan pero **no forman el veredicto**, por un error del operador (DEVIATIONS 11.6):
+**Veredicto sobre r4–r6: PASS 3/3** (D1 = 0 en las tres; D2 = 1,115 / 1,293 / 1,138 <= 1,5; D3 = 14 / 13 / 15 s <= 60 s). Los rollbacks fueron todos a `aforo-orders-00020-glp` (digest `502c5ed8…`). D4 (`make deploy-all`, ver 5.1): 1 comando, 33 min frente a ≤ 20 min [ASUNCIÓN]. El agregado de la herramienta incluye r1 a r3 y no es el veredicto. Las reps r1 a r3 se reportan pero **no forman el veredicto**, por un error del operador (DEVIATIONS 11.6):
 
 - **Error 1 (script del operador, no la plataforma):** el destino del rollback se leyó como `status.traffic[0].revisionName` (una revisión etiquetada al 0 %) y no como la revisión al 100 % previa al cambio. r1 a r3 hicieron rollback a `aforo-orders-00002-gum` (imagen `sha256:dff0bd81…`, construida el 2026-12-09, 9 días) en lugar de `aforo-orders-00020-glp` (`sha256:502c5ed8…`). La ventana de rollout es válida; la de rollback es una amenaza a la validez, porque el destino es otra versión.
 - **Error 2 (hallazgo de `make deploy`):** `make deploy` lista la corrida del dispatch 5 s después de `gh workflow run` y puede observar la corrida **anterior**. En r2 observó la de r1 (`50346304798`), la marca `shift_start` reutilizó la hora de r1 y r2 quedó INCOMPLETE. La condición de carrera está en `make deploy` de `main`: se reporta como hallazgo y no se corrigió en la ventana.
@@ -121,7 +143,9 @@ El operador lanza cada corrida y exporta la evidencia a `quality/p4/evidence/<ru
 | `c5-x-base-r1` | PASS | 0 | 1,064 | 23 | reportada, rollback a revisión equivocada |
 | `c5-x-base-r2` | INCOMPLETE | n/d | n/d | n/d | reportada, marca reutilizada (error 2) |
 | `c5-x-base-r3` | FAIL | 2 | 1,115 | 19 | reportada, rollback a revisión equivocada |
-| `c5-x-base-r4..r6` | **PENDIENTE (r4–r6 en curso)** | pendiente | pendiente | pendiente | **forman el veredicto** |
+| `c5-x-base-r4` | PASS | 0 | 1,115 | 14 | **forma el veredicto** |
+| `c5-x-base-r5` | PASS | 0 | 1,293 | 13 | **forma el veredicto** |
+| `c5-x-base-r6` | PASS | 0 | 1,138 | 15 | **forma el veredicto** |
 
 En r3 las 2 fallas de D1 son peticiones `POST /orders` con estado 0 (sin respuesta) dentro de la ventana de rollout (`shiftToFullS` 19 s); r1 tuvo 0 de 617. Con solo dos reps valoradas no se infiere una tasa. Nota de sesgo: el umbral de D3 (<= 60 s) es **[ASUNCIÓN]** indulgente (~7 veces los 8,3 s medidos) y favorece al PASS.
 
@@ -158,6 +182,7 @@ Ensayo **de diseño** asistido por IA (sub-agente de Claude Code), en la rama `q
 | C2-B (T1') | FAIL (1 de 3 reps) | carrera de recuperación del pool tras la terminación de conexiones | T1' (T1 sin corridas en B, DEVIATIONS 11.5) | **FAIL** (regla "cualquier rep violada"): `c2-b-t1p-r1..r3` R1 = 2 / 2 / 0, R4 = 1 / 1 / 0; r3 PASS. Base: R1 = 0 / 0 / 49. **Sin control del mismo día para B** | igual; el efecto no es atribuible solo a T1' por la inestabilidad conocida de B (ver 5.3) |
 | C2-C | FAIL x3 | huérfanos por falta de compensación; R2/R3 no medibles a 180 s | ninguna definida (candidata: compensación en orders, DEF-06) | no reverificado: C' (360 s) se recortó por tiempo | por definir |
 | C2-D | no verificado (indicativa) | fallo del PSP sin evidencia de llegada a la ruta de pago | T1 (fail fast sobre la llamada al PSP) | no reverificado: D' se recortó por tiempo; sigue **no verificado** | por definir |
+| C3 (BASE) | FAIL, S1 = 3.284 / 2.697 ms y S6 = 511 / 531 (`c3-base-base-r3`, `r1-x2`) | arranques en frío: el mínimo prewarmed (1 gateway + 1 queue) no absorbe la ola y las solicitudes del minuto 1 las sirven instancias en arranque | T4: subir el mínimo prewarmed y los recursos (aumentar recursos) | **no reverificada** (falta de tiempo; ~30 min por rep) | más instancias siempre encendidas: costo fijo; sin medir |
 | C6 | FAIL, I1 = 7 líneas | IAM del inbox y cableado de `dlq-monitor` por consumidor (acoplamiento en infraestructura) | intermediario: módulo `push-consumer` (reducir acoplamiento) | **PASS** con segundo consumidor: I1 = 0, I2 = 0 (ver 5.4) | 6 archivos, +220 / -19, único; duplica lógica de `modules/pubsub-topic`; solo validado sintácticamente |
 
 **Análisis de C1.** El control del viernes (`c1-p-ctl-r1`, una sola rep, flags apagados) dio M1 = 1.301 ms y M2 = 894 ms; con la táctica, M2 baja de 894 ms (control, 1 rep) a 317 ms (mediana de 317 / 325 / 290). Ese M2 sigue siendo mayor que el de la base del jueves (221-267 ms) y muy lejos del de N (11 ms), así que la cola del pool no desaparece. M1 no mejora (1.304 frente a 1.301 ms, dentro del ruido entre reps). La táctica es combinada (keep-alive y pool 6 con instancia única en un solo flag): sus efectos no son separables. Con esta evidencia no se distingue si el keep-alive no actuó o si su efecto quedó compensado por el cambio de pool. Con 6 conexiones sobre la misma fila caliente aparecen esperas `Lock transactionid` (11 muestras en las primeras corridas con T(C1), decisión C-34; ~1 por corrida en la base): **el trade-off observado**, previsto en el diagnóstico. La próxima táctica candidata, **no ejecutada**, es programar la expiración por el outbox tras el commit (fuera de la ruta crítica); requiere una decisión de diseño. El veredicto se emite contra el control del mismo día y no contra el 603 ms del jueves, porque el control derivó de 603 a 1.301 ms entre jueves y viernes (probablemente por el entorno, p. ej. latencia de Cloud Tasks o falta de condicionamiento): amenaza a la validez.
@@ -173,6 +198,9 @@ Ensayo **de diseño** asistido por IA (sub-agente de Claude Code), en la rama `q
 - **DEF-06 (candidato **CONFIRMADO**, severidad Mayor): reservas ACTIVE sin orden hasta el TTL.** Si orders agota su timeout de 2,0 s hacia inventory (o recibe un 5xx), responde 500 pero inventory completa después la reserva y orders nunca la libera: `createOrder` (`services/orders/src/orders/orders.service.ts`) no tiene compensación y `services/orders/src` no contiene llamada de liberación. Las reservas quedan ACTIVE sin orden hasta que vence el TTL de 480 s, retienen hasta 26 % de la capacidad (1.037 de 4.000 asientos en `c2-c-base-r2`; 1.281 de 5.300 en `c2-d-base-r1`) y no producen sobreventa. Evidencia: el número de huérfanos de la población `pa` es igual al de peticiones `pa` con 500 en orders y 201 en inventory (1, 392, 204, 453) en `c2-d-base-r1` y `c2-c-base-r1..r3`; la lectura se hizo antes del primer `expires_at`. El mismo patrón aparece con un bloqueo de fila de 5 s sin reemplazo de revisión (`c2-a-base-r1..r3`, `c2-a-ctl-r1`). **Residual tras T1':** los huérfanos de A bajan de 65 a 4-5 por rep frente al control del mismo día y los de B a 0-2, pero no a 0: queda la ventana entre la comprobación de presupuesto y el COMMIT más el retorno por la red. Cerrarla exige compensación en orders (candidata, no ejecutada). Análisis completo: [`def-06.md`](def-06.md).
 - **Usuarios QA en `cloudsqlsuperuser`**: `qa_reader` y `p4_injector`, creados por la API de Cloud SQL, son miembros de `cloudsqlsuperuser`; privilegio mayor al necesario (`results/findings-notes.md`). Sin efecto sobre las medidas.
 - **Condición de carrera en `make deploy`** (hallazgo de C5, DEVIATIONS 11.6): lista la corrida del dispatch 5 s después de `gh workflow run` y puede observar la corrida anterior; está en `main` y no se corrigió en la ventana.
+- **Arranques en frío en C3 (Mayor):** FAIL de S1 y S6 en las dos reps válidas; el prewarm de 1 + 1 instancias no cubre la ola base (ver 5.4). Táctica T4 candidata, no reverificada.
+- **Defecto de procedimiento del RUNBOOK (C3):** el enfriamiento `gcloud run services update <svc> --min-instances=0` crea una revisión nueva en cada llamada; la instancia nueva más la vieja suman 2 > mín. 1 y dejó r1 y r2 INCONCLUSIVE (DEVIATIONS 11.9). Desde r3 se espera sin actualizar el servicio.
+- **Defecto de la herramienta (corregido):** `accessToken()` de `lib/gcp.mjs` cacheaba un token por proceso y vencía en mitad de una corrida de ~20 min (401 en Monitoring, S5 y S6 nulos en r1); ahora se renueva cada 4 min (DEVIATIONS 11.8).
 - **Inestabilidad de B:** ver 5.3.
 - **Inventory degrada a 3,5-9 s de p50 bajo la carga de C2-C/D:** la causa raíz (reintentos de `pr`, 2 conexiones por instancia, fila caliente con esperas `transactionid`) no quedó aislada; investigar antes de cualquier táctica.
 
@@ -186,9 +214,11 @@ Ensayo **de diseño** asistido por IA (sub-agente de Claude Code), en la rama `q
 | **Validez interna (ver 5 y 6)** | Control de C1 con **n = 1** y deriva de 603 a 1.301 ms entre jueves y viernes: el efecto de T(C1) solo es comparable con el control del mismo día, y es una táctica combinada no separable. C2-C: R2 y R3 no medibles (~190 s de reemplazo frente a 180 s; C' se recortó). C2-D no verificado (1 rep, indicativa; D' se recortó). Usuarios QA con más privilegio que el necesario, sin efecto en las cifras. |
 | **Tamaño de muestra** | Tres reps por variante, K con un nivel, F con una rep válida, P100 con táctica y C2-D con una rep: esas cifras son indicativas, no veredictos. |
 | **T1' con margen no ajustado y sin repetir** | El margen de 200 ms es el inicial; la reducción de huérfanos (65 a 4-5 en A) es una observación de tres reps contra un control de una rep (`c2-a-ctl-r2`); B no tiene control del mismo día. |
-| **C5 r1..r3 con rollback a revisión equivocada** | El veredicto de C5 se calcula sobre r4..r6 (pendiente). |
+| **C5 r1..r3 con rollback a revisión equivocada** | El veredicto de C5 (PASS 3/3) se calcula solo sobre r4..r6; D4 (33 min) se midió en una sola ejecución de `make deploy-all`. |
+| **C3 con compuerta GATE-B y limitador sin verificar** | El generador salió por 23 IP frente a las 100 requeridas y recibió 1.706 x 429; por eso `RATE_LIMIT_QUEUE_PER_MIN` se subió a 6.000 durante C3 (amenaza a la validez: la sala de espera se midió sin el limitador por IP). Con AC5 recortado, **el limitador por IP no se verifica en ninguna parte de P4**. |
+| **C3 con n = 2 válidas, FLASH y C3P no ejecutadas** | r1 y r2 INCONCLUSIVE por procedimiento (11.8, 11.9); el FAIL se apoya en r3 y r1-x2, más r2-x2 pendiente. La táctica T4 no se reverificó. |
 | **C6 de diseño, asistido por IA, sin aplicar** | I3 no ejecutada; I5 solo con Firestore simulado; Terraform solo validado sintácticamente; esfuerzo no comparable con horas humanas; fuera de `main`. |
 | **Sin fallos combinados ni de latencia entre servicios; generador en la misma nube** | Cada FLT se inyecta solo; la red del generador al gateway no representa clientes reales. |
 | **Pase de cola sin verificar (D-07), login simulado (D-06)** | Los caminos de seguridad y de sala de espera no equivalen a producción. |
 | **Reverificación cruzada de tácticas (PD4 3.4)** | A la fecha cada táctica se reverificó solo en su escenario (T(C1) en C1, T1 y T1' en C2, intermediario en C6). No se reverificaron los cruces: T(C1) (instancia única) sobre C2, C3 y C5; T1' sobre C1. Se completan con los trade-offs combinados y la regresión de P3: **PENDIENTE — se completa al terminar la corrida**. |
-| **Costo real y resto de limitaciones (C3 equivalencia del rate limit, contador fragmentado no implementado)** | **PENDIENTE — se completa al terminar la corrida**, con los resultados de C3 y C4. |
+| **Costo real y resto de limitaciones (contador fragmentado no implementado)** | **PENDIENTE — se completa al terminar la corrida**, con los resultados de C4. |
